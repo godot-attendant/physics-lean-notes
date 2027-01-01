@@ -1,0 +1,61 @@
+{
+  "absolute_tolerance": 2e-12,
+  "checks": {
+    "axis": 10640,
+    "positive_folded": 50700,
+    "signed_nonaxis": 71980
+  },
+  "four_step_contrast": [
+    -3.659821986261744e-06,
+    0.0
+  ],
+  "loop_sum": [
+    -1.923788425086969e-17,
+    0.003220643347907546
+  ],
+  "max_absolute_errors": {
+    "angular_term": 7.771870938251914e-16,
+    "axial_div": 7.28550816809042e-16,
+    "axis_density": 0.0,
+    "axis_higher_R": 0.0,
+    "axis_higher_T": 0.0,
+    "axis_longitudinal": 0.0,
+    "axis_m1_R": 3.66205343881779e-15,
+    "axis_m1_T": 4.189529226675416e-15,
+    "cross_difference": 3.155621244995896e-18,
+    "cycle_exact": 2.2521231128199267e-17,
+    "defect_formula": 1.4434613851711904e-15,
+    "diagnostic_cycle": 1.8013655395057857e-18,
+    "div_curl_cancellation": 5.31786702313776e-16,
+    "fixed_faces_balance": 1.4400096201980632e-15,
+    "fixed_faces_example": 0.0,
+    "gauss_cycle": 2.3716979455989097e-17,
+    "gauss_defect": 5.31786702313776e-16,
+    "grid_only_radial": 0.0,
+    "meridian_exact": 0.0,
+    "midpoint_density": 1.3394761424494089e-15,
+    "oriented_example": 0.0,
+    "oriented_faces_balance": 1.4428989407690495e-15,
+    "radial_div": 1.1451960673581798e-15,
+    "radial_exact": 0.0,
+    "radial_reverse": 0.0
+  },
+  "maximum_cross_build_field_difference": 0.0,
+  "meridian_sum": [
+    0.00390625,
+    0.0
+  ],
+  "modes": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "radial_defect": [
+    0.046875,
+    0.0
+  ],
+  "random_seed": 6422026,
+  "rows": 143960,
+  "steps": 532
+}

@@ -1,0 +1,392 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=25mm,right=25mm,top=27mm,bottom=25mm,headheight=17pt,headsep=7mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype,graphicx,booktabs,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{102B40}
+\definecolor{sea}{HTML}{006B70}
+\definecolor{muted}{HTML}{47637A}
+\definecolor{blue}{HTML}{1F5183}
+\definecolor{rust}{HTML}{A53A1C}
+\definecolor{divider}{HTML}{B4C8CE}
+\hypersetup{colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=blue,bookmarksnumbered=true}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.4pt plus .5pt minus .4pt}
+\setlength{\emergencystretch}{1em}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{4pt plus 1pt}
+\setlength{\belowdisplayshortskip}{5pt plus 2pt}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{.45pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{divider}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\sffamily\small\bfseries\color{sea}\shorttitle}
+\fancyhead[R]{\sffamily\small\color{muted}RESEARCH NOTE\quad /\quad \subject}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}Independent working paper\quad $\cdot$\quad \versiondate}
+\fancyfoot[R]{\sffamily\small\bfseries\color{ink}\thepage}
+\newcommand{\code}[1]{{\small\ttfamily #1}}
+\newcommand{\topic}[1]{\par\smallskip{\sffamily\bfseries\color{sea}#1}\par\nobreak}
+\newcommand{\dividerline}{\par\noindent{\color{divider}\rule{\linewidth}{.5pt}}\par}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\newcommand{\lean}[1]{\par\smallskip\noindent{\footnotesize\color{muted}\sffamily Lean 4\quad\ttfamily #1}\par}
+\newcommand{\drafttitle}[3]{\pdfbookmark[0]{#1}{title}%
+{\sffamily\small\bfseries\color{sea}#2}\par\medskip
+{\fontsize{23}{26}\selectfont\bfseries\color{ink}#3\par}
+\smallskip{\sffamily\small\color{muted}Prepared for godot-attendant\quad /\quad AI-assisted draft\quad /\quad \versiondate}\par\medskip}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\versiondate}{1 January 2027}
+\raggedbottom
+\newcommand{\shorttitle}{Modal charge conservation}
+\newcommand{\subject}{PARTICLE METHODS}
+\hypersetup{pdftitle={Two closed paths for a cylindrical particle projector},pdfsubject={A discrete compatibility test for nonzero azimuthal modes in Smilei}}
+\newcommand{\sm}{https://github.com/SmileiPIC/Smilei}
+\newcommand{\rev}{1b017c92ca580146cfa3e3fa53353f03b617bfb6}
+\newcommand{\proj}{\sm/blob/\rev/src/Projector/ProjectorAM2Order.cpp}
+\newcommand{\src}[2]{\href{\proj\#L#1-L#2}{lines #1--#2}}
+\newcommand{\issue}{\href{\sm/issues/642\#issuecomment-6621878990}{Smilei issue \#642}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\Df}{\mathcal{R}}
+\newcommand{\GA}{\mathcal{G}}
+\newcommand{\J}{J_\theta}
+\newcommand{\W}{\mathcal W}
+\newcommand{\B}{\mathcal B}
+\newcommand{\dx}{h_x}
+\newcommand{\dr}{h_r}
+\newcommand{\diag}{\mathrm{diag}}
+\newcommand{\codeJ}{\mathrm{code}}
+\newcommand{\Fs}{\mathcal F}
+\begin{document}
+\color{ink}
+\drafttitle{Two closed paths for a cylindrical particle projector}
+{DISCRETE CONTINUITY\quad / \quad SMILEI, SCALAR SECOND ORDER}
+{Two closed paths for a\\cylindrical particle projector}
+
+\textbf{Abstract.}
+Which instantaneous density could balance the nonzero azimuthal currents of a cylindrical particle code?
+For the scalar second-order projector in two specified Smilei revisions, two closed paths rule out any single-valued answer that depends only on particle position. At a positive ring away from the axis an angular turn leaves a defect proportional to the mismatch between particle and grid radii. On the first ring a separate defect remains during purely meridional motion. It comes from reflecting both radial faces with the same coefficient used for scalar quantities. We give exact local identities, necessary and sufficient conditions for two repairs, and the corresponding change in the discrete Gauss constraint. A Lean 4 development verifies the algebra. A separate C++ test executes the pinned current, axis and field-update methods on prescribed steps.
+
+\begin{center}
+\includegraphics[width=.99\linewidth]{paths.pdf}
+\end{center}
+{\small\textbf{Figure 1.} Both paths return to the initial position. Labels show mesh coordinates and the normalized defect summed over four steps. In A the two phases are $z_\pm=(1599\pm80\ii)/1601$. In B the phase stays at one. The diagrams show the sequence of endpoints, with no assumption about the force producing each step.}
+
+\topic{Answer to the motivating question}
+The last experimental report in \issue{} asks which density the angular current conserves. On these two cycles any endpoint density telescopes. The deposited current divergence does not. Even the alternative of evaluating the charge at the exact endpoint angle therefore fails on at least one edge. A history-dependent charge can always be defined by integrating the divergence, at the cost of path dependence.
+
+\textbf{Scope.} The result concerns the unfiltered scalar stencil and the standard staggered field update at positive radii. It neither estimates the relative errors of the reported plasma run nor certifies a replacement algorithm for production simulations.
+
+\clearpage
+\linespread{1.18}\selectfont
+\setlength{\parskip}{6pt plus .5pt minus .4pt}
+\section{Observable and sign convention}
+\label{sec:setup}
+Let $x$ denote the longitudinal coordinate and $r$ the distance from the symmetry axis. We examine one particle, one time step of length $\tau>0$, and one positive Fourier mode $m$. The reconstructed field uses $\exp(-\ii m\theta)$. Deposition consequently uses the positive exponential. The sign of the angular derivative in the divergence is essential.
+
+Fix a longitudinal node and a ring $j\ge1$ with radius $r_j=j\dr$. Write $q$ for \emph{twice} the signed macrocharge times the inverse reference volume, assumed nonzero. This absorbs the real-field factor two for $m>0$. Define the dimensionless variables
+\begin{equation}
+ Q=\frac{r_j\rho}{q},\qquad
+ L_\pm=\frac{\tau r_j J_{x,\pm}}{q\dx},\qquad
+ F_\pm=\frac{\tau (j\pm\tfrac12)J_{r,\pm}}{q},\qquad
+ T=\frac{\ii m\tau\J}{q}.
+ \label{eq:scales}
+\end{equation}
+The subscripts on the fluxes distinguish the high and low faces of the same cell. Set $D L=L_+-L_-$ and $D F=F_+-F_-$. The normalized defect of the charge law $Q$ is
+\begin{equation}
+ \Df[Q]=Q_1-Q_0+D L+D F-T.
+ \label{eq:res}
+\end{equation}
+The dimensional continuity residual equals $q\Df/(\tau r_j)$. All numerical values in this paper use \eqref{eq:res}. Before the axis operation the negative storage indices are auxiliary nodes. We extend the metric factors in \eqref{eq:scales} to them by absolute values, following the arrays in \href{\sm/blob/\rev/src/Patch/PatchAM.cpp\#L103-L124}{\code{PatchAM.cpp}}. They are never interpreted as physical negative radii.
+
+\topic{Particle data}
+Let $X_t$ and $Y_t$ be the dimensionless longitudinal and radial shape samples at the selected node at $t=0,1$. Put $W_t=X_tY_t$. For either shape write $\Delta X=X_1-X_0$ and $\av X=(X_1+X_0)/2$. The endpoint phase factors and the shared phase are
+\begin{equation}
+ u_t=\ee^{\ii\theta_t},\qquad z_t=u_t^m,\qquad
+ h^2=u_1\overline{u_0},\qquad g=(u_0h)^m .
+ \label{eq:phases}
+\end{equation}
+The physical direction of $u_t$ comes from $(y_t+\ii z_t^{\rm cart})/r_t$ in transverse Cartesian coordinates. Here the bar on $u_0$ means complex conjugation. The source takes the principal square root. Either square root gives $gh^m=z_1$ and $g\overline h^{\,m}=z_0$ because $|u_t|=1$. These identities hold at a branch cut for the selected root. Both endpoint radii must be nonzero so that the input phases exist.
+
+We use $Q_t=W_t z_t$ as the reference charge before reflection. The diagnostic instead outputs $W_1g$ at the final position. The two observations require separate comparisons. For constant-angle motion the two phases agree. Neither a field interpolation rule nor a dynamical trajectory is needed to test \eqref{eq:res}.
+
+\lean{Modal.half\_properties, Modal.endpoints, Modal.angular\_normalization}
+
+\pg{What the unreflected stencil deposits}
+Define $S(d)$ as the quadratic cardinal shape. For $|d|\le1/2$ it equals $3/4-d^2$. For $1/2<|d|<3/2$ it equals $(3/2-|d|)^2/2$, and it is zero outside this support. The three samples about the nearest centre at offset $d$ are
+\[
+ \tfrac12(d^2-d+\tfrac14),\qquad \tfrac34-d^2,\qquad
+ \tfrac12(d^2+d+\tfrac14).
+\]
+Their sum is one. In each dimension assume that the nearest centre changes by at most one node. Padding the old shape by two exterior zeros then accommodates both shapes in five entries, with the new triple shifted left, unchanged or shifted right. The difference array sums to zero in every case. The hypotheses match \src{95}{137}.
+
+\topic{The two face recurrences}
+For entries numbered $0,\ldots,4$, the longitudinal face at the low side of entry $k$ has coefficient $-\sum_{\ell<k}\Delta X_\ell$. The radial face at the low side of entry $k$ has coefficient $\sum_{\ell\ge k}\Delta Y_\ell$ after multiplication by its absolute half-index. In fact the unweighted inner current is the outer current times the outer-to-inner metric ratio, plus the radial shape difference divided by the inner metric. Multiplication cancels that denominator. Zero total change supplies the omitted exterior face at each end. Hence the actual sweeps in \src{162}{183} and \src{228}{244} give
+\begin{equation}
+ D L=-g\,\Delta X\,\av Y,\qquad D F=-g\,\av X\,\Delta Y,
+ \qquad D L+D F=-g\,\Delta W .
+ \label{eq:flux}
+\end{equation}
+
+\topic{The angular term}
+Let $\bar r_p=(r_0+r_1)/2$ be the particle's mean radius and $\lambda=\bar r_p/|r_j|$. Define the turn contribution
+\begin{equation}
+ \B(W)=W_1(z_1-g)-W_0(z_0-g).
+ \label{eq:B}
+\end{equation}
+The complex bracket in \src{246}{255}, including its common phase, is $g[W_1(h^m-1)-W_0(\overline h^{\,m}-1)]$. This equals $\B(W)$ by \eqref{eq:phases}. The source uses $\bar r_p$ in the prefactor and $1/|r_j|$ within the radial weights, giving $T_{\codeJ}=\lambda\B(W)$.
+
+\begin{theorem}[Unreflected defect]\label{thm:raw}
+For any supplied $T$, the endpoint defect is $\B(W)-T$. In particular the source balances the endpoint charge exactly if and only if $\lambda=1$ or $\B(W)=0$.
+\end{theorem}
+\begin{proof}
+Subtract $g\Delta W$ from $W_1z_1-W_0z_0$ and use \eqref{eq:flux}. The source leaves $(1-\lambda)\B(W)$ in a field with no zero divisors.
+\end{proof}
+\lean{Modal.quadratic\_valid, Modal.scalar\_stencil, Modal.unreflected\_zero\_iff}
+
+\pg{Reflection reverses the order of the faces}
+\label{sec:reflect}
+For a positive ring let $+$ and $-$ on a superscript denote the unreflected sites $j$ and $-j$. Write $D F^-$ for the high-minus-low difference in \emph{storage order} at the negative site. It uses the absolute face metric. Let $a$ multiply the mirrored charge, longitudinal flux and angular source. Let $b$ multiply the reflected radial faces. A zero ghost makes either coefficient immaterial.
+
+The low positive face meets the high negative face under reflection. Thus the radial pair after reflection is
+\[
+ (F^+_{\rm lo}+bF^-_{\rm hi},\ F^+_{\rm hi}+bF^-_{\rm lo}),
+ \qquad D F^{\rm fold}=D F^+-bD F^- .
+\]
+The longitudinal pair keeps its order and contributes $D L^++aD L^-$. In the two revisions, the conditional in \src{378}{427} sets $a=b=-1$ for every positive mode. This statement follows the executable coefficient, including even modes.
+
+\begin{theorem}[Required angular source]\label{thm:fold}
+For the folded endpoint charge $(W^++aW^-)z$ and any total angular source $T$,
+\begin{equation}
+ \Df=\B(W^+)+a\B(W^-)-(a+b)D F^--T .
+ \label{eq:req}
+\end{equation}
+In particular the pinned source yields the identity
+\begin{equation}
+ \boxed{\displaystyle
+ \Df_{\codeJ}=(1-\lambda)\B(W^+-W^-)+2D F^- .}
+ \label{eq:key}
+\end{equation}
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{thm:raw} with $T=0$ at the two sites and add the identities with coefficients $1,a$. The result counts $aD F^-$ where the reflected pair contributes $-bD F^-$. Subtract the difference and then $T$. Linearity of \eqref{eq:B} and the common metric magnitude on the two sites give \eqref{eq:key}.
+\end{proof}
+
+\topic{A sign check}
+For $b=-1$, the low face contains the negative of the reflected high face. Subtracting the low face in the divergence restores the positive sign of this ghost. Treating $D F$ as a scalar during reflection would miss the factor two in \eqref{eq:key}.
+
+\topic{Where the second term can occur}
+For nonnegative radius $s=r/\dr$ the ghost weight on $-1$ is
+\[
+ G(s)=S(s+1)=\tfrac12\max(0,\tfrac12-s)^2 .
+\]
+Every ghost at $-j$ with $j\ge2$ has zero shape. Consequently $D F^-$ vanishes outside the first ring. At $j=1$ it equals $-g\av X[G(s_1)-G(s_0)]$. The source also folds a third radial face. Its reflected coefficient is zero by the same support bound and the exterior boundary of the sweep. The ring $j=0$ has its own closure and is excluded from \eqref{eq:key}.
+
+\lean{Modal.reflected\_identity, Modal.deposited\_defect, Modal.first\_ghost, Modal.higher\_ghost}
+
+\pg{When can a different density work?}
+An instantaneous nodal charge assigns one complex number to each position at fixed mode. It may depend on the node, grid spacings, charge scale and timestep. Fix these parameters throughout an experiment. On returning to the same position the accumulated charge difference must equal zero.
+
+\topic{A test on a single spatial step}
+Fix two meridional positions and allow two angular factors $u,v$. Write $C,D$ for arbitrary charge functions at the two positions. Suppose the two opposite angular changes have the same shared phase $g$ and the same multiplier $k$ of $\B$. Include also the changes $u\to u$ and $v\to v$ with their own constant shared phases. Write $E(u,v)$ for the unreflected defect with the proposed charges. By Theorem~\ref{thm:raw},
+\[
+ E(u,v)=(1-k)\B(W)+[D(v)-W_1v]-[C(u)-W_0u].
+\]
+Adding the two crossed trials and subtracting the two constant-angle trials eliminates both charge functions, giving
+\begin{equation}
+ E(u,v)+E(v,u)-E(u,u)-E(v,v)=(1-k)\Delta W\,(u+v-2g).
+ \label{eq:cross}
+\end{equation}
+\begin{theorem}[Four experiments]\label{thm:cross}
+If $\Delta W\ne0$ and $u+v\ne2g$, charge functions balancing all four experiments exist if and only if $k=1$.
+\end{theorem}
+\begin{proof}
+Necessity follows from \eqref{eq:cross}. For sufficiency choose $C(z)=W_0z$ and $D(z)=W_1z$. More generally, when $k=1$, balance for all pairs of angles in a nonempty set forces $C(z)-W_0z=D(w)-W_1w$ for every $z,w$. Fixing either variable shows that both sides equal the same constant.
+\end{proof}
+
+The hypothesis on $g$ is deliberate. An arithmetic mean of the two complex factors makes the right-hand side of \eqref{eq:cross} vanish identically. Smilei uses the phase obtained from a half angle. For the two phases of Figure~1 the latter is one and their arithmetic mean is $1599/1601$.
+
+At longitudinal coordinate $4$, node $(4,4)$, and unit mesh spacings, choose radii $4$ and $17/4$. The common multiplier for the two mixed changes equals $33/32$. The shape change is $-3/64$ and $u+v-2g=-4/1601$. The contrast in \eqref{eq:cross} is exactly $-3/819712$. This test needs neither a trajectory connecting the four trials nor a choice of endpoint charge.
+
+\topic{Sharp error floor on a cycle}
+Let $f_1,\ldots,f_4$ denote the four current divergences around any four distinct corners. Choose arbitrary charges $c_i$ and set $c_5=c_1$. With $\sigma=\sum_i f_i$,
+\[
+ \min_{c_1,\ldots,c_4\in\C}\ \max_{1\le i\le4}|c_{i+1}-c_i+f_i|=|\sigma|/4 .
+\]
+The triangle inequality proves the lower bound. Set $c_1=0$ and $c_{i+1}=c_i+\sigma/4-f_i$. The last step returns to zero, and all four defects equal $\sigma/4$. Attainment here concerns one isolated cycle. Additional paths may impose incompatible charges.
+
+\lean{Modal.cross\_difference, Modal.charge\_exists\_iff, Modal.all\_angles, Modal.four\_minimax}
+
+\pg{Two independent closed paths}
+\label{sec:loops}
+Use unit spacings and a longitudinal node at $x=4$. The following results hold for an arbitrary single-valued charge on the corners. They also hold for a periodic density on a repeated path over one period. We compute using the reference charge because the sum is independent of this choice.
+
+\topic{A. Radius and angle away from the axis}
+Take a ring $r$ with two neighbouring particle radii $r+d$ and $r+e$ in its central cell. Let $W(f)=\tfrac34(\tfrac34-f^2)$. Turn from $u$ to $v$ at offset $d$, change the radius at phase $v$, turn back at $e$, and return at phase $u$. On each turn the common phase disappears since the spatial weight is unchanged. On each purely radial step $\B=0$. Theorem~\ref{thm:raw} gives
+\begin{equation}
+ \sum_{\rm A}\Df =
+ \left[\left(1-\frac{r+d}{r}\right)W(d)
+      -\left(1-\frac{r+e}{r}\right)W(e)\right](v-u).
+ \label{eq:circle}
+\end{equation}
+Choose $r=4$, $d=0$, $e=1/4$, $m=1$ and $u=z_-$, $v=z_+$ from Figure~1. These are unit phases since $1599^2+80^2=1601^2$. The half factors are $z_+$ on the outward turn and $z_-$ on the return turn. Only step three contributes. Its value is $165\ii/51232$. The largest transverse chord has length $(17/4)(160/1601)<1/2$.
+
+\topic{B. Longitudinal and radial motion at fixed angle}
+On ring $1$, set all phases to one and follow the four positions
+\[
+ (4,\tfrac14)\ \longrightarrow\ (4,\tfrac58)\
+ \longrightarrow\ (\tfrac{17}4,\tfrac58)\
+ \longrightarrow\ (\tfrac{17}4,\tfrac14)\
+ \longrightarrow\ (4,\tfrac14).
+\]
+Here $\B$ vanishes on every edge for every mode. The ghost weight changes from $1/32$ to zero on the first edge and back on the third. With $a=b=-1$, their defects are $3/64$ and $-11/256$ respectively. Their sum is $1/256$. For arbitrary fold coefficients and a vanishing angular source the sum is
+\[
+ (a+b)\,[S(1/4)-S(0)]/32=-(a+b)/512 .
+\]
+Thus cancellation on this one path is equivalent to $b=-a$.
+
+\begin{corollary}
+No single-valued position charge balances the prescribed currents on every admissible step. Changing the particle-radius multiplier alone cannot remove the second obstruction.
+\end{corollary}
+\begin{proof}
+The sum of any endpoint difference on a cycle vanishes. Both displayed sums are nonzero for the pinned projector. The second is independent of the multiplier.
+\end{proof}
+The best possible worst step on path A is $165/204928$. On path B it is $1/1024$. These positive lower bounds apply even if one is free to redesign the charge separately at every corner.
+
+\lean{Modal.Orbit.no\_charge, Modal.Meridian.axis\_loop, Modal.Meridian.path\_zero\_iff\\[3pt]\hspace*{39pt}Modal.Orbit.path\_optimal, Modal.Meridian.path\_optimal}
+
+\pg{Two repairs and their limits}
+\label{sec:repairs}
+Fix the folded endpoint charge with $a=-1$. Equation~\eqref{eq:req} separates the choices of a radial flux and an angular current. Conservation constrains only their divergence combination.
+
+\topic{Keep both meridional currents}
+With $b=-1$, the unique angular term that gives zero residual at a positive ring is
+\begin{equation}
+ T_*=\B(W^+-W^-)+2D F^-,
+ \qquad \J^*=\J^{\codeJ}+\frac{q}{\ii m\tau}\Df_{\codeJ}.
+ \label{eq:repair1}
+\end{equation}
+The uniqueness follows from $m\tau q\ne0$. For the first step of path B this rule requires $T_*=3/64$ even though the particle has made no angular turn. A model that also requires $\J=0$ on such steps must change something else. The ghost term in \eqref{eq:repair1} must be computed from the original faces or the shape difference before the boundary routine overwrites the inner face.
+
+\topic{Keep a purely turn-driven angular source}
+Another solution keeps the scalar and longitudinal fold while changing the radial reflection coefficient to $b=+1$ and replacing the multiplier by one. More generally,
+\begin{equation}
+ T=\B(W^+)+a\B(W^-)
+ \quad\Longrightarrow\quad
+ \Df=0\quad\Longleftrightarrow\quad b=-a\ \text{ or }\ D F^-=0 .
+ \label{eq:repair2}
+\end{equation}
+This follows directly from \eqref{eq:req}. Converting this algebraic prescription into an array update requires changing \emph{both} reflected faces in the original storage order, before the special axis values are assigned. Changing the sign of a cell difference after reflection would affect shared faces inconsistently.
+
+\topic{The axis itself}
+At $j=0$ the routine sets the positive-mode charge and longitudinal current to zero. For $m=1$ put $f=J_{r,1/2}$ and $g_1=J_{\theta,1}$ after the positive rings have been finalized. The two source conditions and their solution are
+\begin{align*}
+ 3t+4\ii f+g_1=0,\quad (s+f)/2=\ii t
+ \quad\Longleftrightarrow\quad
+ t=-\frac{4\ii f+g_1}{3},\quad s=2\ii t-f .
+\end{align*}
+Here $t=J_{\theta,0}$ and $s=J_{r,-1/2}$. Both must be recomputed if the inputs change. Higher modes use $t=0$, $s=-f$. We have established compatibility with these imposed algebraic constraints. Questions of Cartesian regularity, stability, numerical heating, and the parity best suited to each physical mode require independent analysis.
+
+\lean{Modal.folded\_current\_iff, Modal.fixed\_faces, Modal.orientation\_iff, Modal.axis\_pair}
+
+\pg{What an electric-field or density diagnostic will see}
+\label{sec:field}
+For successive steps let $\widehat Q_n=W_n g_{n-1}$ be the density output at time $n$ from the previous midpoint, and $Q_n=W_n z_n$ its endpoint counterpart. Use either pair of consistently folded weights throughout. If the same currents are used for both tests, then
+\begin{align}
+ \Df_n[\widehat Q]-\Df_n[Q]
+ &=W_{n+1}(g_n-z_{n+1})-W_n(g_{n-1}-z_n),\label{eq:mid}\\
+ \sum_{n=0}^{N-1}\bigl(\Df_n[\widehat Q]-\Df_n[Q]\bigr)
+ &=(\widehat Q_N-Q_N)-(\widehat Q_0-Q_0).\nonumber
+\end{align}
+The diagnostic can therefore change a one-step residual in either direction. For a repeated cycle whose initial diagnostic has the correct preceding midpoint, the sum is unchanged. This also explains why replacing the midpoint phase in the diagnostic alone cannot clear either loop.
+
+\topic{A discrete Gauss check}
+Multiply the discrete electric divergence by $r_j/q$. Denote its three weighted field components by $e=(e_x,e_r,e_\theta)$ with the same factors as in \eqref{eq:scales} except that $\tau$ is omitted. Set $\operatorname{div}e=D_x e_x+D_r e_r-e_\theta$ and $\GA(e,Q)=\operatorname{div}e-Q$. In the standard \href{\sm/blob/\rev/src/ElectroMagnSolver/MA_SolverAM_norm.cpp\#L39-L60}{Amp\`ere update}, scale the magnetic corner data by
+\[
+ H=\frac{\tau}{q\dx}(j\pm\tfrac12) B_\theta,\qquad
+ A=\frac{\ii m\tau}{q\dx} B_r,\qquad
+ P=\frac{\ii m\tau}{q\dr} B_x .
+\]
+Here the radial index in $H$ labels each corner. Let $D_x,D_r$ denote unscaled differences of staggered samples. The magnetic contribution to the three components is
+\[
+ C=(D_r H+A,\ -D_x H-P,\ D_x A-D_r P).
+\]
+Its divergence vanishes since the two mixed differences read the same four corner values. With $J=(L,F,T)$ the update is $e'=e+C-J$, whence
+\begin{equation}
+ \GA(e',Q_1)-\GA(e,Q_0)=-\Df[Q].
+ \label{eq:gauss}
+\end{equation}
+
+This identity holds on the first positive ring as well. The field closure sets the value at the axis and at the inner ghost face, while the two faces of ring one are at $1/2$ and $3/2$. Both are updated by the ordinary radial equation. Equation~\eqref{eq:gauss} fixes the sign of the effect and does not assume that the initial field satisfied Gauss's law. For many particles one must restore their individual charge scales before summing.
+
+\lean{Modal.diagnostic\_delta, Modal.same\_cycle, Modal.div\_curl, Modal.projected\_gauss}
+
+\pg{Independent numerical checks}
+\label{sec:tests}
+The driver extracts three unmodified method definitions by name after checking Git blob identifiers. They are \code{currents}, \code{apply\_axisBC} and the standard Amp\`ere \code{operator()}. It supplies one particle, contiguous field buffers, the patch metrics and nonconstant magnetic samples. It uses zero initial electric fields and activates the diagnostic branch with species buffers absent. Zero input momentum is immaterial to $m>0$. The prescribed steps exercise the stencil independently of a pusher.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Quantity per revision & Count & Largest absolute discrepancy\\
+\midrule
+Prescribed and seeded steps & $20+128$ & \\
+All records, modes $1$ through $4$ & $39\,080$ &\\
+Unfolded nonaxis records & $19\,540$ &\\
+Folded positive records & $13\,620$ &\\
+Folded axis records & $2\,960$ & $3.89\times10^{-15}$\\
+\midrule
+Defect identity, both positive and signed tests & $33\,160$ & $1.45\times10^{-15}$\\
+Fixed-face correction & $33\,160$ & $1.45\times10^{-15}$\\
+Oriented-face correction & $33\,160$ & $1.45\times10^{-15}$\\
+Gauss increment on positive rings & $13\,620$ & $5.32\times10^{-16}$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+{\small\textbf{Table 1.} Errors rounded upward at the indicated precision. The $2\,960$ remaining records are unprocessed axis samples, retained as inputs and excluded from identities with a radius denominator. The acceptance tolerance was $2\times10^{-12}$.}
+
+The Python comparison uses the distance form of $S$, independently of the C++ shape arrays and face recurrences. It forms the residual directly from both neighbouring fluxes. It also checks the exact contrasts, the two cycles, their diagnostic sums and the negative signs of their Gauss increments. The Euclidean error of the computed complex sum was below $2.3\times10^{-17}$ for A and zero in double precision for B. Field and current samples in the two builds agreed exactly on the recorded positive modes.
+
+\topic{What the test does not establish}
+The two alternative currents in Table~1 are postprocessing calculations on unmodified deposition outputs. The Amp\`ere check uses the unmodified currents. Neither branch has been installed in a plasma simulation. The test varies step size, mesh aspect ratio and signed charge, but includes no particle migration, filtering, collisions, distributed reduction, vectorized projection or full time evolution. Its randomized paths test indexing and algebra. No velocity distribution is inferred from them.
+
+\textbf{Connection to the report.} The public base commit \href{\sm/tree/49367cfe90e3f42d2d59dd9d5204009856b56e5a}{\code{49367cf}} cited in the discussion has the same projector, field solver and patch metric files as our earlier revision. The reporter's private zero-mode edit and plasma input were unavailable.
+
+\textbf{Reproduction.} Run \code{tests/compile\_methods.py} for each pinned source pair and pass both drivers to \code{tests/verify.py}. The exact commands, seed, compiler version and machine-readable results accompany this note.
+
+\pg{Provenance and verification boundary}
+\label{sec:prior}
+\topic{Earlier work}
+Esirkepov's construction supplies the general shape-difference method \cite{esir}. Davidson et al.\ derive an angular current from modal charge balance in cylindrical geometry \cite{davidson}. The main Smilei reference describes the host code \cite{smilei}. Majorosi et al.\ examine near-axis representation and higher-order field evolution \cite{majorosi}. Pukhov and Wilson explicitly use a grid radius, the arithmetic mean of endpoint phases, and parity-aware weight folding in another scheme \cite{pukhov}. Their formulas already furnish a conserving deposition. The issue here is whether the currents in the two stated implementations can balance any single-valued position charge.
+
+The contribution of this note is the source-specific separation \eqref{eq:key}, the charge-independent tests \eqref{eq:cross} and \eqref{eq:circle}, the constant-angle axis path, and their formal and executable checks. Searches of the open literature and project history found no exact match for that combination. An \href{\sm/issues/642\#issuecomment-1674448083}{earlier linked report} was unavailable for inspection. These observations cannot establish priority.
+
+\topic{Two revisions and the exact proof boundary}
+The source revisions are \href{\sm/tree/563c229a310174eadfa47fe102d9a6fe85756e37}{\code{563c229a3101}} and \href{\sm/tree/\rev}{\code{1b017c92ca58}}. The intervening \href{\sm/commit/5909bcbca43a253077680ed3a21d4772cec0b7e9}{zero-mode change} is outside the claims. The Lean files cover exact complex arithmetic, both one-dimensional sweeps, algebraic half phases, oriented face reflection, axis constraints, both cycles, diagnostic telescoping and the scaled field identity. The correspondence of arrays to these definitions was transcribed and tested. The build supplies no formal semantics for C++, floating-point square roots, hardware or the full application.
+
+The proof package groups the arguments in fourteen modules with eighty named theorems. The companion file \code{Audit.lean} requests transitive axiom dependencies and the release includes a theorem-by-theorem listing. The Lean kernel replay checks declarations against their imported environment.
+
+\textbf{Disclosure.} This manuscript and the accompanying proofs and tests were prepared with AI assistance. They are provided for independent review. No association with or endorsement by Smilei developers is implied.
+
+\begingroup
+\small
+\renewcommand{\refname}{References}
+\begin{thebibliography}{6}
+\setlength{\itemsep}{2.2pt}
+\bibitem{esir} T.~Z. Esirkepov. Exact charge conservation scheme for particle-in-cell simulation with an arbitrary form-factor. \emph{Computer Physics Communications} 135, 144--153 (2001).
+\href{https://doi.org/10.1016/S0010-4655(00)00228-9}{doi:10.1016/S0010-4655(00)00228-9}.
+\bibitem{davidson} A.~Davidson et al. Implementation of a hybrid particle code with a PIC description in $r$--$z$ and a gridless description in $\phi$ into OSIRIS. \href{https://arxiv.org/pdf/1403.6890\#page=9}{arXiv:1403.6890}, equations (26)--(31).
+\bibitem{smilei} J.~Derouillat et al. SMILEI, a collaborative, open-source, multi-purpose particle-in-cell code for plasma simulation. \href{https://arxiv.org/abs/1702.05128}{arXiv:1702.05128}.
+\bibitem{majorosi} S.~Majorosi, N.~A.~M. Hafz and Z.~L\'ecz. High-order exponential solver method for particle-in-cell simulations in cylindrical geometry. \href{https://arxiv.org/abs/2605.12132}{arXiv:2605.12132} (2026).
+\bibitem{pukhov} A.~Pukhov and T.~C. Wilson. Charge-conserving and implicit X-dispersionless Maxwell solvers for particle-in-cell simulations of laser--plasma interaction. \href{https://arxiv.org/pdf/2612.01243\#page=14}{arXiv:2612.01243}, section 6.3 (2026).
+\end{thebibliography}
+\endgroup
+\end{document}

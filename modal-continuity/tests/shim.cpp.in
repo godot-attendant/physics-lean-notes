@@ -1,0 +1,118 @@
+// Minimal storage and call driver. The inserted methods come from the local
+// pinned Smilei source. No implementation of the methods is shipped here.
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <complex>
+#include <iomanip>
+#include <iostream>
+#include <vector>
+using namespace std;
+using C = complex<double>;
+constexpr C Icpx{0., 1.};
+constexpr int nr = 18, nx = 16, modes = 5;
+struct Particles {
+    double p[3], w;
+    int sign;
+    double position(int d, unsigned) const { return p[d]; }
+    int charge(unsigned) const { return sign; }
+    double weight(unsigned) const { return w; }
+    double momentum(int, unsigned) const { return 0.; }  // m = 0 excluded
+    int size() const { return 1; }
+};
+struct Field {
+    array<C, (nx + 1) * (nr + 1)> a{};
+    int stride = nr;
+    C &operator()(int i, int j) { return a.at(i*stride+j); }
+    C &operator()(int k) { return a.at(k); }
+};
+using cField2D = Field;
+struct ElectroMagn {
+    unsigned int dimPrim[2]={nx,nr}, dimDual[2]={nx+1,nr+1};
+    int oversize[2]={2,2};
+};
+struct MA_SolverAM_norm {
+    double dt, dr, dt_ov_dl, dt_ov_dr;
+    unsigned int Nmode=modes;
+    void operator()(ElectroMagn*);
+};
+struct ElectroMagnAM : ElectroMagn {
+    bool isYmin=true;
+    int j_glob_=-2;
+    Field f[10][modes];
+    Field *El_[modes], *Er_[modes], *Et_[modes];
+    Field *Bl_[modes], *Br_[modes], *Bt_[modes];
+    Field *Jl_[modes], *Jr_[modes], *Jt_[modes], *rho_AM_[modes];
+    vector<Field*> Jl_s, Jr_s, Jt_s, rho_AM_s;
+    ElectroMagnAM() : Jl_s(modes), Jr_s(modes), Jt_s(modes), rho_AM_s(modes) {
+        for (int m=0; m<modes; ++m) {
+            Jl_[m]=&f[0][m]; Jr_[m]=&f[1][m];
+            Jt_[m]=&f[2][m]; rho_AM_[m]=&f[3][m];
+            El_[m]=&f[4][m]; Er_[m]=&f[5][m]; Et_[m]=&f[6][m];
+            Bl_[m]=&f[7][m]; Br_[m]=&f[8][m]; Bt_[m]=&f[9][m];
+            for (int n : {1,5,7,9}) f[n][m].stride=nr+1;
+            for (int n=7; n<=9; ++n)
+                for (int p=0; p<int(f[n][m].a.size()); ++p)
+                    f[n][m].a[p]=C((p*19+n*m)%37-17,(p*13+n+m)%31-14)/256.;
+        }
+    }
+};
+struct ProjectorAM2Order {
+    double inv_cell_volume = 1., dl_ov_dt_, one_ov_dt, dr, dt, dl_inv_, dr_inv_;
+    int j_domain_begin_=-2, i_domain_begin_=-2, nprimr_=nr, npriml_=nx, Nmode_=modes;
+    double invR_[nr], invRd_[nr+1];
+    ProjectorAM2Order(double dl, double h, double t) :
+        dl_ov_dt_(dl/t), one_ov_dt(1./t), dr(h), dt(t), dl_inv_(1./dl), dr_inv_(1./h) {
+        for (int j=0; j<nr; ++j) invR_[j]=(j==2) ? 8./dr : 1./abs((j-2)*dr);
+        for (int j=0; j<=nr; ++j) invRd_[j]=1./abs((j-2.5)*dr);
+    }
+    /* DECLARATIONS */
+};
+/* DEFINITIONS */
+
+void emit(const C z) { cout << ' ' << z.real() << ' ' << z.imag(); }
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    cout << setprecision(17);
+    int id;
+    double x0, r0, u0, v0, x1, r1, u1, v1, dl, dr, dt, q;
+    while (cin >> id >> x0 >> r0 >> u0 >> v0 >> x1 >> r1 >> u1 >> v1 >> dl >> dr >> dt >> q) {
+        ProjectorAM2Order a(dl, dr, dt);
+        ElectroMagnAM em;
+        Particles particle{{dl*x1, dr*r1*u1, dr*r1*v1}, abs(q), q>0 ? 1 : -1};
+        int ix=round(x0), ir=round(r0), io[2]={ix+2,ir+2};
+        if (ix<2 || ix>8 || ir<0 || ir>9 || r0<=0 || r1<=0 ||
+            abs(ix-round(x1))>1 || abs(ir-round(r1))>1 || dl<=0 || dr<=0 || dt<=0 || q==0)
+            return 2;
+        double delta[2]={x0-ix,r0-ir};
+        C old_phase(u0,v0);
+        a.currents(&em,particle,0,1.,io,delta,&old_phase,true,0);
+        MA_SolverAM_norm advance{dt,dr,dt/dl,dt/dr};
+        for (int fold=0; fold<2; ++fold) {
+            if (fold) {
+                for (int m=1; m<modes; ++m)
+                    a.apply_axisBC(&(*em.rho_AM_[m])(0),&(*em.Jl_[m])(0),
+                                   &(*em.Jr_[m])(0),&(*em.Jt_[m])(0),m,true);
+                advance(&em);  // zero electric field, nonconstant magnetic stencil
+            }
+            for (int m=1; m<modes; ++m) {
+                auto &l=*em.Jl_[m], &r=*em.Jr_[m], &t=*em.Jt_[m], &rho=*em.rho_AM_[m];
+                auto &el=*em.El_[m], &er=*em.Er_[m], &et=*em.Et_[m];
+                for (int x=ix-2; x<=ix+2; ++x) {
+                    for (int j=fold?0:-2; j<=ir+2; ++j) {
+                        int k=(x+2)*nr+j+2, b=(x+2)*(nr+1)+j+2;
+                        cout << id << ' ' << m << ' ' << fold << ' ' << x << ' ' << j;
+                        emit(rho(k)); emit(l(k)); emit(l(k+nr)); emit(r(b)); emit(r(b+1)); emit(t(k));
+                        if (fold && j>0) {
+                            emit((j*dr*(el(k+nr)-el(k))/dl+(j+.5)*er(b+1)-(j-.5)*er(b)
+                                  -Icpx*double(m)*et(k))/(2.*q));
+                        } else emit(0.);
+                        cout << '\n';
+                    }
+                }
+            }
+        }
+    }
+    return cin.eof()?0:3;
+}

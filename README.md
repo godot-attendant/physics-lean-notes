@@ -2,7 +2,7 @@
 
 Independent working papers on theoretical and computational physics, with Lean 4 proofs and small experiments that test the models against numerical calculations.
 
-**6 studies** · **167 proof modules** · **986 audited statements** · Lean and mathlib 4.36.0
+**7 studies** · **181 proof modules** · **1,066 audited statements** · Lean and mathlib 4.36.0
 
 [Reproduction guide](REPRODUCE.md) · [Integrity and replay checker](verify.py) · [Checksums](SHA256SUMS)
 
@@ -20,6 +20,7 @@ Each title opens a study guide. Each **Scope** link compares the result with ear
 | Study | Result in its model | Evidence |
 | --- | --- | --- |
 | **[Two overlapping Metropolis swaps](overlapping-swaps/)** <br> [PDF](overlapping-swaps/paper/main.pdf) · [Scope](overlapping-swaps/POSITION.md) | On one interacting four-state orbit, prescribed single-move marginals admit different sharp rate limits for stationarity and detailed balance. | [Lean](overlapping-swaps/Alloy/Rates.lean) · [162 statements](overlapping-swaps/Audit.lean) <br> [Query sampler](overlapping-swaps/tests/sampler.py) |
+| **[Closed particle paths in a cylindrical projector](modal-continuity/)** <br> [PDF](modal-continuity/paper/main.pdf) · [Scope](modal-continuity/POSITION.md) | One four-step path at fixed angle has normalized circulation 1/256. A position-only charge telescopes on it. | [Lean](modal-continuity/Modal/Meridian.lean) · [80 statements](modal-continuity/Audit.lean) <br> [Isolated stencils](modal-continuity/tests/result.json) |
 
 ## Astrophysics and gravitation
 

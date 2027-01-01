@@ -1,0 +1,16 @@
+replaying Modal.Assembly
+replaying Modal.Base
+replaying Modal.Compatibility
+replaying Modal.Diagnostic
+replaying Modal.Fold
+replaying Modal.Gauss
+replaying Modal.Local
+replaying Modal.Meridian
+replaying Modal.Minimax
+replaying Modal.Orbit
+replaying Modal.Phase
+replaying Modal.Radial
+replaying Modal.Stencil
+replaying Modal.Support
+replaying Modal
+exit code 0
