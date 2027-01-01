@@ -1,0 +1,665 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=25mm,right=25mm,top=27mm,bottom=25mm,headheight=17pt,headsep=7mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype,graphicx,booktabs,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{102B40}
+\definecolor{sea}{HTML}{006B70}
+\definecolor{muted}{HTML}{47637A}
+\definecolor{blue}{HTML}{1F5183}
+\definecolor{rust}{HTML}{A53A1C}
+\definecolor{divider}{HTML}{B4C8CE}
+\hypersetup{colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=blue,bookmarksnumbered=true}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.4pt plus .5pt minus .4pt}
+\setlength{\emergencystretch}{1em}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{4pt plus 1pt}
+\setlength{\belowdisplayshortskip}{5pt plus 2pt}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{.45pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{divider}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\sffamily\small\bfseries\color{sea}\shorttitle}
+\fancyhead[R]{\sffamily\small\color{muted}RESEARCH NOTE\quad /\quad \subject}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}Independent working paper\quad $\cdot$\quad \versiondate}
+\fancyfoot[R]{\sffamily\small\bfseries\color{ink}\thepage}
+\newcommand{\code}[1]{{\small\ttfamily #1}}
+\newcommand{\topic}[1]{\par\smallskip{\sffamily\bfseries\color{sea}#1}\par\nobreak}
+\newcommand{\dividerline}{\par\noindent{\color{divider}\rule{\linewidth}{.5pt}}\par}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\newcommand{\lean}[1]{\par\smallskip\noindent{\footnotesize\color{muted}\sffamily Lean 4\quad\ttfamily #1}\par}
+\newcommand{\drafttitle}[3]{\pdfbookmark[0]{#1}{title}%
+{\sffamily\small\bfseries\color{sea}#2}\par\medskip
+{\fontsize{23}{26}\selectfont\bfseries\color{ink}#3\par}
+\smallskip{\sffamily\small\color{muted}Prepared for godot-attendant\quad /\quad AI-assisted draft\quad /\quad \versiondate}\par\medskip}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\versiondate}{1 January 2027}
+\raggedbottom
+
+\newcommand{\shorttitle}{The unresolved halo}
+\newcommand{\subject}{DARK MATTER PHENOMENOLOGY}
+\newcommand{\base}{https://github.com/gammapy/gammapy}
+\newcommand{\rev}{a2fba6e835577559d2fb683651c11763ff2cd86f}
+\newcommand{\thread}{\href{\base/issues/7091}{Gammapy issue \#7091}}
+\newcommand{\propcode}{\href{\base/issues/7091\#issuecomment-7658678454}{Andrade's proposed patch}}
+\newcommand{\original}{\href{\base/blob/\rev/gammapy/astro/darkmatter/utils.py}{pinned source}}
+\newcommand{\ar}[2]{\href{https://arxiv.org/abs/#1}{#2}}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\cl}[3]{[#1]_{#2}^{#3}}
+\newcommand{\rad}{\varepsilon}
+\newcommand{\low}{Q_{\rm lo}}
+\newcommand{\high}{Q_{\rm hi}}
+\newcommand{\role}[1]{\par\smallskip\textbf{\color{sea}#1}\enspace}
+\hypersetup{pdftitle={How bright can an unresolved dark matter halo be?},pdfsubject={Sharp annihilation bounds from a tracer and radial measurements}}
+\begin{document}
+\color{ink}
+
+\drafttitle{How bright can an unresolved dark matter halo be?}
+{INDIRECT DETECTION\quad / \quad SHARP INFERENCE FROM LIMITED DATA}
+{How bright can an unresolved\\dark matter halo be?}
+\linespread{1.23}\selectfont
+\textbf{Abstract.}
+Spherical mass measurements are linear in the density. The photon output of velocity-independent dark matter annihilation is quadratic. How much of the latter can the former determine if a central ball remains unseen?
+
+Normalize the radius and edge density to one. Suppose the density lies below $L^2$ and falls with logarithmic slope between zero and two. For mean density $M$, we find every possible mean squared density $Q$,
+\[
+  1\le M\le 3-2/L,\qquad
+  \boxed{\quad\frac{3M-1}{3-M}\ \le Q\le\ 1+2L(M-1).\quad}
+\]
+A squared-distance remainder controls the departure from each optimizer. A second result allows arbitrary radial samples and a common detector weight. Clipping a constant or an inverse-square profile to the resulting pointwise bounds gives the two endpoints. One scalar fit suffices at each end.
+
+\includegraphics[width=\linewidth]{pair.pdf}
+
+{\small\color{muted}Two allowed continuations at $M=2$, $L=1{,}000$. The fraction at right is normalized separately for each curve. Both halos look identical along every ray missing the unit ball.}
+
+\dividerline
+{\small\textbf{Evidence.} Lean proofs accompany the continuous bounds, adaptive sampling obstruction and exact radial step criterion. Tests use a released map builder and a public proposal from \thread. The examples probe a class of density profiles. Dynamical equilibrium, an astrophysical population model and a priority claim are outside the result.}
+
+\pg{What can a converged pixel establish?}
+\fontsize{11.55}{14.1}\linespread{1.43}\selectfont
+Fix a solid angle $\Omega$ and measure distance $s$ forward from an observer. Up to particle physics factors the two signals are
+\[
+ D(\Omega)=\int_\Omega\int \rho\,\dd s\,\dd\Omega,\qquad
+ J(\Omega)=\int_\Omega\int \rho^2\,\dd s\,\dd\Omega .
+\]
+A small central volume may hold very little mass and contribute much of $J$. A test based on successive angular grids can stop before any sampled ray reaches that volume.
+
+\topic{The question from the field}
+In \thread, contributors compared pixel-center values, uniform refinement and adaptive integration. A \href{\base/issues/7091\#issuecomment-7738954701}{subsequent discussion} asked how to judge the resolution of a precomputed map before reprojection. The proposed adaptive code explicitly describes its tolerance as a refinement threshold. The examples in this paper honor that distinction.
+
+There are two experiments one could perform. In the first we have the full analytic density, can evaluate it wherever we like and want the numerical integral. In the second we have the information used up to a stopping time, supplemented by exact data such as an enclosed mass. We want a guarantee uniform over every density consistent with that information. A single map can be accurate in the first experiment and carry a wide uncertainty interval in the second.
+
+\topic{Our approach}
+We first infer the intrinsic output of a hidden sphere. We then allow any finite set of radial density measurements and one common linear tracer. An exact finite-distance calculation explains when that tracer is a decay signal. We derive a sharp sampling rule for individual shells and a mass allocation algorithm for a whole profile. We test two implementations of angular integration against independently computed reference integrals.
+
+\role{How to read the bounds.} All claims of optimality specify the information and the admissible class. The constructed densities need not be populated by a positive phase-space distribution in a given gravitational potential. A specific halo model, an additional tracer, a smaller cap or regularity conditions can narrow the intervals.
+
+\pg{The shape class and its physical scales}
+Let $R$ be the radius of a ball around the halo center, $\rho_b>0$ its measured edge density, $x=r/R$ and $f(x)=\rho(Rx)/\rho_b$. We require continuity on $[0,1]$, $f(1)=1$, and for every $0\le x\le y\le1$,
+\[
+ f(x)\ge f(y),\qquad x^2 f(x)\le y^2 f(y),\qquad f(x)\le L^2,\quad L\ge1 .
+\]
+In particular $f\ge1$ and $f(x)\le x^{-2}$ for $x>0$. Wherever the derivative exists in the interior, the inward logarithmic slope belongs to $[0,2]$. These global inequalities also permit sharp changes in slope. We do not impose monotonicity of the slope itself.
+
+\topic{Two dimensionless observables}
+The volume measure with unit total weight is $\dd\nu=3x^2\dd x$. Write
+\[
+ M=\int f\,\dd\nu,\qquad Q=\int f^2\,\dd\nu .
+\]
+The mass of the ball is $4\pi R^3\rho_b M/3$. Its intrinsic annihilation integral is $4\pi R^3\rho_b^2 Q/3$. The observed $J$ requires an additional distance weighting. When all the source distances are effectively equal to $d$, the conversion is division by $d^2$.
+
+\topic{Why these assumptions?}
+The class includes a core with a nearly isothermal shoulder as well as a uniform ball. It can model bounded continuations of an exterior halo whose slope differs from the inner one. The cap can represent a prior on attainable density. We do not infer it from a cross section. For black hole environments, \ar{0707.3334}{Vasiliev} explains why orbital structure may leave a weak cusp where a naive saturation model predicts a plateau. Slopes above two and off-center clumps are outside the class.
+
+\role{A useful warning.} With a common cap, any two different $Q$ values at the same $M$ measure uncertainty remaining after giving the estimator the exact mass. Without a cap, the upper uncertainty can be infinite even with this extra observation.
+
+\lean{Basic.Profile, Profile.floor, Profile.radial, Profile.wing, Range.no\_finite\_limit}
+
+\pg{Every feasible mass and luminosity}
+\begin{theorem}\label{main}
+An admissible $f$ with moments $M,Q$ exists exactly when
+\[
+ 1\le M\le3-2/L,\qquad
+ \low(M)=\frac{3M-1}{3-M}\le Q\le 1+2L(M-1)=\high(L,M).
+\]
+At a fixed $M$, both extremizers are unique as functions on $[0,1]$.
+\end{theorem}
+
+\includegraphics[width=\linewidth]{region.pdf}
+
+{\small\color{muted}Vertical lines are fixed-mass intervals. At either end of the mass domain the two bounds coincide. The right endpoint is $(3-2/L,4L-3)$.}
+
+\topic{The two competitors}
+Set $S_{b,a}(x)=\max\{1,b^2/\max(a,x)^2\}$ for $0<a\le b\le1$ with $b\le La$. A plateau joins an inverse-square shoulder at radius $a$ and reaches the unit background at $b$. For $M>1$ the diffuse and concentrated choices are
+\[
+ f_- = S_{1,(3-M)/2},\qquad
+ f_+ = S_{b,b/L},\quad b^3=\frac{M-1}{2(1-1/L)} .
+\]
+At $M=1$ use $f_-=f_+=1$. This includes $L=1$. The bound on the slope ties the width of a high-density plateau to the extent of its shoulder.
+
+\lean{Range.exact\_region, Domain.allowed\_iff, Range.saturated, Rigid.uniqueness}
+
+\pg{Proof by a one-crossing comparison}
+For a continuous nonnegative weight $W$ on $[0,1]$, use
+$P_W(f)=\int_0^1 Wf\,\dd x$, $B_W(f)=P_W(f^2)$ and
+$\|f\|_W^2=B_W(f)$. If $P_W(g)=P_W(f)$ then for any constant $c$,
+\[
+ B_W(g)-B_W(f)=\|g-f\|_W^2+
+    2\int_0^1 W(g-f)(f-c)\,\dd x . \tag{1}
+\]
+There is no regularity requirement on derivatives. The sign of the last integrand suffices.
+
+\topic{Lower endpoint}
+Let $a=(3-M)/2$. On the plateau $f_-=1/a^2$. On the rest of the ball $f_-=1/x^2$ dominates every admissible density and is at most $1/a^2$. Thus
+$(f-f_-)(f_--1/a^2)\ge0$. With $W=3x^2$ and equal mass, (1) gives
+\[
+ Q(f)-Q(f_-)\ge\|f-f_-\|_W^2 .
+\]
+
+\topic{Upper endpoint}
+For $M>1$, find any $t$ with $t^2 f(t)=b^2$ by continuity. On $x\le t$ the scaled density $x^2 f(x)$ is at most $b^2$. Using the cap at small $x$ gives $f(x)\le f_+(x)$, while $f(x)\ge f(t)$. On $x\ge t$ the inequalities reverse, using the floor $1$ as well. Therefore $(f_+-f)(f-f(t))\ge0$ and
+\[
+ Q(f_+)-Q(f)\ge\|f_+-f\|_W^2 .
+\]
+The statement survives a whole interval of crossings. At $M=1$, nonnegativity and continuity force $f=1$.
+
+If a displayed difference vanishes, the continuous nonnegative integrand in the squared distance vanishes wherever $W>0$. For volume weighting this gives equality throughout $(0,1]$ and hence at zero by continuity. The estimates have a stability interpretation. If the normalized output lies within $0.01$ of the lower endpoint, its density differs from the optimizer by at most $0.1$ in volume-weighted root mean square. The same statement holds at the upper endpoint.
+
+\lean{Moment.compared, Compare.low\_stable, Compare.high\_stable, Rigid.uniqueness}
+
+\pg{Normalization, attainability and loss of a cap}
+For a single $S_{b,a}$ split the volume integral at the two transitions. Before multiplying by the edge scales the three contributions are
+\[
+\begin{array}{c|ccc}
+ & [0,a]&[a,b]&[b,1]\\\hline
+ M &a b^2 & 3 b^2(b-a)& 1-b^3\\[2pt]
+ Q &b^4/a & 3 b^4(1/a-1/b)&1-b^3
+\end{array}
+\]
+so $M=1+2b^3-2ab^2$ and $Q=1-4b^3+4b^4/a$. All allowed shapes lie between $1$ and $S_{1,1/L}$. Their mass range follows immediately. Conversely $S_{1,(3-M)/2}$ is admissible on this entire range. Substitution gives the claimed lower value. Choosing $a=b/L$ instead yields
+\[
+ M=1+2(1-1/L)b^3,\qquad Q=1+4(L-1)b^3 ,
+\]
+so the upper bound is attained as well.
+
+\topic{Recovering any point inside the region}
+For $1<M<3$ and any $Q$ between the curves define
+\[
+ L'=\frac{Q-1}{2(M-1)} .
+\]
+The upper inequality says $L'\le L$. The lower one gives $L'(3-M)\ge2$, so $L'>1$ and $M\le3-2/L'$. Use the concentrated formula with $L'$ in place of $L$. This realizes $Q$ with the original cap intact. It also explains why an independent upper limit on a core density matters.
+
+\topic{The unbounded sequence}
+Fix any $M\in(1,3)$ and send $L$ to infinity through allowed values. The shoulder radius tends to $((M-1)/2)^{1/3}$, the plateau shrinks to zero and $Q$ grows linearly in $L$. Every example in the sequence is continuous and bounded. An exterior ray estimator with a fixed finite answer cannot guarantee a relative error strictly below one on their union.
+
+\lean{Formula.shelf\_mass, Formula.shelf\_light, Range.effective\_cap, Range.realizable}
+
+\pg{What several density measurements imply}
+Suppose we also know $f(u_i)=k_i^2$ at finitely many interior radii, with $1\le k_i\le L$ and $k_i u_i\le1$. Each observation implies, for $x>0$,
+\[
+ k_i^2\min\{1,u_i^2/x^2\}\le f(x)\le
+ k_i^2\max\{1,u_i^2/x^2\}.
+\]
+Let $\ell$ be the maximum of all lower bounds and $1$. Let $h$ be the minimum of all upper bounds, $L^2$ and $x^{-2}$. Extend both continuously to zero. The samples are consistent exactly when $\ell\le h$ throughout. For ordered radii it suffices to check the two monotonicity conditions between consecutive nodes, including the edge.
+
+\topic{Why these are exact bounds}
+For a single datum the lower function is $S_{k_i u_i,u_i}$. The upper one, including the global cap and boundary, is the larger of
+$S_{k_i u_i,k_i u_i/L}$ and $S_{1,1/k_i}$. Pointwise maxima and minima preserve both shape inequalities. When the bounds are ordered, both functions meet all the observations. Every admissible profile between them meets the observations too.
+
+\includegraphics[width=\linewidth]{band.pdf}
+
+{\small\color{muted}The admissible band at $L=4$ with one extra measurement. At the indicated mass, the green and rust curves minimize and maximize $Q$. Coincident pieces are overdrawn.}
+
+\lean{Band.profile\_max, Band.profile\_min, Data.measured\_band, Data.data\_realizable}
+
+\pg{A recovery theorem for a common tracer}
+Write $\cl{y}{a}{b}=\min\{b,\max\{a,y\}\}$. In this section $\ell,h$ may be any ordered pair of admissible profiles. The detector has weight $W(x)=x^2 S(x)$ for a continuous, nonnegative $S$. It may ignore whole radial intervals. Suppose we measure $P_W(f)=m$ and want $B_W(f)$.
+
+\begin{theorem}\label{band}
+A solution with $\ell\le f\le h$ exists exactly when $P_W(\ell)\le m\le P_W(h)$. For each feasible $m$ there are constants $c\in[1,L^2]$, $z\in[0,1]$ such that
+\[
+ g_-(x)=\cl{c}{\ell(x)}{h(x)},\qquad
+ g_+(x)=\cl{z/x^2}{\ell(x)}{h(x)}
+\]
+have first moment $m$. Use the continuous extension at zero, taking $g_+=\ell$ if $z=0$. The possible second moments form precisely
+\[
+ [B_W(g_-),B_W(g_+)] .
+\]
+At each end, the gap from a competitor is at least its squared $W$-distance from that extremizer.
+\end{theorem}
+
+\topic{Admissibility}
+For $g_-$, the constant is nonincreasing and its product with $x^2$ is nondecreasing. Clipping preserves these properties. The same holds for $z/x^2$ on $(0,1]$. If $z>0$, its clipped form equals the clipped version of $S_{\sqrt z,\sqrt z/L}$ throughout, which proves continuity at zero.
+
+\topic{A fit with only one scalar per endpoint}
+Both first moments are nondecreasing functions of their respective parameters. They start at $P_W(\ell)$ and end at $P_W(h)$. Bisection with a reliable integrator therefore suffices once continuity has been established. Parameters can be nonunique even when the extremizing profile is unique.
+
+\role{Feasibility before fitting.} An observed tracer smaller than the integrated lower envelope or larger than the integrated upper envelope is incompatible with the observations. Raising the angular resolution cannot repair this mismatch. A fit should report it first.
+
+\lean{Band.level\_profile, ClipPath.find\_level, ClipPath.find\_plate, BandRange.band\_endpoints}
+
+\pg{Why clipping preserves sharpness}
+For the upper path, $g_+(0)$ can jump as $z$ leaves zero. The integrand that matters satisfies
+\[
+ x^2g_+(x)=\cl{z}{x^2\ell(x)}{x^2h(x)} .
+\]
+The right side is 1-Lipschitz in $z$ at every radius. Thus the first moment changes by at most $\abs{\Delta z}\int S\,\dd x$. For $g_-$ the same estimate holds with $\abs{\Delta c}\int W\,\dd x$. This proves existence, even when there are intervals on which $W$ vanishes.
+
+\topic{Sign on each side of a crossing}
+Take any feasible competitor $f$. For $g_-$ we have
+\[
+ (f-g_-)(g_--c)\ge0 .
+\]
+Indeed, if clipping raises the constant, the result equals the lower envelope. If it lowers it, the result equals the upper envelope. For $g_+$ choose $t$ with $t^2 f(t)=z$. To the left of $t$, $z/x^2\ge f(x)$, and to the right the opposite holds. Clipping a scalar to an interval containing $f(x)$ never moves it strictly across $f(x)$. Hence
+\[
+ (g_+-f)(f-f(t))\ge0 .
+\]
+For $z=0$ use $g_+=\ell$ and replace $f(t)$ by $L^2$. Applying (1) proves both comparisons with their remainders.
+
+\topic{Filling the interval}
+The path $f_\lambda=(1-\lambda)g_-+\lambda g_+$ preserves every constraint and its first moment. Its second moment is a continuous quadratic in $\lambda$, so every value between the endpoints occurs. If $W$ is positive on $(0,1]$, the zero remainder argument again gives uniqueness. This proves Theorem~\ref{band} and the finite-data result.
+
+\lean{ClipPath.scaled\_dense, BandRange.band\_region, Blend.blend\_hits, Recovery.recovery}
+
+\pg{The exact perspective factor}
+Place an observer at distance $d>R$. Assume the aperture contains the entire apparent disk of the ball. For density power $n$ equal to one or two the inner signal is
+\[
+ I_n=\frac{4\pi R^3\rho_b^n}{3d^2}
+   \int_0^1 3x^2 f(x)^n\,\omega(\rad x)\,\dd x,
+ \qquad \rad=R/d .
+\]
+Indeed the volume element based at the observer is $s^2\dd s\,\dd\Omega$. In spherical coordinates centered on the halo,
+$s^2=d^2(1+q^2-2q\mu)$ with $q=\rad x$ and $\mu$ the cosine toward the observer. Averaging $d^2/s^2$ over directions gives
+\[
+ \omega(q)=\frac12\int_{-1}^1\frac{\dd\mu}{1+q^2-2q\mu}
+  =\int_0^1\frac{\dd t}{1-q^2t^2}
+  =\frac{\operatorname{atanh} q}{q},\qquad \omega(0)=1 .
+\]
+The middle equality follows by setting $\mu=(q+t)/(1+qt)$. Its derivative is $(1-q^2)/(1+qt)^2$. The transformed integrand is even. Lean verifies the change of variables and uses the middle formula, which avoids dividing by $q$ at zero.
+
+\topic{The exact common-weight problem}
+After dividing out the two physical prefactors, the decay and annihilation integrals are $P_W$ and $B_W$ with $W=3x^2\omega(\rad x)$. Theorem~\ref{band} applies directly. For a symmetric quadrant covering one quarter of the disk, each inner contribution has an additional factor $1/4$. Known exterior contributions are subtracted from the tracer and added back to the answer in the appropriate units.
+
+\role{Restriction.} A total mass uses $W=3x^2$. Treating that measurement as an exact finite-distance decay factor would change the constraint. A partially clipped disk or a point-spread function also changes the angular weight. If both channels share a continuous radial response after angular averaging, the common-tracer result can be applied again with that new weight.
+
+\lean{Angular.angular\_weight, Kernel.perspective\_response, Recovery.detector\_recovery}
+
+\pg{An absolute error bound at fixed mass}
+One can bound the finite-distance correction without a common tracer. Define $B=B_{3x^2\omega(\rad x)}(f)$ and $y=x^2 f(x)$. In dimensionless units, $Q$ is the distant-observer approximation.
+
+\begin{theorem}
+For any admissible profile and $0\le\rad<1$,
+\[
+ \boxed{\quad \rad^2\frac{M^2}{9}\le B-Q
+ \le \frac{\rad^2}{1-\rad^2}\frac{M}{3} .\quad}
+\]
+In particular the absolute uncertainty due to the perspective correction stays bounded as the density cap increases at fixed mass.
+\end{theorem}
+
+\topic{Proof}
+For $0\le q<1$, subtract one inside the integral for $\omega$. Bounding the remaining denominator between $1-q^2$ and $1$ gives
+\[
+ q^2/3\le\omega(q)-1\le q^2/[3(1-q^2)] .
+\]
+Multiplying by $3x^2 f^2$ at $q=\rad x$ bounds the integrand of $B-Q$ from below by $\rad^2 y^2$ and from above by $\rad^2 y^2/(1-\rad^2)$. Now $0\le y\le1$ and $\int_0^1 y\,\dd x=M/3$. The lower estimate follows by integrating $(y-M/3)^2\ge0$, the upper by $y^2\le y$.
+
+\topic{A safe interval}
+Add the lower correction to $\low$ and the upper correction to $\high$. These give a rigorous enclosure at fixed $M$. We have not established sharpness for this mixed-weight problem. The maximum possible extra width from the correction is bounded by the difference of those corrections. At $\rad=0.01$ and $M=2$, the added width is below $2.23\times10^{-5}$ even if the intrinsic range spans orders of magnitude.
+
+\lean{Kernel.omega\_control, Bias.bias\_lower, Bias.bias\_upper, Aperture.window}
+
+\pg{Adaptive rays and the best common answer}
+Suppose a ray probe of normalized impact $b$ returns the entire density function along the line. In a signed coordinate $s$ the normalized radius is $\sqrt{b^2+s^2}$. The exterior, including the common boundary value, is fixed. A deterministic strategy can choose the next line or stop with an answer after inspecting all past replies.
+
+\topic{An indistinguishability principle}
+If every probe along one completed path has $b\ge1$, any other admissible interior produces exactly the same path and output. At the first probe the returned functions agree pointwise. The next decision therefore agrees, and induction finishes the proof. The strategy may use fixed side information, provided both interiors share it. The Lean model uses well-founded query trees and a common exterior, with no restriction on the branch function. This covers adaptive post-processing of full lines.
+
+\topic{Minimax relative error}
+Let the possible positive answers span $[a,b]$, including any known additive background. For loss $\abs{s-x}/x$ the unique best common estimate and worst-case error are
+\[
+ s_*=\frac{2ab}{a+b},\qquad E_*=\frac{b-a}{a+b}.
+\]
+Indeed $s_*=(1+E_*)a=(1-E_*)b$. This bounds the relative loss throughout the interval. Moving the answer down hurts at $b$ and moving it up hurts at $a$. For any tolerance $\tau$, feasibility is equivalent to
+\[
+ (1-\tau)b\le(1+\tau)a .
+\]
+Two attainable endpoints suffice for a lower bound, even if intervening values are unknown. For an enclosing interval we obtain a guarantee.
+
+At $M=2$, $L=1{,}000$ and zero background, the optimal intrinsic error is $998/1003$. The common-weight theorem gives the same decision rule with endpoints evaluated at fixed decay signal.
+
+\lean{Query.same\_output, Query.hidden\_risk, Minimax.certificate, Aperture.hidden\_tracer}
+
+\pg{Which measured mass is hardest?}
+A known exterior signal dilutes the uncertainty. Let $K\ge0$ denote its value in the units of $Q$. Assume the mass is reported exactly. Among the possible reports, which gives the largest unavoidable relative error for the intrinsic problem?
+
+Set $x=M-1$, $w=2-2/L$, $A=2(K+1)$ and $B=3-K$. For $0\le x\le w$, write the multiplicative contrast as
+\[
+ C(x)=\frac{K+\high(L,1+x)}{K+\low(1+x)}
+     =1+\frac{2Lx(w-x)}{A+Bx}.
+\]
+Its denominator is positive since $A+Bx=(K+1)(2-x)+4x$. The highest contrast occurs at
+\[
+ x_*=\frac{Aw}{A+\sqrt{A(A+Bw)}} .
+\]
+This expression remains regular when $K=3$ or $L=1$. In the latter case the domain consists of a single point.
+
+\topic{A global certificate}
+The formula puts $x_*$ in $[0,w]$ and gives $A(w-2x_*)=Bx_*^2$. Expanding both sides with this relation yields
+\[
+ C(x_*)-C(x)=\frac{2L(x-x_*)^2}{A+Bx}.
+\]
+Thus the optimizer is unique, and the equality quantifies the loss in contrast at any other mass. The relative error is $(C-1)/(C+1)$, increasing in $C$. The same mass maximizes the error. This is a guarantee uniform over reported masses for an estimator allowed to use each report.
+
+\role{If the mass is unavailable.} The flat and most concentrated admissible profiles give $1$ and $4L-3$. Both can then occur with the same exterior. The decision problem with no mass data uses that full interval, translated by $K$.
+
+\lean{Peak.gap\_formula, PeakRisk.risk\_max, PeakRisk.peak\_witness}
+
+\pg{An endpoint rule for a resolved shell}
+Consider a shell with normalized radii $u$ and $1$, $0<u<1$. The two endpoint densities are $k^2$ and $1$ in outer-edge units, so $1\le k\le1/u$. Let
+\[
+ A(f)=\int_u^1 3x^2 f(x)^2\,\dd x .
+\]
+No enclosed mass is supplied. For this shell the shape constraints give the pointwise interval
+\[
+ \max\{1,(ku/x)^2\}\le f(x)\le \min\{k^2,1/x^2\} .
+\]
+Both ends obey the shape constraints, and any admissible shell can be extended inward with the constant $k^2$. The smallest integral uses the first curve and the largest uses the second. Splitting at $ku$ or at $1/k$ gives
+\[
+ A_- = 1+(3k^4-4k^3)u^3,\qquad A_+ =4k-3-k^4u^3.
+\]
+The first value is strictly positive since $f\ge1$ and $u<1$. The optimal estimate is $2A_-A_+/(A_-+A_+)$ with relative error $(A_+-A_-)/(A_-+A_+)$.
+
+\topic{A criterion before taking the inner reading}
+Sampling schedules often have to be chosen before $k$ is known. Is there an estimator, allowed to use the measured ratio once available, that is valid for every compatible ratio at this radial spacing? For $0<\tau<1$ put
+\[
+ T(\tau)=\left[\frac{(1-\tau)^2(2+\tau)}
+ {(1+\tau)^2(2-\tau)}\right]^2 .
+\]
+\begin{theorem}\label{grid}
+A rule guaranteeing relative error at most $\tau$ on every such shell exists if and only if $u^3\ge T(\tau)$.
+\end{theorem}
+
+This is a criterion for intrinsic radial integration from endpoint densities. The angular extent of a sky pixel does not appear in it.
+
+\lean{Annulus.point\_bounds, Annulus.near\_value, Annulus.far\_value, Grid.optimal\_step}
+
+\pg{The obstruction at one critical density ratio}
+Set $y=u^3$ and $F=(1+\tau)A_-/2-(1-\tau)A_+/2$. The relative-error criterion requires $F\ge0$. Expansion gives
+\[
+ F=(2-\tau)-2(1-\tau)k+yk^3\{(2+\tau)k-2(1+\tau)\}.
+\]
+If the bracket is nonpositive, $yk^3\le1$ gives $F\ge3\tau(k-1)\ge0$. For a positive bracket, $F$ increases with $y$. At $y=T(\tau)$, set
+\[
+ k_*=\frac{(1+\tau)(2-\tau)}{(1-\tau)(2+\tau)},\qquad v=k/k_* .
+\]
+The exact factorization is
+\[
+ F=\frac{2-\tau}{2+\tau}(v-1)^2
+        \{(2-\tau)v^2+2v+(2+\tau)\}.
+\]
+This proves sufficiency. At $k=k_*$ the bracket in the original expansion is positive. Moreover $T k_*^3=(1-\tau)(2-\tau)/[(1+\tau)(2+\tau)]<1$. Thus $k_*$ remains feasible for any smaller $y$, where it makes $F<0$. The two extremal profiles defeat every common answer. This proves necessity.
+
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+Target $\tau$ & Critical $k_*$ & Minimum $u$ & Shells per decade\\
+\midrule
+$0.1\%$ & 1.001001 & 0.998002 & 1,152\\
+$0.5\%$ & 1.005013 & 0.990050 & 231\\
+$1\%$ & 1.010051 & 0.980198 & 116\\
+$2\%$ & 1.020206 & 0.960783 & 58\\
+$5\%$ & 1.051348 & 0.904743 & 24\\
+$10\%$ & 1.105820 & 0.818044 & 12\\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small Counts are for equal logarithmic spacing and a separate guarantee on each shell. Use unrounded $T$ in a design. The script verifies the integer counts using exact fractions.}
+
+\lean{Spacing.critical\_identity, Spacing.adversary\_fails, Grid.one\_percent}
+
+\pg{Combining a mass and several radial readings}
+The clipping theorem yields an especially simple exact volume algorithm. Order the measured radii from the outside in. On each shell write $r_o$ for its outer radius and $\rho_o$ for the outer density in the original dimensionless units. Use local coordinates $x=r/r_o$, $u=r_i/r_o$ and $k=\sqrt{\rho_i/\rho_o}$. In the innermost ball set $u=0$, $k=L/\sqrt{\rho_o}$. This last value represents the cap, with no assumed central reading.
+
+\topic{One shell as a smaller moment problem}
+Define $w=1-(ku)^3$. In local units the lower mass and light are
+\[
+ m_0=1+(2k^3-3k^2)u^3,\qquad q_0=1+(3k^4-4k^3)u^3.
+\]
+They come from the same pointwise lower profile. A shell mass has the form $m_0+wz$ for $0\le z\le2-2/k$. Its endpoint light values are
+\[
+ q_0+w\frac{4z}{2-z}\qquad\hbox{and}\qquad q_0+2kwz . \tag{2}
+\]
+If $w=0$ or $k=1$, both reduce to the fixed value $q_0$.
+
+\topic{Direct verification}
+For the lower value set $a=1-z/2$. The profile is $(ku/x)^2$ up to $kua$, $1/a^2$ until $a$, then $1/x^2$. The two integrals are
+\[
+ 3-3k^2u^3-2aw,\qquad 3k^4u^3-3+4w/a .
+\]
+For the upper value use $S_{b,b/k}$ on $[u,1]$, where $b^3=(ku)^3+wz/(2-2/k)$ for $k>1$. Subtract the constant inner ball from its full moments. The resulting mass and light give (2). At $u=z=0$ use the unit profile. These two shapes are exactly the clipped profiles of Theorem~\ref{band} for the single shell, with the interior below $u$ held fixed.
+
+\pg{An exact algorithm requiring no nonlinear fit}
+Each shell has physical scale $A=r_o^3\rho_o w$ for its adjustable mass, and capacity $A(2-2/k)$. Subtract $\sum r_o^3\rho_o m_0$ from the reported mass. The result $E$ must lie between zero and the sum of the capacities. Allocate it as $e_i\in[0,A_i(2-2/k_i)]$. The starting light is $\sum r_o^3\rho_o^2 q_0$. For a nondegenerate shell the additions are
+\[
+ \Delta Q_-=\frac{4\rho_o e_i}{2-e_i/A_i},\qquad
+ \Delta Q_+=2\rho_o k e_i .
+\]
+
+\topic{Fill inward for the minimum}
+The derivative of the lower addition is $8\rho_o/(2-e_i/A_i)^2$, ranging from $2\rho_o$ to $2\rho_i$. The next inner shell starts at that upper derivative. Transferring any available mass from a partly occupied inner shell to an outer shell with room cannot increase the sum. Filling from the outside inward yields a minimizer.
+
+\topic{Fill outward for the maximum}
+The upper addition has slope $2\sqrt{\rho_o\rho_i}$, increasing toward the center. Fill from the inside outward. In either construction at most one shell need be partly occupied. The pieces meet at the samples. Since both monotonicity conditions hold on each piece, matching endpoints preserve both conditions across the joins.
+
+\topic{A worked rational example}
+Take $L=4$, $f(1/4)=4$, $M=3/2$. The feasible mass interval is $[9/8,33/16]$, leaving excess $3/8$. The outer shell can absorb all of it. For maximization the inner ball takes $1/16$ first and the outer shell takes $5/16$. The two light values are $27/11$ and $15/4$, giving estimate $270/91$ and risk $19/91$.
+
+{\small\color{muted}The shell reduction and allocation are analytic consequences tested in \code{tests/recover.py}. The general continuous clipping theorem is the formal result. The Python implementation has no formal code refinement proof.}
+
+\pg{How much does knowing the mass help?}
+Consider the truncated cusp $f(x)=\min\{64^2,1/x\}$ with the continuous value at zero. Its true $M=3/2-1/(2\cdot64^4)$ and $Q=3-2/64^2$ are known. Treat the formula as hidden from the estimator. Supply a set of exact readings and optionally the mass.
+
+\includegraphics[width=\linewidth]{cusp.pdf}
+
+{\small\color{muted}For six or more samples the root density $y=\sqrt{f(x)}$ is subdivided uniformly within each octave. A sample with value $y$ is taken at $x=1/y^2$. The cap is always supplied.}
+
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+Samples & $\low$ with mass & $\high$ with mass & Risk with mass & Samples only\\
+\midrule
+0 & 2.3333 & 65.0000 & 93.07\% & 99.21\%\\
+6 & 2.5942 & 4.0654 & 22.09\% & 58.33\%\\
+24 & 2.8205 & 3.2569 & 7.18\% & 18.96\%\\
+96 & 2.9452 & 3.0596 & 1.91\% & 4.85\%\\
+192 & 2.9716 & 3.0290 & 0.96\% & 2.43\%\\
+384 & 2.9853 & 3.0141 & 0.48\% & 1.22\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The estimates use every constraint simultaneously. The one-percent guarantee at 192 samples holds for this record. A uniform guarantee for all records, without any total mass constraint and imposed separately on each shell, is a different design question. The first three readings are uniform in log radius down to the cap transition. The placement uses the generating cusp. This table does not establish an optimal choice of measurement locations.
+
+\pg{A test with the actual map builder}
+The public discussion includes two different questions. One concerns how much an adaptive map can improve a specified model. The other concerns the information available to an algorithm that stops at finite resolution. We ran the same callable density through both of the following implementations.
+
+\topic{The installed release}
+Gammapy 2.2 uses a signed line coordinate for the line-of-sight integral. For nonzero impact $B$ it sets $s=B\sinh t$ so that $r=B\cosh t$. A central pixel whose center coincides with the halo center receives special treatment. Successive even subdivision factors place all sample centers away from the singular direction. Other pixels use their centers. See the \original{} and \href{\base/pull/6980}{the upstream line-of-sight refactor}.
+
+\topic{The proposal}
+We also tested \propcode{} from the issue. It compares nearby pixel-center values using a discrete Laplacian. Selected pixels receive a recursive comparison of a center estimate and a four-sample average. A central coincidence is always treated separately. The line integrator is retained. The adaptive proposal, motivation and earlier benchmarks belong to the issue contributors.
+
+\topic{What was held fixed}
+We pinned revision \code{a2fba6e83557}, the comment diff and its patched result. The test verifies the syntax tree of the installed class against the pinned class after removing the class docstring. It then executes the installed release and the hash-checked patched class in the same dependency environment. Neither installation nor checkout is modified by the test.
+
+All calls compute pixel-integrated maps. The default nominal radial sampling is $10^4$ values per radial decade. Both default angular thresholds are $0.01$, with different meanings. We log the minimum radius, total number of density values, number of line calls, center warnings, output, and whether the entire map array equals the control array.
+
+{\small\color{muted}Reproduction files are \code{tests/versions.py}, \code{tests/maps.py} and \code{tests/nfw.py}. The two source artifacts are verified before the patched class is loaded.}
+
+\pg{A ball that misses every sampled ray}
+Use a centered tangent-plane projection with pitch $h=0.05^\circ$ at $d=10$ kpc. Let $p=dh$ with $h$ in radians. Fill a sphere of radius $5p$ with unit density in $\mathrm{GeV}\,\mathrm{cm}^{-3}$, then replace the ball of radius $R$ by a normalized continuation. All exterior radii agree. We compare full $4\times4$ and $5\times5$ maps. For the even grid the observable is the sum of the four central pixels. For the odd grid it is the single central pixel.
+
+\includegraphics[width=\linewidth]{sampling.pdf}
+
+{\small\color{muted}Tangent-plane schematic. Shaded disks are the inner balls. Rust dots show the first samples. In the odd central pixel the dark dots show the $4\times4$ subgrid. The diagrams use different scales. Distances in the labels come from the physical queries.}
+
+\topic{Why a stopping test can agree}
+On the even grid $R=0.48p$. The closest center misses the ball, and the proposed preselection requests no additional integration for this smooth exterior. On the odd grid $R=p/6$. The $2\times2$ and $4\times4$ subdivisions see only the smooth exterior and both implementations stop. The nearest impact is approximately $\sqrt{2}p/8$.
+
+On each grid, each code sees identical map arrays for the flat control and all three hidden alternatives, for both exponents. The odd grid uses 44 line calls, including the 24 other pixels, and about $670{,}000$ density values per map. The even grid uses 16 calls and $177{,}753$ values.
+
+\pg{Measured discrepancies in the central aperture}
+Take $M=2$ and $L=1{,}000$. Use the two profiles on the first page. We report $J$ in units of $10^{-7}\,\mathrm{GeV}^2\,\mathrm{cm}^{-6}\,\mathrm{kpc}$, with steradians dimensionless. Multiplying a raw kpc-length integral by the number of centimeters per kpc converts it to the usual $\mathrm{GeV}^2\,\mathrm{cm}^{-5}$ convention.
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Central observable & Even grid & Odd grid\\
+\midrule
+Uniform sphere, reference & 2.62250 & 0.66235\\
+Diffuse, reference & 2.74565 & 0.66751\\
+Concentrated, reference & 64.19467 & 3.23990\\
+Release, either profile & 2.63157 & 0.66249\\
+Proposal, either profile & 2.63157 & 0.66249\\
+\midrule
+Ratio of references & 23.3805 & 4.8537\\
+Unavoidable two-profile risk & 91.80\% & 65.83\%\\
+Concentrated error, release & $-95.90\%$ & $-79.55\%$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\topic{Matching the decay observable as well}
+Mass matching does not make $D$ mathematically equal at finite distance. We therefore formed a third alternative, solving for the concentrated shoulder radius with exactly the same target $D$ as the diffuse profile. Numerical agreement in total $D$ was better than $2\times10^{-14}$ relative. The intrinsic mass then changes slightly. The annihilation contrasts survive to the displayed precision. The continuous common-tracer theorem supplies exact existence independently of root-finding error.
+
+\topic{Positive controls}
+Increasing $R/p$ to $0.85$ on the even grid and $0.44$ on the odd grid lets both implementations sample a diffuse core. All corresponding maps differ from the flat control. In the odd case the release uses 364 line calls for $J$, the proposal 108. Their relative errors there are respectively $+0.0051\%$ and $+0.221\%$. These 48 runs include the control, both exponents, and both codes.
+
+\pg{Replacing the uniform exterior by an NFW halo}
+As a separate test, use the shipped \code{NFWProfile} with scale radius $0.18$ kpc, scale density $1\,\mathrm{GeV}\,\mathrm{cm}^{-3}$, outer truncation $1$ kpc, $d=76$ kpc and the even grid above. The choices are illustrative. The full NFW cusp lies outside the bounded class. It supplies an exterior and a reference mass for the bounded continuations.
+
+\topic{A large improvement on the known profile}
+The released code takes 16 rays. Its central four-pixel integral is $47.22\%$ low. The proposal uses 576 rays and is $1.40\%$ low. It reduces the closest sampled radius from $46.90$ pc to $0.3664$ pc. This is a substantial improvement in the intended use case.
+
+\topic{What the same samples leave open}
+After recording both paths set $R$ to $90\%$ of the smaller of the two observed minima. Here $R=0.329745$ pc. Match the edge and enclosed NFW mass. With $c=R/r_s$ the normalized mass is
+\[
+ M=3(1+c)^2\{\log(1+c)-c/(1+c)\}/c^2=1.50183108\ldots
+\]
+
+\includegraphics[width=\linewidth]{nfw.pdf}
+
+{\small\color{muted}The vertical lines show the two codes' answers for the unmodified NFW profile and every continuation. Each horizontal segment connects the reference signals from a bounded equal-mass pair. The pairs imply relative error floors of $1.08\%$, $11.09\%$ and $55.81\%$ respectively. The test uses two initial runs and twelve reruns. Choice of $R$ after seeing the rays makes these adversarial examples, without any inference about prevalence.}
+
+\pg{Two independent aperture references}
+Let $V=4\pi R^3\rho_b^2/(3d^2)$. For a constant exterior, calculate the aperture integral for the filled uniform sphere, then add $V$ times the normalized excess of the inner ball. This subtraction avoids double counting the material replaced. For $D$ use the first power of $\rho_b$ instead.
+
+\topic{Tangent-plane reference}
+In tangent coordinates $(X,Y)$ set $s=X^2+Y^2$. The impact is $d\sqrt{s/(1+s)}$, with solid angle $\dd X\dd Y/(1+s)^{3/2}$. For a uniform sphere the chord length is $2\sqrt{r_{\max}^2-d^2s/(1+s)}$. Integrating this smooth function over the square with 24 and 48 Gauss nodes per dimension gives relative agreement within $10^{-13}$.
+
+\topic{Spherical series}
+For the inner excess expand $\omega(q)=\sum_{j\ge0}q^{2j}/(2j+1)$. Write $m=3+2j$ and $s=m-2n$ at power $n=1$ or $2$. At each order the radial integral after subtracting the uniform density is
+\[
+ \frac{3\rad^{2j}}{2j+1}
+ \left[
+ \frac{((b/a)^{2n}-1)a^m}{m}
+ +\frac{b^{2n}(b^s-a^s)}{s}
+ -\frac{b^m-a^m}{m}
+ \right].
+\]
+The code uses 60 decimal digits for these calculations. For the tested radii all terms are nonnegative and each following term is at most $\rad^2$ times its predecessor by the integral representation.
+
+\topic{An independent check using lines}
+For impact $y$ in units of $R$, integrate from zero to $\sqrt{b^2-y^2}$ along the positive half chord. Split off the plateau when $y<a$. On the shoulder the substitution $s=y\cot\theta$ gives tail primitives $\theta/y$ and $(\theta-\sin\theta\cos\theta)/(2y^3)$. The half chord receives weight $3y/\sqrt{1-\rad^2 y^2}$. The factor of three includes both halves of the line and the azimuthal average in units of $V$. For small angles we evaluate the second primitive by a series to avoid cancellation. The two normalized answers agree within $2.3\times10^{-16}$ after division by the larger of one and the series excess in the uniform-exterior runs.
+
+\pg{NFW reference and independent optimization tests}
+For the full NFW reference use eight equal sectors of the central tangent square. At azimuth $\phi\in[0,\pi/4]$ set $H=h/\cos\phi$ for the even map. The largest impact is $B_{\max}=dH/\sqrt{1+H^2}$. With $s=B\sinh t$ along each chord and unit scale density, the radial integrand including the impact area factor is
+\[
+ \frac{2r_s^2}{d^2\sqrt{1-(B/d)^2}}
+ \int_0^{\operatorname{arcosh}(r_{\max}/B)}
+ \frac{\operatorname{sech} t}{(1+B\cosh t/r_s)^4}\,\dd t .
+\]
+Integrate in $\dd B\,\dd\phi$ with $B=B_{\max}v^3$. Using 72 and 112 nodes per dimension gives agreement within $10^{-11}$ relative. We replace only the spherical interior by subtracting its NFW contribution and adding the new one, both with the exact perspective factor.
+
+\topic{Separate checks of the optimization}
+The rational solver was tested on 768 synthetic mass records including flat and fully constrained cells. Direct integration of the constructed endpoints recovers mass and light to $6.7\times10^{-16}$ relative in these runs. Enumeration of 13,854 visits to box-slice vertices for maximization and a scalar multiplier solve for minimization agree with the exact fractions to $7.6\times10^{-15}$ relative.
+
+As a different test, consider positive weights on three to six discrete interior radii, with zero, one or two extra fixed densities. Impose the two adjacent shape inequalities, the cap, the edge and a tracer equality as linear constraints. The 1,200 slices generated by \code{vertex.py} yield 13,237 feasible vertex visits. We compare the upper answer at all vertices and check that every vertex direction from the proposed minimum has nonnegative first variation. We also test the stronger upper remainder at every vertex. Individual vertices can appear more than once when several independent sets of active constraints identify the same point. The largest numerical discrepancy is below $1.7\times10^{-14}$ in normalized units.
+
+{\small\color{muted}These numerical checks probe the implementations. Lean verifies the continuous theorem. Floating-point errors, parsing, quadrature and third-party code are outside the checked kernel.}
+
+\pg{Relationship to earlier work}
+\topic{Mass constraints and annihilation}
+\ar{astro-ph/0602400}{Hall and Gondolo, equations (19)--(20)}, relate a mass constraint to an annihilation signal for a central power law with a small-radius cutoff. This is a close physical antecedent. Their slope and cutoff parameterize an assumed interior. Here we optimize over all continuous profiles satisfying two shape inequalities, with a separate density cap. We obtain every intermediate luminosity and a stability estimate at both extremes.
+
+\ar{astro-ph/0311231}{Navarro et al., section 3.4 and figure 4}, use local and enclosed density to bound an asymptotic inner slope under an additional monotonicity assumption on the slope. Our maximizer can have successive slopes zero, two and zero. A prior requiring monotone slope excludes that profile. We make a statement about the integrated square under the stated weaker shape restrictions.
+
+\topic{Geometry, maps and inner structure}
+\ar{1604.05599}{Evans, Sanders and Geringer-Sameth} discuss simple $J$ and $D$ factors and the distant-source approximation. \ar{1201.4728}{Charbonnier, Combet and Maurin} describe the CLUMPY calculation. \ar{1806.08639}{H\"utten, Combet and Maurin, section 4}, discuss angular maps and pixel-integrated output. \ar{1802.03826}{Boddy et al.} develop photon-based constraints with flexible physical assumptions. This paper deals with the separate inverse problem of inferring one density moment from another.
+
+Reduced models of the inner cutoff deserve caution. See \ar{2209.11237}{Delos and White} on prompt cusps and \ar{2303.12107}{Balaji et al.} on spike scenarios for the Galactic center. These works help motivate stress tests in which the inner profile matters. They supply no measured density cap for our examples.
+
+\topic{Mathematical context}
+One-crossing and convex comparison arguments have a long history. Related reverse integral inequalities for monotone functions include \href{https://files.ele-math.com/articles/mia-04-16.pdf}{Bushell and Carbery (2001)}. In the coordinate $t=x^2$, the function $t f(\sqrt t)$ is nondecreasing while its ratio to $t$ is nonincreasing. This connects the problem with the literature on quasi-concave functions. No first-use claim is made for the method.
+
+\pg{A practical decision for an integration routine}
+\topic{Separate three sources of uncertainty}
+\textbf{1. Outer numerical error.} Estimate or bound the integrated signal from the region outside the smallest unresolved ball. A convergence history there is valuable. To issue a rigorous certificate one still needs a justified interval for that contribution.
+
+\textbf{2. Inner information.} If the analytic profile is known everywhere, directly resolving the core or integrating its angular contribution analytically can be much faster than refining a whole image. With limited data, state the allowed shape, cap, edge and mass or decay signal. Use the appropriate interval. When subtracting a reference sphere from an already integrated map, subtract only its contribution in the same geometry and units.
+
+\textbf{3. Physical model.} Caps, slope cutoffs and exact radial symmetry are assumptions. A central spike, substructure, an offset center or velocity-dependent emission may require a different problem. A density-squared integral need not determine a velocity-weighted prediction.
+
+\topic{A sufficient stopping test}
+Let the exterior contribution lie in $[c_-,c_+]$ and the inner contribution in $[j_-,j_+]$, in the same units. For a proposed tolerance $\tau$, test
+\[
+ (1-\tau)(c_++j_+)\le(1+\tau)(c_-+j_-).
+\]
+When the total lower endpoint is positive and the test passes, the harmonic mean of the total endpoints has a guaranteed error at most $\tau$. An existing map value can instead be tested against both endpoints. If the test fails, a loose enclosure may be responsible. Necessity requires jointly attainable extreme totals.
+
+\topic{Limits of the investigation}
+The map experiments use small synthetic tangent grids. They do not establish an error rate for astronomical targets or characterize all versions of a library. The reported radial step is independent of the proposed adaptive angular threshold. We did not fit a real dwarf, recover a phase-space distribution or validate a population of simulated halos. The numerical maps motivate the question and illustrate the distinction between resolution and information.
+
+\pg{Proof map and reproduction}
+The package contains 30 Lean source modules and 231 named theorem statements. Each is checked with Lean 4.36.0 and the matching mathlib tag, with implicit auto-declaration disabled and warnings treated as errors. Audit output and one-process-per-module replay records accompany the source. The root import is \code{Halo.lean}. The table uses module names and a representative theorem within each.
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Question & Module and declaration\\
+\midrule
+Which volume moments can occur? & \code{Range.exact\_region}\\
+What happens without a common cap? & \code{Range.no\_finite\_limit}\\
+Are measured densities compatible? & \code{Data.data\_realizable}\\
+Are the clipped profiles sharp? & \code{BandRange.band\_region}\\
+What do samples and a tracer imply? & \code{Recovery.recovery}\\
+Does the angular transformation hold? & \code{Angular.angular\_weight}\\
+Can mass bound the perspective error? & \code{Aperture.window}\\
+Can adaptive queries distinguish a pair? & \code{Query.same\_output}\\
+Which mass gives the greatest risk? & \code{PeakRisk.risk\_max}\\
+What radial spacing suffices? & \code{Grid.optimal\_step}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\topic{Boundary of verification}
+The formal objects use real interval integrals, global shape inequalities, actual extrema, a deterministic query model and the one-dimensional angular substitution. The change from physical three-dimensional coordinates to a one-dimensional directional average is derived in the text. The shell allocation implementation, solid angle discretization, WCS, field units and data-access code were tested separately.
+
+\topic{Reproduction and provenance}
+The accompanying README lists the commands for fresh builds, audit, replay and numerical runs. Results are in \code{results/}. The source and patch pins are in \code{tests/versions.py}. The search notes record the neighboring problems considered, including ongoing upstream work. A literature search can miss equivalent statements in other notation, unindexed manuscripts and unpublished analyses.
+
+\dividerline
+{\small Independent working paper prepared for private review. No endorsement or upstream acceptance is implied.}
+
+\end{document}

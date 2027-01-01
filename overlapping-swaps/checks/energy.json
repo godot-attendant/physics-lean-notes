@@ -1,0 +1,52 @@
+{
+  "LAMMPS": 20250722,
+  "disjoint": {
+    "crossed_knot_counts": 0,
+    "largest_abs_delta_eV": 0.0,
+    "largest_abs_delta_index": 0,
+    "max_endpoint_row_query": 0.0,
+    "max_heating_eV": 5.6350391262717555e-25,
+    "max_shared": 0,
+    "max_stale_tv": 1.2391582084617013e-12,
+    "mean_equilibrium_query": 0.0,
+    "negative": 0,
+    "positive": 0,
+    "squares": 16,
+    "worst_error_eV": 9.094947017729282e-13
+  },
+  "fcc": {
+    "crossed_knot_counts": 257,
+    "largest_abs_delta_eV": 8.230658890728826e-05,
+    "largest_abs_delta_index": 81,
+    "max_endpoint_row_query": 0.00024528708726560155,
+    "max_heating_eV": 9.485096337161702e-10,
+    "max_shared": 62,
+    "max_stale_tv": 2.997171975636134e-05,
+    "mean_equilibrium_query": 5.635425975760051e-06,
+    "negative": 63,
+    "positive": 65,
+    "squares": 128,
+    "worst_error_eV": 3.3570923818615483e-12
+  },
+  "fcc_atoms": 1687,
+  "isolated": {
+    "crossed_knot_counts": 0,
+    "largest_abs_delta_eV": 0.00391570179748621,
+    "largest_abs_delta_index": 0,
+    "max_endpoint_row_query": 0.0025020369663166847,
+    "max_heating_eV": 2.965892658114264e-07,
+    "max_shared": 1,
+    "max_stale_tv": 0.0005264168738245788,
+    "mean_equilibrium_query": 0.00011676934174027576,
+    "negative": 70,
+    "positive": 70,
+    "squares": 140,
+    "worst_error_eV": 6.245004513516506e-16
+  },
+  "numpy": "2.6.0",
+  "sha256": "02ac4b7c6189b1ab94d5d542dadb1e6217e92fa26533af40b84f07dde5c421a1",
+  "synthetic": {
+    "squares": 64,
+    "worst_energy_error_eV": 8.881784197001252e-16
+  }
+}

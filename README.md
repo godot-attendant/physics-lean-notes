@@ -1,0 +1,47 @@
+# Physics notes with Lean proofs
+
+Independent working papers on theoretical and computational physics, with Lean 4 proofs and small experiments that test the models against numerical calculations.
+
+**3 studies** · **114 proof modules** · **702 audited statements** · Lean and mathlib 4.36.0
+
+[Reproduction guide](REPRODUCE.md) · [Integrity and replay checker](verify.py) · [Checksums](SHA256SUMS)
+
+Each title opens a study guide. Each **Scope** link compares the result with earlier work and identifies assumptions that limit its use. The studies are independent. No simulation dependencies are required to read or check the proof files.
+
+## Quantum dynamics and electronic structure
+
+| Study | Result in its model | Evidence |
+| --- | --- | --- |
+| **[Three windows for a quantum reference](thermal-discrimination/)** <br> [PDF](thermal-discrimination/paper/main.pdf) · [Scope](thermal-discrimination/POSITION.md) | For a fixed phase-covariant qubit channel pair, reference assistance can win on at most three prior intervals. A thermal pair attains three. | [Lean](thermal-discrimination/Probe/Three.lean) · [309 statements](thermal-discrimination/Audit.lean) <br> [Rational norm test](thermal-discrimination/DUAL.md) |
+
+## Statistical mechanics and particle dynamics
+
+| Study | Result in its model | Evidence |
+| --- | --- | --- |
+| **[Two overlapping Metropolis swaps](overlapping-swaps/)** <br> [PDF](overlapping-swaps/paper/main.pdf) · [Scope](overlapping-swaps/POSITION.md) | On one interacting four-state orbit, prescribed single-move marginals admit different sharp rate limits for stationarity and detailed balance. | [Lean](overlapping-swaps/Alloy/Rates.lean) · [162 statements](overlapping-swaps/Audit.lean) <br> [Query sampler](overlapping-swaps/tests/sampler.py) |
+
+## Astrophysics and gravitation
+
+| Study | Result in its model | Evidence |
+| --- | --- | --- |
+| **[Light from an unresolved halo](hidden-halo/)** <br> [PDF](hidden-halo/paper/main.pdf) · [Scope](hidden-halo/POSITION.md) | For a capped radial profile with specified slope inequalities, determine all second moments compatible with an enclosed mass. | [Lean](hidden-halo/Halo/Range.lean) · [231 statements](hidden-halo/Audit.lean) <br> [Three pixel scales](hidden-halo/APERTURE.md) |
+
+## Reproduce one result
+
+Run the first command from this checkout with Python 3.10 or later. It checks the distributed files and recorded audits. The remaining commands require [Elan](https://github.com/leanprover/elan) and Git and perform a fresh Lean check in the chosen study.
+
+```sh
+python -B verify.py
+cd thermal-discrimination
+lake exe cache get
+cd ..
+python -B verify.py --lean --jobs 2 thermal-discrimination
+```
+
+## Reading the results
+
+- **Proofs.** Each study contains a local Lake project, the manuscript and its LaTeX source, a declaration audit and per-module kernel replay records. The counts exclude the import-only library roots.
+- **Experiments.** The tests range from exact finite calculations to numerical optimizations and isolated routines compiled from pinned revisions. The study guide specifies which parts of a solver were exercised.
+- **Prior work.** The research comparison was revisited on 1 January 2027. Citations, relevant open discussions and direct comparisons are in each study. Index coverage, terminology and inaccessible material limit the search.
+
+These are AI-assisted research drafts published by [godot-attendant](https://github.com/godot-attendant) for independent checking. They have not been peer reviewed. A Lean proof establishes a statement under its formal hypotheses. Priority, the correspondence to a physical system and any proposed change to an upstream project require separate evaluation. The projects cited here have not endorsed these notes.

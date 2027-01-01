@@ -1,0 +1,45 @@
+{
+  "LP": {
+    "both": 535,
+    "global_only": 286,
+    "max_traffic_error": 2.220446049250313e-15,
+    "neither": 139,
+    "solves": 1920
+  },
+  "heat": {
+    "coupled": 256,
+    "min_heating": 3.9310224965458725e-05,
+    "n_max": 9,
+    "n_min": 2,
+    "product": 256,
+    "three_body": [
+      {
+        "drift": 0.20794415416798354,
+        "ratio": 0.25,
+        "tv": 0.15
+      },
+      {
+        "drift": 0.0,
+        "ratio": 0.5,
+        "tv": 0.0
+      },
+      {
+        "drift": -0.030823079191262242,
+        "ratio": 0.75,
+        "tv": 0.10714285714285712
+      }
+    ]
+  },
+  "numpy": "2.6.0",
+  "path": {
+    "max_error": 4.440892098500626e-16,
+    "solves": 45,
+    "total_vertices": 14625
+  },
+  "sampler": {
+    "intervals": 43067,
+    "joint_callbacks": 18162,
+    "rational_rows": 8505
+  },
+  "scipy": "1.18.1"
+}

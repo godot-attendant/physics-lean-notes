@@ -1,0 +1,1205 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[left=25mm,right=25mm,top=27mm,bottom=25mm,headheight=17pt,headsep=7mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype,graphicx,booktabs,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{102B40}
+\definecolor{sea}{HTML}{006B70}
+\definecolor{muted}{HTML}{47637A}
+\definecolor{blue}{HTML}{1F5183}
+\definecolor{rust}{HTML}{A53A1C}
+\definecolor{divider}{HTML}{B4C8CE}
+\hypersetup{colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=blue,bookmarksnumbered=true}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.4pt plus .5pt minus .4pt}
+\setlength{\emergencystretch}{1em}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{4pt plus 1pt}
+\setlength{\belowdisplayshortskip}{5pt plus 2pt}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{.45pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{divider}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\sffamily\small\bfseries\color{sea}\shorttitle}
+\fancyhead[R]{\sffamily\small\color{muted}RESEARCH NOTE\quad /\quad \subject}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}Independent working paper\quad $\cdot$\quad \versiondate}
+\fancyfoot[R]{\sffamily\small\bfseries\color{ink}\thepage}
+\newcommand{\code}[1]{{\small\ttfamily #1}}
+\newcommand{\topic}[1]{\par\smallskip{\sffamily\bfseries\color{sea}#1}\par\nobreak}
+\newcommand{\dividerline}{\par\noindent{\color{divider}\rule{\linewidth}{.5pt}}\par}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\newcommand{\lean}[1]{\par\smallskip\noindent{\fontsize{8.6}{10}\selectfont\color{muted}\sffamily Lean 4\quad\ttfamily #1}\par}
+\newcommand{\drafttitle}[3]{\pdfbookmark[0]{#1}{title}%
+{\sffamily\small\bfseries\color{sea}#2}\par\medskip
+{\fontsize{23}{26}\selectfont\bfseries\color{ink}#3\par}
+\smallskip{\sffamily\small\color{muted}Prepared for godot-attendant\quad /\quad AI-assisted draft\quad /\quad \versiondate}\par\medskip}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\versiondate}{1 January 2027}
+\raggedbottom
+
+\newcommand{\shorttitle}{Three windows for a quantum reference}
+\newcommand{\subject}{QUANTUM CHANNELS}
+\newcommand{\base}{https://github.com/quantumlib/Cirq}
+\newcommand{\rev}{c4962083ae3bf0a360de4c30ccbbd12499da8d21}
+\newcommand{\thread}{\href{\base/issues/2183}{Cirq issue \#2183}}
+\newcommand{\src}[2]{\href{\base/blob/\rev/cirq-core/cirq/#1}{#2}}
+\newcommand{\ar}[2]{\href{https://arxiv.org/abs/#1}{#2}}
+\newcommand{\srm}{\ar{2607.03757}{Sacchi, Rexiti and Mancini}}
+\newcommand{\pp}{\ar{2009.04783}{Pereira and Pirandola}}
+\newcommand{\jp}{\ar{1603.01437}{Jen\v{c}ov\'a and Pl\'avala}}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\pos}[1]{[#1]_+}
+\newcommand{\mc}{\mathcal}
+\newcommand{\mo}{M_{\mathrm{bare}}}
+\newcommand{\rc}{r_{\rm coh}}
+\newcommand{\rp}{r_{\rm pop}}
+\newcommand{\Th}{\mathcal{T}}
+\newcommand{\capnote}[1]{\par\noindent{\footnotesize\color{muted}#1}\par}
+\newcommand{\role}[1]{\par\smallskip\textbf{\color{sea}#1}\enspace}
+\hypersetup{pdftitle={Three windows for a quantum reference},pdfsubject={Binary tests of thermal qubit channels with free and prescribed energy}}
+\begin{document}
+\color{ink}
+
+
+\drafttitle{Three windows for a quantum reference}{QUANTUM INFORMATION\quad / \quad SINGLE-USE DISCRIMINATION}
+{Three windows for a quantum reference\\[3pt]
+\large Prior dependence and a temperature threshold in thermal qubit tests}
+
+\begin{center}\includegraphics[width=.99\linewidth]{gain.pdf}\end{center}
+\capnote{Two finite-temperature damping channels. A quantum reference improves the best
+success probability on the three teal intervals. The numbers mark priors $0.18$, $0.40$
+and $0.78$. Each interval has positive length.}
+
+\topic{Abstract}
+Can a reference help on two separated ranges of prior probabilities?
+For phase-covariant qubit channels it can help on three, and never on
+four. We solve the unrestricted binary tester problem and its bare counterpart
+in radicals. A thermal pair attains the bound with six distinct algebraic
+endpoints. The count survives complex coefficient errors of $8\cdot10^{-5}$.
+
+At an exact mean energy we allow a classical record of the preparation.
+A uniform lower bound against all finite records gives a different
+criterion, independent of the interior energy. For two relaxation rates
+in one bath with ground fraction $p$ and survival amplitudes $u>v$,
+both comparisons have three components precisely when $p(1+uv)>1$.
+Otherwise both have two. In the colder regime a single excluded prior
+for fixed energy becomes a closed interval for freely chosen energy.
+
+\dividerline
+\topic{Reproducible scope}
+The supplement contains 309 named Lean 4 results, a rational interval
+calculator and independent complex semidefinite tests. This is a research
+draft prepared after examining \thread. The proposed use is an analytic
+test family for channel distance routines. No upstream change is assumed.
+
+\linespread{1.39}\selectfont
+\pg{Two ways to ask whether a reference helps}
+
+A source implements $P$ with probability $r$ and $Q$ with probability
+$1-r$. We may prepare an input, use the channel once, and choose between
+the two labels. A correct decision pays one. Every performance number
+below is a \emph{bias} $2P_{\rm ok}-1$, unless explicitly stated otherwise.
+A reference is a second system that bypasses the unknown channel and is
+available to the final measurement.
+
+\topic{Free input}
+We compare the best joint strategy with the best signal alone. The signal
+may be any qubit state, with any coherence. There is no cost constraint.
+A perfectly readable classical label cannot improve this benchmark, since
+an average of branch scores cannot exceed the best branch score. Write
+$M(r)$ and $\mo(r)$ for these two optima. Strict improvement means $M>\mo$.
+
+\topic{Fixed mean input}
+Take the signal Hamiltonian $\omega\lvert1\rangle\langle1\rvert$ in
+units $\hbar=1$. Prescribe ground population $x$ and excited population
+$y=1-x$ \emph{on average}, so the mean energy is exactly $\omega y$.
+The reference is free. The comparison class may prepare different
+states in different trials, remember the branch label, and use
+a different final decision for each label. The average population
+constraint is independent of which hypothesis holds.
+
+Every finite-dimensional separable probe is covered. Give the detector
+the index of a product-state decomposition. Conditional on this index
+the spectator is in a known state independent of the hypothesis, so its
+measurement can be absorbed into a measurement on the signal. Conversely
+a perfectly readable record is a separable reference.
+
+\topic{Counting}
+A window is a connected component of the strict improvement set in
+$[0,1]$. A single missing prior separates two windows. In the cover example
+both intervening gaps have positive length. Later we give a family with
+isolated missing points and distinguish these effects in the plots.
+
+\pg{What is already known}
+
+\role{Closest fixed-time result}
+\srm{} study equal-prior discrimination of phase-covariant damping
+semigroups with a variable interrogation time. Their Lemma~1 and
+Eqs.~(36)--(37) give a one-parameter assisted optimization. Their
+Proposition~1 gives sufficient mechanisms for fixed-time advantage.
+Their conclusion explicitly raises unequal priors. We keep the time
+fixed, allow the prior to vary across its full range, and compare two
+distinct restrictions on the preparation.
+
+\role{Other overlaps}
+\ar{2211.15108}{Khabbazi Oskouei, Mancini and Rexiti}
+derive constructive tests of profitable side entanglement for qubit
+channels, including nonextremal channels, with equal probabilities.
+\pp{} compute the diamond norm for two ordinary amplitude damping
+channels. \ar{2009.01000}{Rexiti and Mancini} also analyze that
+discrimination problem. These works provide stringent checks on special
+cases. The Bayesian setting itself is classical in this literature,
+including \ar{quant-ph/0506072}{Sacchi's solution for Pauli channels}.
+
+\role{Contribution tested here}
+The main claims are the sharp component bounds, the six-endpoint robust
+example, the quantitative comparison with all flagged preparations, and
+the shared-bath transition for both experiments. The scalar radical is
+useful for reproducing them. No priority claim is needed for the Choi
+description, the optimal binary measurement, the reduction to a single
+population or the amplitude-damping distance.
+
+\role{Search limit}
+The companion search notes give the project discussion, papers, nearby
+results and unsuccessful searches. Some older results were accessible
+only as abstracts or indexed excerpts. An earlier equivalent formula
+under different notation remains possible. A Lean proof checks a
+mathematical claim, without certifying historical originality.
+
+\pg{Channel coordinates and normalization}
+
+Use output first, input second, in the basis $00,01,10,11$.
+Let $s$ denote excitation probability from the ground state, $t$ relaxation
+probability from the excited state, and $\lambda$ the multiplier of
+$\rho_{01}$. Phase covariance under all rotations about the energy
+axis separates the two population coordinates from each of the two
+coherence coordinates. Trace preservation fixes the other entries. The
+unnormalized Choi matrix and its admissible domain are
+\[
+ J_P=\begin{pmatrix}
+ 1-s&0&0&\lambda\\
+ 0&t&0&0\\
+ 0&0&s&0\\
+ \bar\lambda&0&0&1-t
+ \end{pmatrix},\qquad
+ 0\le s,t\le1,\quad \abs{\lambda}^2\le(1-s)(1-t).
+\]
+The inequality is the determinant test on the only coupled block.
+The partial trace over output is $I_2$. For the geometry of the real
+canonical family see \ar{2210.17448}{Siudzi\'nska}. We keep the relative
+coherence phase of the two hypotheses.
+
+\topic{Weighted difference}
+Set $\Delta=rP-(1-r)Q$. Denote the diagonal of $J_\Delta$ by
+$(a,c,b,d)$ and its upper right entry by $z$. Thus
+\[
+ b=rs_P-(1-r)s_Q,\quad c=rt_P-(1-r)t_Q,\quad
+ a+b=c+d=\eta=2r-1,\qquad g=\abs z.
+\]
+The order of $b,c$ matters when converting software data. Grouping by
+input gives the norms $w_0=\abs a+\abs b$, $w_1=\abs d+\abs c$.
+They are the biases of the two energy eigenstates.
+
+The optimal assisted bias is $\norm{\Delta}_\diamond$.
+At $r=1/2$ it equals the usual diamond distance
+$\norm{P-Q}_\diamond/2$. With unequal priors the trace of the
+output difference is $\eta$ for every input. Dropping this trace term
+can make a purported optimum worse than guessing the likelier label.
+
+\lean{Channel.Law, Channel.columns, Orbit.operational, Contacts.prior\_bound}
+
+\pg{How a physical strategy enters the program}
+
+The following standard tester correspondence fixes the external
+interpretation of the formal problem. See \jp{}, Sec.~2,
+especially Eqs.~(3)--(4), and \ar{1207.5726}{Watrous} for norm programs.
+Purifying a probe on a larger reference preserves the signal marginal
+and cannot lower optimal performance. Write the pure probe as
+$(I\otimes A)\sum_i |ii\rangle$, with $\tr A^*A=1$.
+
+A two-outcome measurement gives an observable $K=E_+-E_-$ with
+$-I\preceq K\preceq I$. The excess of correct over incorrect decisions
+is $\tr J_\Delta H$, where $H=(I\otimes A^*)K(I\otimes A)$.
+For $R=A^*A$ this gives the program
+\[
+\begin{array}{rl}
+ \text{maximize} & \tr J_\Delta H\\[2pt]
+ \text{over} & H=H^*,\ R=R^*,\ \tr R=1,\\
+ \text{subject to} & -I\otimes R\preceq H\preceq I\otimes R .
+\end{array}
+\]
+The two inequalities imply $R\succeq0$. Conversely, take $A=\sqrt R$.
+The inequalities force $H$ to vanish on the kernel of $I\otimes R$.
+Conjugating by the inverse square root on its support gives an observable,
+extended by zero off that support. Its two effects are $(I\pm K)/2$.
+The signal marginal is $R^\mathsf{T}$, which has the same diagonal as $R$.
+
+\topic{Formal boundary}
+Lean starts from this displayed program. It represents positivity by
+inequalities on all complex vectors. The code includes all six complex
+off-diagonal variables of $H$ and the complex off-diagonal of $R$.
+The dimension reduction from an arbitrary ancillary Hilbert space and the
+tester correspondence in this section use standard matrix arguments
+outside the formal development.
+
+\lean{Hermitian.Test, Hermitian.Feasible, Hermitian.SDP, Reduction.full\_sdp}
+
+
+
+\pg{Compression to a corner and two populations}
+
+Fix $R_{00}=x$, $R_{11}=y$. The matrix inequalities on the previous
+page imply $\abs{H_{01,01}}\le y$, $\abs{H_{10,10}}\le x$. Restrict
+the test vectors to coordinates $00$ and $11$. For $B$ the $2\times2$
+compression of $H$ and $D_x=\operatorname{diag}(x,y)$, we obtain
+\[
+       -D_x\preceq B\preceq D_x .
+\]
+None of these restrictions depends on the off-diagonal of $R$.
+Conversely, set that entry to zero. Put the two scalar entries and $B$
+on their respective supports and zero every other entry. The result
+is feasible whenever these three restrictions hold. This proves
+simultaneous attainability and justifies removing the unused variables.
+
+\topic{Support function of the corner}
+For $xy>0$ write $B=D_x^{1/2} K D_x^{1/2}$, with
+\[
+ K=\begin{pmatrix}\ell+j&w\\\bar w&\ell-j\end{pmatrix},
+ \qquad \abs\ell+\sqrt{j^2+\abs w^2}\le1 .
+\]
+The constraint follows by testing both $I\pm K$ for positivity.
+The objective on this block is
+\[
+ (ax+dy)\ell+(ax-dy)j+2\sqrt{xy}\,\mathrm{Re}(\bar z w).
+\]
+The first coordinate has support $\abs{ax+dy}$ at unit cost.
+The remaining Euclidean ball has support
+$\sqrt{(ax-dy)^2+4g^2xy}$. Spend all the available cost on the larger
+term. Align the phase of $w$ with $z$ when needed. If one population
+vanishes, the determinant inequalities force the off-diagonal of $B$
+and the corresponding diagonal entry to vanish. The same formula follows.
+
+\lean{Cone.determinant, Disk.support\_attained, Scale.choose\_pair, Hermitian.Feasible.compress}
+
+\pg{The two population curves}
+
+Let $A=\abs a,\ B=\abs b,\ C=\abs c,\ D=\abs d$ from here on.
+Define $[v]_+=\max(v,0)$ and
+\[
+ U=\pos{g^2-\pos{ad}},\qquad
+ s(x)=Bx+Cy,\qquad R(x)=\sqrt{(Ax+Dy)^2+4Uxy}.
+\]
+Here $R(x)$ denotes a scalar radius and $y=1-x$. The optimal assisted
+bias at prescribed population is
+\begin{align*}
+ F(x)&=s(x)+\max\{\abs{ax+dy},\sqrt{(ax-dy)^2+4g^2xy}\}\\
+     &=s(x)+R(x).
+\end{align*}
+To check the second line compare the squared corner terms, whose
+difference in the order second minus first is $4xy(g^2-ad)$.
+Use $AD=2\pos{ad}-ad$. A realizing pure probe is
+$\sqrt{x}|00\rangle+\sqrt y|11\rangle$.
+
+\topic{One bare preparation}
+A density matrix with diagonal $(x,y)$ has off-diagonal $\xi$ satisfying
+$\abs{\xi}^2\le xy$. The output under $\Delta$ has diagonal
+$(ax+cy,bx+dy)$ and off-diagonal $z\xi$. Its optimal binary bias
+is the trace norm. Increasing $\abs\xi$ cannot decrease this norm.
+At $\abs\xi=\sqrt{xy}$ it is
+\[
+ G(x)=\max\{\abs\eta,
+  \sqrt{\big((a-b)x-(d-c)y\big)^2+4g^2xy}\}.
+\]
+The phase of the bare input can be chosen freely. This derivation
+allows all complex density matrices and binary observables. For free
+input we need $\max F$ and $\max G$. For fixed mean energy we must
+still convexify the bare \emph{strategies}, taking the upper concave
+envelope of $G$.
+
+\lean{Bridge.root\_identity, Reduction.fixed\_attained, Flags.fixed\_solo, Single.single\_exact}
+
+\pg{A closed value for arbitrary priors}
+
+Write $\mathfrak M(a,b,c,d,g)=\max_{0\le x\le1} F(x)$. The following
+rule works even without the equal-column-sum relation. If $D+C>A+B$,
+exchange $(A,B)$ with $(D,C)$ and interchange the two populations in
+the returned strategy. In this order put
+\[
+ E=A+B,\qquad h=E-D-C\ge0,\qquad t=2U-Ah .
+\]
+\begin{theorem}[Optimal bias and probe]
+If $t\le0$, return $E$ and $x=1$. Otherwise put
+\[
+ L=A+D+h,\qquad K=Ah(2D+h),\qquad P=K+Lt,
+\]
+\[
+ W=2t+4A(D+h)+h(2D+h)-L^2,\qquad \mathcal D=P^2+Wt^2 .
+\]
+Then the bias and the optimizing population are
+\[
+ \mathfrak M=E+\delta,\quad
+ \delta=\frac{t^2}{P+\sqrt{\mathcal D}},\qquad
+ x=\frac{\sqrt{\beta}}{\sqrt{\alpha}+\sqrt{\beta}},
+\]
+where $\alpha=\delta(2A+\delta)$ and $\beta=(h+\delta)(2D+h+\delta)$.
+In this branch the optimizing population is unique.
+\end{theorem}
+
+\topic{The bare value uses the same routine}
+Revert to the original orientation. With $E=\max(w_0,w_1)$,
+\[
+ M=\mathfrak M(a,b,c,d,g),\qquad
+ \mo=\max\{E,\mathfrak M(a-b,0,0,d-c,g)\}.
+\]
+Indeed, the extra trace branch in the second call is the absolute value
+of a linear function whose endpoint magnitudes are at most $E$.
+The other branch is exactly the square root in $G$. The missing trace
+$\abs\eta$ is also at most $E$, which is itself attainable. If the
+second call wins strictly, its maximizing population realizes the bare optimum.
+
+\lean{Answer.solve, Answer.settled, Alone.unassisted, Reduction.full\_sdp}
+
+\pg{Why the positive radical works}
+
+Subtract $E$ from $F$. By $x+y=1$, an upper bound $E+\delta$ is
+equivalent, for $\delta\ge0$, to
+\[
+ R(x)\le Ax+(D+h)y+\delta .
+\]
+Squaring preserves the comparison. The difference of the two squares,
+right minus left, equals
+\[
+ \alpha x^2-2Txy+\beta y^2,\qquad T=t-L\delta-\delta^2 .
+\]
+For $t\le0$ take $\delta=0$. The coefficients are nonnegative after
+including the sign on the mixed term. Equality holds at $x=1$.
+
+For $t>0$ impose the contact equation $T^2=\alpha\beta$. The quartic
+and cubic terms cancel and we obtain
+\[
+ W\delta^2+2P\delta=t^2.
+\]
+Even when $W=0$ the rationalized expression on the preceding page
+solves it. The useful expansion is
+\[
+ \mathcal D=K^2+2KLt+
+   \big(2t+4A(D+h)+h(2D+h)\big)t^2\ge2t^3 .
+\]
+Thus $\delta>0$. Moreover $2t\delta\le\sqrt{\mathcal D}$ follows on
+multiplying by the denominator. Since $P\ge Lt$,
+$t^2=\delta(P+\sqrt{\mathcal D})\ge Lt\delta+2t\delta^2$.
+Consequently $T\ge\delta^2>0$. This last sign rules out an extraneous
+contact on the wrong side of the simplex.
+
+The difference of squares is now $(\alpha x-Ty)^2/\alpha$.
+Its unique zero on the simplex gives $x=T/(\alpha+T)$, identical
+to the stated formula. Uniqueness here is only for the diagonal
+population. There can be several realizing probes, measurements or
+endpoint optima in other branches.
+
+\lean{Gain.Active.identity, Tangent.Active.contact, Optimize.Data.equality}
+
+\pg{When does a reference help at all?}
+
+In the original orientation introduce the nonnegative penalty
+\[
+ \Pi=\tfrac12\big(A\pos{w_0-w_1}+D\pos{w_1-w_0}\big),\qquad
+ m=g^2-\pos{ad}-\Pi .
+\]
+\begin{theorem}[Strict advantage, free input]
+For every channel pair and prior,
+\[
+             M>\mo\quad\Longleftrightarrow\quad
+             m>0\quad\text{and}\quad (b,c)\ne(0,0).
+\]
+\end{theorem}
+The radical rule shows $M>E$ exactly when $m>0$.
+If $M=E$, a basis state suffices. If $b=c=0$, the assisted
+and single-state curves agree pointwise.
+
+Conversely suppose $M>E$ and at least one transfer is nonzero.
+Then $g>0$. At any interior $x$ put
+\[
+ p_0=ax-dy,\qquad q_0=cy-bx,\qquad
+ L_0=\sqrt{p_0^2+4g^2xy}.
+\]
+We have $0<s$, $\abs{q_0}\le s$ and $\abs{p_0}<L_0$. Hence
+\[
+ (s+L_0)^2-\big((p_0+q_0)^2+4g^2xy\big)
+ =s^2-q_0^2+2(sL_0-p_0q_0)>0 .
+\]
+The trace branch of $G$ is at most $E$, and both endpoint values
+are at most $E$. Thus every bare probe has bias strictly below $M$.
+The bare maximum is attained, so the strict inequality survives
+optimization.
+
+The margin $m$ has units of squared bias. Its sign tests a strategy
+change. Its magnitude is generally very different from $M-\mo$.
+A zero-transfer check is essential even for a large positive margin.
+
+\lean{Solo.contrast\_strict, Advantage.edge\_criterion, Advantage.help\_iff, Orbit.win\_test}
+
+
+
+\pg{Why three windows are the most possible}
+
+\begin{theorem}
+The priors of strict free-input advantage form an open subset of $(0,1)$
+with at most three connected components.
+\end{theorem}
+Openness follows from the margin test and continuity. At $0$ and $1$
+guessing is optimal. As the maximum of affine tester scores, $M$ is
+convex in $r$. For any affine lower bound $\ell$, its contact set
+$\{M=\ell\}$ is an interval, possibly empty. In particular the contacts
+with $-\eta$ and $\eta$ reach $0$ and $1$, respectively. Neither occurs
+strictly between two winning priors.
+
+Each energy input has a jump contrast $j=ru-(1-r)v$ for probabilities
+$u,v$. Its score is $\abs{\eta-j}+\abs j=\max(\abs\eta,\abs{\eta-2j})$.
+Only one extra affine lower bound is needed. If $u\le v$,
+$j\le u\eta$ implies $2j-\eta\le\abs\eta$. Use $\eta-2j$.
+When $v\le u$ use $2j-\eta$, by the reversed estimate $j\ge v\eta$.
+
+If $b,c$ never vanish together, the only losses between two wins are
+contacts with one of these two affine strategies. If they vanish
+together at $r_*$, both are nonnegative multiples of $r-r_*$.
+The one with smaller slope lies between zero and the other at every
+prior. Convexity of $j\mapsto\abs{\eta-j}+\abs j$ makes its score
+redundant. Now one contact interval and the simultaneous zero set
+cover all internal losses. This also handles an identically zero transfer.
+
+Thus four ordered wins separated by three losses are impossible.
+Lean proves this alternating-sample statement and openness separately.
+For open subsets of the real line these statements imply the asserted
+component bound, since distinct components have a missing point between them.
+
+\lean{Envelope.dominant\_row, Cover.two\_blocks, Three.at\_most\_three, Open.win\_open}
+
+\pg{Six distinct endpoints from two thermal maps}
+
+For a generalized amplitude damping channel $\Th(p,u)$ let $p$ be the
+bath ground fraction and $u$ the survival \emph{amplitude}. Its two jump
+probabilities and coherence are
+\[
+ s=(1-p)(1-u^2),\quad t=p(1-u^2),\quad\lambda=u.
+\]
+This is \src{ops/common\_channels.py}{Cirq's damping model} with
+$\gamma=1-u^2$. See \ar{1903.07747}{Khatri, Sharma and Wilde}
+for physical background. Set
+\[
+ P=\Th(11/20,9/10),\qquad Q=\Th(19/20,4/5).
+\]
+Both baths have finite positive temperature. Both rates and temperatures
+change between the hypotheses. With $r$ the probability of $P$, the
+four diagonal entries in input groups satisfy
+\[
+ 2000\begin{pmatrix}a&c\\ b&d\end{pmatrix}=
+ \begin{pmatrix}3793r-1964&893r-684\\
+                 207r-36&3107r-1316\end{pmatrix},
+ \qquad z=(17r-8)/10.
+\]
+There is no common zero of $b,c$. Define
+\begin{align*}
+ O(r)&=-(224851r^2-213736r+24624)/4000000,\\
+ L(r)&=(28015r^2-16468r+2304)/200000,\\
+ H(r)&=9(14165r^2-17148r+4864)/200000.
+\end{align*}
+The margin is $O$ outside $[4/23,36/47]$, $L$ from $4/23$ to
+$64/145$, and $H$ from $64/145$ to $36/47$. To verify, also split
+the middle pieces at $1316/3107$ and $1964/3793$, where $d$ and $a$
+change sign. The absolute values and the positive parts simplify to
+the same polynomials on the two sides of these additional cuts.
+
+\lean{Thermal.hot\_form, Thermal.cold\_form, Thermal.never\_quiet, Pieces.part0--part5}
+
+\pg{An exact prior diagram and its scale}
+
+Order the following six roots by their subscripts, with the minus
+sign in each pair belonging to the smaller index.
+\[
+\begin{aligned}
+ x_{1,6}&=(106868\mp80\sqrt{919381})/224851,\\
+ x_{2,3}&=(8234\mp2\sqrt{813049})/28015,\\
+ x_{4,5}&=(8574\mp2\sqrt{1153729})/14165.
+\end{aligned}
+\]
+The sign of each quadratic, restricted to its actual domain, gives
+the following complete open set.
+\[
+ (x_1,x_2)\ \cup\ (x_3,x_4)\ \cup\ (x_5,x_6).
+\]
+Numerically, these are $(0.134136,0.229542)$, $(0.358286,0.453637)$
+and $(0.756953,0.816432)$. None contains its endpoints. The formal proof uses rational
+enclosures for order comparisons and exact factorizations for the signs.
+
+\begin{center}\small
+\begin{tabular}{rrrrr}\toprule
+Prior & Assisted bias & Bare bias & Ground weight & Extra per 1,000\\ \midrule
+$0.180$ & .642245735 & .641267743 & .537307 & .4890\\
+$0.290$ & .444030000 & .444030000 & 1 & 0\\
+$0.400$ & .247866439 & .246800000 & .776948 & .5332\\
+$0.441$ & .187711004 & .179921452 & .331282 & 3.8948\\
+$0.500$ & .237500000 & .237500000 & 0 & 0\\
+$0.780$ & .561257901 & .560000000 & .513424 & .6290\\ \bottomrule
+\end{tabular}
+\end{center}
+The last column is $500(M-\mo)$. The weight is one optimal assisted
+choice. At $r=0.2295$ the gain in success probability is only
+$1.48\cdot10^{-10}$. A test that compares rounded solver outputs can
+therefore assign the wrong component even very near a visible feature.
+
+\lean{Roots.x1\_range--x6\_range, Factor.outer\_positive, Bands.exact\_bands, Stable.sharp\_three}
+
+\pg{The three components survive parameter error}
+
+\begin{theorem}[Uniform certificate]
+Perturb each channel within the phase-covariant family. Allow each
+transition probability to change by at most $\epsilon$ and each complex
+coherence to move in a disk of radius $\epsilon$. If both perturbed maps
+remain physical, then $\abs{\widetilde m(r)-m(r)}\le7\epsilon$ at every
+prior. In the preceding example $\epsilon=1/12500$ preserves exactly
+three windows.
+\end{theorem}
+
+Each weighted entry changes by at most $\epsilon$ and has magnitude at
+most one. Thus the errors in $g^2$ and $\pos{ad}$ are each at most
+$2\epsilon$. Put $w=w_0-w_1$. Use
+\[
+          2\Pi=\max\{Aw,-Dw\}.
+\]
+Since $\abs w\le2$ and its variation is bounded by $4\epsilon$, both
+products change by at most $6\epsilon$. Taking a maximum preserves this
+bound. Halving and adding yields the result.
+
+\begin{center}\small
+\begin{tabular}{rcrrrr}\toprule
+$r$ & $0.18$ & $0.29$ & $0.40$ & $0.50$ & $0.78$\\\midrule
+$10^6m$ & $1237.23$ & $-578.2925$ & $996$ & $-7593.75$ & $1322.6829$\\
+$10^6 b$ & $630$ & $12015$ & $23400$ & $33750$ & $62730$\\\bottomrule
+\end{tabular}
+\end{center}
+The margin signs survive an error of $560\cdot10^{-6}$.
+At the three positive samples $b$ remains nonzero. These five priors
+force at least three components, and the universal theorem forbids a
+fourth. The certificate protects the count. The six endpoints may move.
+No claim of the largest possible perturbation radius is made.
+
+\lean{Variation.margin\_error, Drift.uniform\_margin, Stable.robust\_three}
+
+
+
+\pg{The cost of retaining only a classical record}
+
+Fix $x+y=1$. For a finite ensemble write $t_i$ for the ground
+population in branch $i$, $s_i=1-t_i$, and $\pi_i$ for its probability.
+The best score using a readable preparation record is
+\[
+ C_{\rm flag}(x)=\sup\left\{\sum_i\pi_iG(t_i)\ \middle|\ 
+ \pi_i\ge0,\ \sum_i\pi_i=1,\ \sum_i\pi_i t_i=x\right\}.
+\]
+Each branch admits its own probe phase and binary measurement. A single
+probe at $x$ and the mixture of the two basis states are both feasible.
+The cost constraint includes the preparation lottery.
+
+\begin{theorem}[Exact mean, quantitative separation]
+Let $\kappa=\min\{U^2,2U(B+C)\}$. For a physical pair we have
+\[
+ F(x)-C_{\rm flag}(x)\ \ge\ \tfrac12\kappa(xy)^2.
+\]
+The left side is strictly positive exactly when
+\[
+       xy>0,\qquad g^2>\max(ad,0),\qquad B+C>0 .
+\]
+\end{theorem}
+If $U=0$ the assisted curve is the chord $w_0 x+w_1y$ and the
+basis lottery matches it. When $b=c=0$, $F=G$ pointwise. A single
+basis state suffices when $xy=0$. The assisted class contains every
+flagged preparation, so these matches prove equality in the exceptional
+cases.
+
+The quantitative part matters because beating each individual finite
+lottery strictly would still allow a sequence of lotteries to approach
+the same optimum. We supply one positive gap valid at every finite
+depth. The bound uses physical normalization $F\le1$, a consequence
+of convexity in the prior and the two endpoint values $M(0)=M(1)=1$.
+
+\lean{Frame.experiment\_frame, Flags.Premium, Match.classical\_match, Budget.premium\_iff}
+
+\pg{Step one. A bound for a single branch}
+
+Write $(t,s)$ for a branch split with $t+s=1$, and
+$S_t=Bt+Cs$, $R_t=R(t)$. Let $p_0=at-ds$ and $q_0=cs-bt$.
+Assume $U>0$, so $R_t^2=p_0^2+4g^2ts$. Both
+$\abs{at+ds}$ and $\abs{at-ds}$ are at most $At+Ds$.
+Since $R_t\le1$,
+\[
+ R_t-\abs{at\pm ds}\ge 2Uts .
+\]
+Indeed, the difference of squares is at least $4Uts$ and the sum
+is at most two. At zero sum this follows without dividing.
+
+For the trace branch use the triangle inequality
+$\abs\eta\le \abs{at+ds}+S_t$. This leaves a gap of at least
+$2Uts\ge2US_t ts$. For the other branch,
+\begin{align*}
+ F(t)^2-\big((p_0+q_0)^2+4g^2ts\big)
+ &=S_t^2-q_0^2+2(S_t R_t-p_0 q_0)\\
+ &\ge 2S_t(R_t-\abs{p_0})\\
+ &\ge 4US_t ts .
+\end{align*}
+Each square root is at most one. Subtract the two nonnegative scores
+using their sum bound of two. Together these estimates give
+\[
+       F(t)-G(t)\ge 2US_t ts\ge 2U(B+C)(ts)^2 .
+\]
+This argument includes $t=0$ and $t=1$. At those endpoints the
+right side vanishes, as it must. A classical record can exploit both
+at once, so this pointwise estimate alone cannot yield a positive
+lower bound at fixed mean. The needed extra term comes from the
+curvature of the assisted curve.
+
+\lean{Point.arc\_gap, Point.trace\_gap, Point.contrast\_gap, Point.point\_gap}
+
+\pg{Step two. Curvature pays for the spread}
+
+For the target split $(x,y)$ and a branch split $(t,s)$, set
+\[
+ J_{xt}=(Ax+Dy)(At+Ds)+2U(xs+yt).
+\]
+Direct expansion gives the determinant identity
+\[
+ J_{xt}^2-R_x^2 R_t^2=4U(AD+U)(x-t)^2 .
+\]
+Here $xs-yt=x-t$. All factors are nonnegative. Also $A,D,U\le1$,
+so $J_{xt}\le3$ and $R_x R_t\le1$. Using the sum bound of four,
+\[
+        J_{xt}-R_x R_t\ \ge\ U^2(x-t)^2 .
+\]
+This lower bound is uniform even at a singular population. Now take
+$U>0$ and $xy>0$, so that $R_x>0$. The affine function of the branch
+population
+\[
+        \Lambda_x(t)=R_x S_t+J_{xt}
+\]
+has value $R_x F(x)$ at $t=x$. By the single-branch estimate,
+\begin{align*}
+ \Lambda_x(t)-R_x G(t)
+ &\ge U^2(x-t)^2+R_x\,2U(B+C)(ts)^2\\
+ &\ge R_x\kappa\big((x-t)^2+(ts)^2\big)\\
+ &\ge R_x\kappa(xy)^2/2 .
+\end{align*}
+The last line uses $xy-ts=(x-t)(y-t)$ and $\abs{y-t}\le1$.
+Take the expectation of this affine majorant and divide by $R_x$.
+The right side is uniform, so the same inequality holds for the supremum.
+
+Lean encodes a finite lottery as any binary randomization tree, with a
+mean at each node and optimal bare scores at its leaves. Every finite
+probability vector admits such a tree by splitting off one atom at a
+time. The proof transports the affine bound along every branch.
+
+\lean{Bow.cross\_disc, Bow.cross\_error, Record.leaf\_line, Record.flag\_gap}
+
+\pg{Three strategies at the same mean energy}
+
+Take $p=0.95$, $u=0.90$, $v=0.80$ and $r=0.55$ with common bath
+population $p$. Use $\Th(p,u)$ and $\Th(p,v)$. The assisted optimum
+without an energy constraint is attained by an energy eigenstate.
+Nonetheless a reference strictly helps at every interior prescribed
+mean. This change comes from the comparison being made at the same cost.
+
+\begin{center}
+\includegraphics[width=.98\linewidth]{records.pdf}
+\end{center}
+\capnote{At ground population $1/2$ a record raises the best bare bias by
+about $0.01292$. The quantum reference adds about $0.00871$ beyond the
+best recorded mixture. The vertical axis starts at $0.10$.}
+
+\topic{Why the middle curve is exact}
+The jump coefficients and the coherence follow directly from the maps.
+\[
+ b=.05(.55\cdot.19-.45\cdot.36),\quad c=19b,\qquad
+ a=.1-b,\quad d=.1-c,\quad g=.135 .
+\]
+The square root in $G$ is convex when $(a-b)(d-c)\ge g^2$.
+Indeed its radicand has the form
+$(ft-ks)^2+4g^2ts$ with $f=a-b$ and $k=d-c$.
+The associated matrix has determinant $4g^2(fk-g^2)\ge0$.
+Writing the square root as a Euclidean norm proves convexity.
+The maximum with a constant remains convex, so the chord between the
+two basis scores is an upper bound attained by a recorded basis lottery.
+
+
+
+\pg{Fixed-mean windows and the two cancellations}
+
+At any interior prescribed mean the previous criterion reduces to
+\[
+  \mathcal D(r)=\abs{z(r)}^2-a(r)d(r)>0,\qquad
+  z(r)\ne0,\qquad (b(r),c(r))\ne(0,0).
+\]
+The scalar $\mathcal D(r)$ here is the negative determinant of the
+weighted Choi corner. It is independent of $x$. All interior mean
+energies therefore give exactly the same strict advantage set, though
+the performance gain can vary substantially.
+
+\begin{theorem}[Fixed mean]
+There are at most three open windows. If there is any winning prior,
+the set is a single open interval with at most two points removed.
+\end{theorem}
+
+Let $\sigma_P=(1-s_P)(1-t_P)-\abs{\lambda_P}^2\ge0$ and similarly
+for $Q$. Direct expansion yields
+\begin{align*}
+ K&=(2-s_P-s_Q)(2-t_P-t_Q)-\abs{\lambda_P+\lambda_Q}^2,\\
+ \mathcal D(r)&=r(1-r)K-r\sigma_P-(1-r)\sigma_Q.
+\end{align*}
+Positivity anywhere forces $K>0$, so the strict positive part is an
+interval by concavity. The endpoints of $[0,1]$ are excluded.
+The affine function $z$ either vanishes throughout or has at most
+one real zero. The same dichotomy applies to the simultaneous zero
+of $(b,c)$. These are the only remaining exclusions.
+
+A win in the free-input problem implies a fixed-mean win at every
+interior energy. This follows from $m>0$ and $\Pi\ge0$. In the reverse
+direction a basis probe of some other energy may already achieve
+the global optimum. The example on the preceding page realizes that
+possibility. The fixed-mean theorem compares optimal protocols under
+an equality constraint on signal energy, including classical randomization.
+
+\lean{Budget.population\_iff, Prior.connected\_cut, ActiveBands.no\_four\_active}
+
+\pg{Two rates in one bath}
+
+Let $1/2\le p\le1$ and $0<v<u<1$. Compare $\Th(p,u)$ with $\Th(p,v)$.
+These are two distinct total relaxation rates with a shared equilibrium.
+Define the jump contrast $j$, the real coherence contrast $z$ and
+the weighted excited-state survival $d$ by
+\begin{align*}
+ j&=r(1-u^2)-(1-r)(1-v^2),& z&=ru-(1-r)v,\\
+ b&=(1-p)j,& c&=pj,\qquad d=\eta-pj .
+\end{align*}
+The determinant and the two special priors simplify to
+\begin{align*}
+ \mathcal D(r)&=r(1-r)(u-v)^2-p(1-p)j^2,\\
+ \rc&=\frac{v}{u+v}<\frac12,\qquad
+ \rp=\frac{1-v^2}{2-u^2-v^2}>\frac12 .
+\end{align*}
+At $\rc$ the coherence contrast is zero. At $\rp$ the two jump
+contrasts vanish together. The second prior is always strictly inside
+the determinant interval. At the first one,
+\[
+ \mathcal D(\rc)=
+ \left(\frac{u-v}{u+v}\right)^2
+ \big(p(1+uv)-1\big)\big(p(1+uv)-uv\big).
+\]
+The last factor is positive because $p\ge1/2$ and $uv<1$.
+
+\begin{theorem}[Temperature transition]
+For every interior prescribed mean, there are exactly three windows
+when $p(1+uv)>1$, and exactly two when $p(1+uv)\le1$.
+The same counts hold for the free-input comparison.
+\end{theorem}
+For fixed mean this follows by removing the two cancellation priors
+from the determinant interval. At equality the coherence cancellation
+is a boundary point. The free-input assertion requires an additional
+endpoint calculation.
+
+\lean{Bath.damp\_cut, Holes.Bath.factor, Transition.Bath.classification}
+
+\pg{The extra cost of optimizing the bare probe}
+
+For the common-bath family the entire free-input penalty has a
+particularly simple form.
+\[
+      \pos{ad}+\Pi=\max\{ad,\pos d^2\}.
+\]
+Here and below $\pos d^2$ means $(\max\{0,d\})^2$.
+For $j\le0$ we have $c\le b\le0$ and $a\le d$. If $d\le0$, both
+columns have one sign and $w_0=w_1$. The result is $ad$.
+If $d\ge0$ and $a\le0$, $w_1-w_0=2d$ and the result is $d^2$.
+For $d\ge a\ge0$ we have $w_1-w_0=2(d-a)$, leading to
+$ad+d(d-a)=d^2$. Finally $j\ge0$ implies $r\ge\rp>1/2$ and
+$0\le b\le c$, $0\le d\le a$. The columns again have equal norm.
+For the sign of $d$ use $j\le\eta$, which follows from
+$ru^2\ge(1-r)v^2$ in this region.
+
+Consequently the free winning priors are exactly the fixed-mean
+winning priors satisfying the additional inequality
+\[
+                          d(r)<\abs{z(r)} .
+\]
+Two evaluations settle the warm case.
+\begin{align*}
+ d(\rc)&=\frac{u-v}{u+v}\big(p(1+uv)-1\big),\\
+ z(\rp)-d(\rp)&=\frac{(u-v)(1-u)(1-v)}{2-u^2-v^2}>0 .
+\end{align*}
+If $p(1+uv)\le1$, then $d(\rc)\le0$ and $d$ is strictly increasing.
+Left of $\rc$ the extra test holds. From $\rc$ to $\rp$, use affinity
+of $z-d$ and the displayed endpoint values. Beyond $\rp$ the
+determinant test implies $z^2>ad\ge d^2$. Thus the two experiments
+have identical winning sets throughout the warm regime.
+
+\lean{Gate.Bath.loss\_form, Gate.Bath.free, Side.Bath.away, Warm.Bath.same}
+
+\pg{When a missing point becomes a missing interval}
+
+For $p(1+uv)>1$, put $a_u=1-p(1-u^2)$ and
+$a_v=1-p(1-v^2)$. The slope of $d$ is $a_u+a_v$, strictly less
+than $u+v$, since $a_u<u$ and $a_v<v$. Define
+\[
+ r_0=\frac{a_v}{a_u+a_v},\qquad
+ L=\frac{a_v+v}{a_u+a_v+u+v},\qquad
+ H=\frac{v-a_v}{u+v-a_u-a_v}.
+\]
+They are the respective zeros of $d$, $d+z$, and $d-z$.
+The sign of $d(\rc)$ and the value of $z-d$ at $\rp$ give
+\[
+             0<r_0<L<\rc<H<\rp<1 .
+\]
+At $r_0$, $\mathcal D=z^2>0$. At $\rp$ we already know
+$\mathcal D>0$. The determinant interval therefore contains the
+whole closed interval $[L,H]$ and extends strictly to its left and right.
+
+\topic{Exact difference}
+Denote the determinant interval by $I$. The two winning sets are
+\[
+ W_{\rm fixed}=I\setminus\{\rc,\rp\},\qquad
+ W_{\rm free}=I\setminus\big([L,H]\cup\{\rp\}\big).
+\]
+Indeed $d<\abs z$ means that either $d<-z$ or $d<z$.
+Solving the two affine inequalities gives $r<L$ or $r>H$.
+This proves the free-input count. Both interval endpoints are genuine
+ties for the free comparison, while a quantum reference still helps
+there for every interior fixed mean.
+
+For $p=0.95,\ u=0.90,\ v=0.80$, the removed free-input interval runs
+from about $0.458851$ to $0.638202$. The isolated fixed-mean
+exclusion inside it is $8/17$. The population cancellation, common to
+both comparisons, is $36/55$.
+
+\lean{Cold.Bath.sorted, Cold.Bath.remove, Cold.Bath.gap, Phase.Bath.diagram}
+
+\pg{Thermal interpretation and the phase diagram}
+
+\begin{center}
+\includegraphics[width=.94\linewidth]{temperature.pdf}
+\end{center}
+\capnote{Ground fraction $p$ increases as the bath gets colder. At $p=25/43$
+the coherence cancellation lies on the left edge of the positive determinant
+interval. Above it an interval of fixed-mean-only advantage opens. The outer
+boundary and both free-input boundaries are excluded from the corresponding
+strict tests.}
+
+\topic{Reading the transition in time}
+For a shared energy splitting $\omega>0$ and inverse temperature
+$\beta_{\rm th}$, let
+$p=(1+\exp(-\beta_{\rm th}\omega))^{-1}$. In an interaction picture
+with no relative phase or additional dephasing, use total population
+relaxation rates $\Gamma_1<\Gamma_2$ and duration $\tau>0$. The survival
+amplitudes are $u=\exp(-\Gamma_1\tau/2)$ and
+$v=\exp(-\Gamma_2\tau/2)$. Then there are three windows precisely when
+\[
+              \beta_{\rm th}\omega>
+                     (\Gamma_1+\Gamma_2)\tau/2 .
+\]
+This restates the algebraic criterion for each fixed choice of rates.
+If the rates depend on temperature, insert their actual values before
+testing the inequality. Optimizing time separately for each prior would
+define a different problem. At $\tau=0$ the two channels coincide and
+the strict parameter assumptions cease to hold.
+
+
+
+\pg{An independent test family for Cirq}
+
+\thread{} asks for distance measures on channels. A
+\href{\base/issues/2183\#issuecomment-535231817}{performance concern}
+and a
+\href{\base/issues/2183\#issuecomment-6886794054}{candidate CVXPY
+implementation} motivate a small independent reference family.
+An existing contributor is assigned. The analytic test is useful
+regardless of the package chosen for a general implementation.
+
+\topic{Conventions that a fixture can detect}
+Build the two channels with
+\code{generalized\_amplitude\_damp} at $(p,\gamma)=(.55,.19)$ and
+$(.95,.36)$. Obtain the Kraus operators, construct the unnormalized Choi
+matrices with \src{qis/channels.py}{kraus\_to\_choi}, and verify
+the diagonal order explicitly. In the weighted problem use
+$rJ_P-(1-r)J_Q$ without a further factor. At equal priors the
+unweighted diamond norm is exactly $.475$, its half is $.2375$,
+and optimal success is $.61875$. An excited state suffices.
+
+A general solver for a linear Hermiticity-preserving map can also take
+the weighted difference directly. At $r=.4$, the expected norm of this
+weighted difference is approximately $.247866438586039$ and the
+ground population approximately $.776947770620264$. This test exercises
+a genuinely interior optimum. A channel-distance-only public API need
+only expose its declared equal-prior convention.
+
+\topic{Code boundary}
+The Python reader checks the sparsity pattern and population constraints.
+A bit-flip channel with a nonzero second coherence block is rejected.
+An implementation for arbitrary noise needs a general solver or an
+explicit dispatch check. The phase-covariant formula alone is insufficient.
+The existing \href{https://quantumai.google/reference/python/cirq/trace_distance_bound}
+{trace distance bound protocol} has a different contract.
+
+\capnote{Source revision \href{\base/tree/\rev}{\texttt{c4962083ae3b}}.
+The two relevant function syntax trees matched the Cirq 1.8.0 installation
+used in the checks.}
+
+\pg{A small exact regression without a solver}
+
+A general diamond routine should sometimes choose a nonmaximally
+entangled probe even under \emph{equal} priors. Take $p=3/4$,
+$u=2/5$, $v=3/10$, corresponding to the two damping probabilities
+$21/25$ and $91/100$. These maps are nonunital. For
+$\Delta=(P-Q)/2$ the coefficients are
+\[
+      (a,b,c,d,z)=\frac{1}{800}(7,-7,-21,21,40).
+\]
+In particular $U=1453/640000$. Put $s=(7x+21y)/800$ and
+$q=1453/20800$. For $x+y=1$ the assisted bias at this population
+is $s+R$ with $R=\sqrt{s^2+4Uxy}$. Its upper certificate reduces to
+\[
+       (q-s)^2-R^2=\frac{1453(52x-19)^2}{432640000}.
+\]
+Since $q-s>0$, this proves the value and the unique optimal population.
+For the \emph{unweighted} difference the result is
+\[
+       \boxed{\norm{P-Q}_{\diamond}=\frac{1453}{10400},
+              \qquad x=\frac{19}{52}.}
+\]
+
+\begin{center}\small
+\begin{tabular}{lrr}\toprule
+Probe & Ground weight & Output trace norm\\\midrule
+Excited state & 0 & .105000000000\\
+Ground state & 1 & .035000000000\\
+Maximally entangled & $1/2$ & .136519702521\\
+Best bare probe & optimized & .111364091090\\
+Best joint probe & $19/52$ & .139711538462\\\bottomrule
+\end{tabular}
+\end{center}
+All entries use the same normalization. The fixture distinguishes a
+missing factor of two, a restriction to product probes and a restriction
+to a maximally entangled input. The script \code{tests/fixture.py}
+builds the maps from the Cirq Kraus representation.
+
+\lean{Fixture.response\_spec, Fixture.regression\_bias, Fixture.regression\_diamond}
+
+\pg{Numerical checks of the unrestricted program}
+
+The test harness builds a complex Hermitian $4\times4$ variable $H$
+and a complex Hermitian $2\times2$ variable $R$ in CVXPY. It imposes
+$\tr R=1$ and both positive-semidefinite inequalities of the full
+program. No sparsity of either variable is imposed. Both solvers ran
+the same 557 instances, including 45 targeted examples and 512 generated
+pairs. Each solver returned optimal status for every unrestricted case.
+
+\begin{center}\small
+\begin{tabular}{lrrr}\toprule
+Solver & Problems & Largest bias error & Largest violation\\\midrule
+Clarabel & 557 & $1.95\cdot10^{-8}$ & $4.63\cdot10^{-10}$\\
+SCS & 557 & $1.78\cdot10^{-7}$ & $2.85\cdot10^{-7}$\\
+\bottomrule\end{tabular}
+\end{center}
+Violation is the maximum of zero, the absolute trace residual and the
+negatives of the two smallest slack eigenvalues. Numbers in the table
+are rounded upward. These checks are numerical diagnostics. The exact
+result comes from the upper bound and the attaining tester.
+
+\topic{Independent scalar checks}
+For 8,237 pairs and priors we formed the output matrices at the
+returned populations and summed absolute eigenvalues. Both biases agreed
+within $9\cdot10^{-16}$. We also tested arbitrary complex two-qubit
+pure probes, mixed bare states, label swaps, energy-level swaps and
+the bare Bloch quadratic. A bounded scalar search on 1,069 assisted
+instances included both endpoints explicitly.
+
+For ordinary damping with survival amplitudes $u,v$ and equal priors,
+Eqs.~(39)--(40) of \pp{} give the bias
+\[
+ \begin{cases}
+ \abs{u^2-v^2},&u+v\ge1,\\
+ \abs{u-v}/(2-u-v),&u+v<1.
+ \end{cases}
+\]
+Across the $101\times101$ grid the largest absolute error was
+$3.34\cdot10^{-16}$ or less. This comparison uses half their norm.
+
+\pg{Numerical checks with a preparation record}
+
+For 301 additional optimizations we fixed $R_{00}=x$ and retained
+a complex off-diagonal in $R$. The target $x$ was an interior
+multiple of $1/256$. We compared the optimum against the trace norm
+obtained by conjugating the weighted Choi matrix with
+$I\otimes\operatorname{diag}(\sqrt x,\sqrt{1-x})$.
+The largest Clarabel discrepancy was $1.23\cdot10^{-8}$ or less.
+The largest constraint violation was below $4.0\cdot10^{-9}$.
+
+\topic{A solver warning}
+Case \code{phase\_0251} at $x=61/256$ produced
+\code{optimal\_inaccurate}. The score of the returned solution
+differed from the analytical value by about $8.18\cdot 10^{-9}$.
+A fresh SCS solve gave optimal status with an error near
+$1.1\cdot10^{-14}$. The CSV retains the initial status and value.
+The harness automatically rechecks any such warning.
+
+\topic{Classical grid}
+At each of 257 possible populations we formed the bare output and
+diagonalized it. A linear program chose a probability vector over these
+points with prescribed mean. The largest numerical violation of the
+separation bound was below $9\cdot10^{-15}$. In the 135 cases where
+the computed bound vanished, the grid score agreed with the assisted
+score within that same tolerance.
+
+A grid restricts the competitor and can make the quantum advantage
+appear larger. These LPs can refute an incorrect claimed lower bound
+by finding a better classical preparation. Passing them cannot prove
+a bound over the continuum. The affine argument in the proof handles
+all finite lotteries with arbitrary real populations and weights.
+
+\topic{Sampling scope}
+The generated families include interior channels, saturated coherence,
+incoherent maps, damping, phase damping, rotations with damping and
+depolarization with phase flips. The tests deliberately cover ties.
+Their relative frequencies carry no experimental meaning.
+
+\pg{Exact signs and reproducible enclosures}
+
+The module \code{rational.py} accepts rational transition probabilities
+and rational real and imaginary parts of the coherence. It checks the
+physical domain by squaring, computes both advantage predicates using
+only rational comparisons, and returns intervals for the two biases.
+Its fixed-population function encloses $F(x)$.
+
+\topic{Enclosing the radical}
+For a nonnegative rational $q=N/D$ and $m$ fractional bits compute
+\[
+ k=\left\lfloor\sqrt{\left\lfloor 2^{2m}N/D\right\rfloor}\right\rfloor .
+\]
+Then $\sqrt q\in[k2^{-m},(k+1)2^{-m}]$. If the left endpoint squares
+to $q$, use a point interval. Inside the active branch the map
+$z\mapsto t^2/(P+z)$ is decreasing on positive denominators. Reverse
+the interval endpoints, increase $m$ until the absolute width target
+is met, and take maxima endpointwise. The active discriminant is
+positive, so this loop eventually succeeds. The default width target
+is $2^{-96}$.
+
+\topic{Checks}
+The rational tests compare 4,111 priors for the distinct-bath example
+against the three piecewise polynomials. Another 15,563 comparisons
+cover 30 common-bath pairs, including exact threshold equality, both
+cancellations, interval endpoints, and narrow neighborhoods. On 4,096
+complex rational pairs the maximum difference between a binary64 bias
+and an interval lower endpoint rounded to binary64 was below
+$2.3\cdot10^{-16}$.
+
+The floating implementation rescales the coefficients, divides the
+gain formula by the active parameter and uses a hypotenuse evaluation.
+Its Boolean comparisons near a tie are approximate. Use rational data
+to resolve exact equality. Neither Python implementation is verified
+as executable code in Lean. The theorems concern the underlying real
+and complex expressions.
+
+\pg{Proof index and limits of the claims}
+
+\topic{How to read the references}
+A label such as \code{Stable.robust\_three} names the source file
+\code{Probe/Stable.lean} and declaration \code{Probe.robust\_three}.
+The file name is a locator. Declarations use the common namespace
+\code{Probe}. The audit script lists every named result with its
+transitive axiom dependencies.
+
+\begin{center}\small
+\begin{tabular}{@{}p{.39\linewidth}p{.54\linewidth}@{}}\toprule
+Question & Principal declarations after \code{Probe.}\\\midrule
+Do the two optima have witnesses? &
+\code{full\_sdp}, \code{single\_exact}, \code{operational}\\
+When does a reference help? &
+\code{win\_test}, \code{at\_most\_three}, \code{win\_open}\\
+Does the example attain three? &
+\code{exact\_bands}, \code{robust\_three}\\
+What if the mean is fixed? &
+\code{flag\_gap}, \code{premium\_iff}, \code{population\_iff}\\
+How many fixed-mean windows? &
+\code{no\_four\_active}, \code{Bath.classification}\\
+What changes in one bath? &
+\code{Bath.same}, \code{Bath.gap}, \code{Bath.diagram}\\\bottomrule
+\end{tabular}
+\end{center}
+
+\topic{Verification}
+All 51 source modules and the root import were built with Lean 4.36.0.
+All 309 named results passed the axiom check. The only allowed
+dependencies were propositional extensionality, classical choice and
+quotient soundness. The supplied runner called
+\code{replayFromImports} in a separate Lean process for each module.
+
+\topic{Limits}
+The formalization starts at the finite coordinate programs and
+probability-domain assumptions. The physical reduction, interpretation of
+binary trees as arbitrary classical records, translation from alternating
+samples to components of a real open set, rate parameterization, and the
+numerical experiments are explained here in ordinary mathematics.
+A fixed energy \emph{ceiling}, a charged ancillary Hamiltonian, multiple
+uses, general noncovariant channels, and optimized interrogation times
+remain separate problems.
+
+\pg{Selected references and software}
+
+\role{Tester methods}
+J.~Watrous, \ar{1207.5726}{Simpler semidefinite programs for completely
+bounded norms} (2012).
+A.~Jen\v{c}ov\'a and M.~Pl\'avala,
+\ar{1603.01437}{Conditions for optimal input states for discrimination
+of quantum channels} (2016).
+
+\role{Noise and symmetry}
+S.~Khatri, K.~Sharma and M.~M.~Wilde,
+\ar{1903.07747}{Information-theoretic aspects of the generalized
+amplitude damping channel} (2019).
+K.~Siudzi\'nska, \ar{2210.17448}{Geometry of phase-covariant
+qubit channels} (2023).
+
+\role{One use}
+M.~F.~Sacchi, \ar{quant-ph/0506072}{Minimum error discrimination of
+Pauli channels} (2005).
+M.~Rexiti and S.~Mancini,
+\ar{2009.01000}{Discriminating qubit amplitude damping channels}.
+J.~L.~Pereira and S.~Pirandola, \ar{2009.04783}{Bounds on amplitude
+damping channel discrimination}.
+S.~Khabbazi Oskouei, S.~Mancini and M.~Rexiti,
+\ar{2211.15108}{Profitable entanglement for channel discrimination} (2023).
+
+\role{Dynamical problems}
+M.~F.~Sacchi, M.~Rexiti and S.~Mancini,
+\ar{2607.03757}{Entanglement-assisted timing optimization for
+discriminating amplitude-damping dynamics} (2026).
+C.~N.~Gagatsos, \ar{2610.30295}{Pure states are optimal for total
+energy-constrained quantum channel discrimination} (2026), on bosonic
+probes without an ancilla.
+R.~Salzmann et al., \ar{2610.03629}{Discriminating Lindbladian dynamics}
+(2026), on a different asymptotic setting.
+
+\role{Implementation}
+\thread{}, the
+\src{ops/common\_channels.py}{noise channel source} and
+\src{qis/channels.py}{Choi conversion}. The companion archive contains
+the search record, executable derivations and per-case CSV files.
+Links refer to the cited versions or public preprint records.
+\end{document}
+

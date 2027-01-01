@@ -1,0 +1,12 @@
+/.venv/
+.lake/
+__pycache__/
+*.py[cod]
+*.log
+*.aux
+*.out
+*.synctex.gz
+*.olean
+*.ilean
+build/
+local-aperture.csv

@@ -1,0 +1,1067 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[left=25mm,right=25mm,top=27mm,bottom=25mm,headheight=17pt,headsep=7mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype,graphicx,booktabs,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{102B40}
+\definecolor{sea}{HTML}{006B70}
+\definecolor{muted}{HTML}{47637A}
+\definecolor{blue}{HTML}{1F5183}
+\definecolor{rust}{HTML}{A53A1C}
+\definecolor{divider}{HTML}{B4C8CE}
+\hypersetup{colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=blue,bookmarksnumbered=true}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.4pt plus .5pt minus .4pt}
+\setlength{\emergencystretch}{1em}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{4pt plus 1pt}
+\setlength{\belowdisplayshortskip}{5pt plus 2pt}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{.45pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{divider}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\sffamily\small\bfseries\color{sea}\shorttitle}
+\fancyhead[R]{\sffamily\small\color{muted}RESEARCH NOTE\quad /\quad \subject}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}Independent working paper\quad $\cdot$\quad \versiondate}
+\fancyfoot[R]{\sffamily\small\bfseries\color{ink}\thepage}
+\newcommand{\code}[1]{{\small\ttfamily #1}}
+\newcommand{\topic}[1]{\par\smallskip{\sffamily\bfseries\color{sea}#1}\par\nobreak}
+\newcommand{\dividerline}{\par\noindent{\color{divider}\rule{\linewidth}{.5pt}}\par}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\newcommand{\lean}[1]{\par\smallskip\noindent{\raggedright\footnotesize\color{muted}\sffamily Lean 4\quad\ttfamily #1\par}}
+\newcommand{\drafttitle}[3]{\pdfbookmark[0]{#1}{title}%
+{\sffamily\small\bfseries\color{sea}#2}\par\medskip
+{\fontsize{23}{26}\selectfont\bfseries\color{ink}#3\par}
+\smallskip{\sffamily\small\color{muted}Prepared for godot-attendant\quad /\quad AI-assisted draft\quad /\quad \versiondate}\par\medskip}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\versiondate}{1 January 2027}
+\raggedbottom
+
+\newcommand{\shorttitle}{When two Metropolis swaps overlap}
+\newcommand{\subject}{STATISTICAL MECHANICS}
+\newcommand{\base}{https://github.com/lammps/lammps}
+\newcommand{\rev}{5cf3a5fda1a389d8aa91bad5f6abd753a84c89e1}
+\newcommand{\branch}{https://github.com/Zheng-QianChen/lammps/blob}
+\newcommand{\thread}{\href{\base/issues/5016}{LAMMPS issue \#5016}}
+\newcommand{\src}[2]{\href{\base/blob/\rev/#1}{#2}}
+\newcommand{\ar}[2]{\href{https://arxiv.org/abs/#1}{#2}}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\pos}[1]{[#1]_+}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\rate}{\lambda}
+\newcommand{\hh}{\mathsf{H}}
+\newcommand{\AAc}{\mathsf{A}}
+\newcommand{\BBc}{\mathsf{B}}
+\newcommand{\fct}[1]{\textsf{\small #1}}
+\newcommand{\ds}{\displaystyle}
+\newcommand{\capnote}[1]{\par\noindent{\raggedright\footnotesize\color{muted}#1\par}}
+\newcommand{\role}[1]{\par\smallskip\textbf{\color{sea}#1}\enspace}
+\newcommand{\fig}[2]{\par\smallskip\noindent\includegraphics[width=\linewidth]{#1.pdf}\capnote{#2}}
+\newcommand{\up}{\uparrow}
+\newcommand{\dn}{\downarrow}
+\hypersetup{pdftitle={When two Metropolis swaps overlap},pdfsubject={Stationary marginals and optimal joint-energy queries for interacting swap proposals}}
+\begin{document}
+\color{ink}
+
+
+\drafttitle{When two Metropolis swaps overlap}{STATISTICAL MECHANICS\quad /\quad MONTE CARLO METHODS}
+{When two Metropolis swaps overlap\\[3pt]{\fontsize{17}{21}\selectfont Exact marginal rates and optimal energy queries}}
+
+Two disjoint exchanges can change the density of the same atom. If both trials use the same starting configuration, when may we accept both and still reproduce the Gibbs law? We require the two individual acceptance probabilities to agree with isolated lazy Metropolis trials of rates $p,q$.
+
+\topic{Abstract}
+On a four-state orbit let $B$ bound the magnitude of the mixed energy change and write $r=\exp(-\beta B)$. With access to the joint energy, a stationary rule exists for every allowed orbit exactly when $p+q\le 1+r$. Detailed balance requires $p+q\le1+r\min(p,q)$. At this latter frontier we find a reversible rule minimizing the worst probability of querying the joint energy. Its value is $2r(1-r)\min(p,q)$.
+
+\fig{frontier}{Left, the two feasibility frontiers for $p=q$. Local means no joint query and no other information about the mixed energy. The local limit jumps at $r=1$. Right, the optimal worst probability of a joint query at the reversible frontier. Curves at $r=0$ denote limits.}
+
+If the interaction can take even two distinct values, a universal rule with only the three visible weights must assign zero mass to accepting both, including without detailed balance. Independent decisions from the initial state heat every interacting square in one step from equilibrium. The sign extends to quadratic energy increments and need not survive a three-body term.
+
+\dividerline
+\capnote{Independent research draft. The accompanying Lean 4 development proves the mathematical statements under explicit assumptions. LAMMPS energy evaluations and optimization tests are separate evidence. No claim of priority or upstream endorsement is made.}
+
+\linespread{1.48}\selectfont
+\pg{A question raised by a batched energy interface}
+
+The discussion in \thread{} concerns a shared mechanism for evaluating Monte Carlo energy differences. A \href{\base/issues/5016\#issuecomment-7191357795}{proposal for batched trials} separates two tasks. An evaluator scores candidates against one starting state. A calling method decides which candidates, if any, can be committed together.
+
+That distinction matters in an alloy. Interchanging labels at two sites preserves composition. Two such exchanges with no site in common commute as maps. Their energy increments can still depend on the order of evaluation. In particular, a third atom can see both density changes in its embedding energy.
+
+\topic{What the existing work already handles}
+The contributor's \href{\branch/0c1eb892a880786f5c21b4534fa440cd16045995/doc/src/fix_atom_swap.rst\#L278-L303}{checkerboard documentation} uses a conflict distance to exclude overlapping trials. A \href{\base/issues/5016\#issuecomment-7874818252}{separate prototype} evaluates a single swap through a sequence of two type changes with the first change included in the second calculation. Both are meaningful ways to avoid the issue studied here. We ask about a possible extension to overlapping candidates.
+
+\topic{A deliberately narrow contract}
+Fix two disjoint exchanges and a configuration orbit of size four. Positions and all outside labels stay fixed. Fix the attempt probabilities throughout that orbit. Preserve exactly the acceptance probability each exchange would have in isolation. Allow arbitrary dependence between the two decisions. Charge one query when the sampler needs the energy after both exchanges.
+
+The \src{src/MC/fix_atom_swap.cpp\#L580-L665}{upstream implementation at the inspected revision} supplies application context. The scheme analyzed below is a hypothetical simultaneous update. Nothing in our result establishes a violation of balance in an existing LAMMPS fix.
+
+\pg{The four corners and the missing energy}
+
+Two commuting involutions $X,Y$ map a configuration $A$ to $B=XA$, $C=YA$ and $D=XYA=YXA$. Write $a,b,c,d$ for positive Gibbs weights, in the same order, with $Z=a+b+c+d$. A common factor in the weights has no physical effect. Each energy $E_i$ has weight proportional to $\exp(-\beta E_i)$, with $\beta>0$.
+
+\fig{corners}{The current state is $A$. Under a different starting state the two adjacent corners and the hidden corner change accordingly. The dashed diagonal is the optional query.}
+
+Define the energy interaction and its dimensionless odds by
+\[
+ \Delta=E_A+E_D-E_B-E_C,\qquad \theta=\frac{ad}{bc}=\ee^{-\beta\Delta}.
+\]
+The mixed difference is also the change in the cost of the first exchange caused by making the second. Relabeling the starting point by a single flip changes its sign. Thus a common bound $\abs{\Delta}\le B$ means
+\[
+ 0<r=\ee^{-\beta B}\le1,\qquad rbc\le ad,\quad rad\le bc.
+ \tag{1}
+\]
+We call (1) the band. For a rule using such a bound we require a single $r$ throughout the orbit. In particular, $r=1$ gives $d=bc/a$ exactly. The energies of the separate moves then suffice.
+
+\lean{Heating.lean\quad mixed\_weight.\quad Realization.lean\quad gibbs\_band.}
+
+\pg{Rows with prescribed marginal probabilities}
+
+Let $0\le p,q\le1$. The two acceptance probabilities at $A$ are $p\min(1,b/a)$ and $q\min(1,c/a)$. Multiplying by the current mass gives symmetric edge quotas
+\[
+ x=p\min(a,b),\quad y=q\min(a,c),\quad
+ z=q\min(b,d),\quad w=p\min(c,d).
+\]
+For example, $x$ is the total mass from $A$ whose first bit flips, including any mass also flipping the second bit. Starting at $B$, the quota for flipping the first bit is again $x$.
+
+\begin{theorem}[One scalar per row]
+For current mass $m$ and marginal quotas $u,v$, every compatible row of outgoing masses has the form
+\[
+ (m-u-v+t,\ u-t,\ v-t,\ t),
+ \qquad \max(0,u+v-m)\le t\le\min(u,v).
+ \tag{2}
+\]
+The order is hold, first only, second only, both.
+\end{theorem}
+
+\begin{proof}
+Put the double-event mass $t$ last. The marginal sums fix the two middle entries. The row sum fixes the first. Nonnegativity gives both bounds, and every choice in the interval obeys the three prescribed sums.
+\end{proof}
+
+Write $L_i,U_i$ for these lower and upper bounds. The four triples $(m,u,v)$ are
+\[
+ (a,x,y),\quad(b,x,z),\quad(c,w,y),\quad(d,w,z).
+\]
+Each marginal lies in $[0,m]$, so each row is feasible separately. The simultaneous problem is to choose the four numbers $t_A,t_B,t_C,t_D$ consistently. The interval in (2) is the classical Fr\'echet bound for two events after division by $m$.
+
+\lean{Square.lean\quad row\_valid, row\_mass, row\_unique.\quad Bounds.lean\quad met\_regular.}
+
+\pg{Global balance costs one scalar equality}
+
+Order target columns as $A,B,C,D$. The matrix of outgoing masses is
+\[
+ \mathcal F=\begin{pmatrix}
+ a-x-y+t_A &x-t_A & y-t_A&t_A\\
+ x-t_B& b-x-z+t_B&t_B&z-t_B\\
+ y-t_C&t_C&c-w-y+t_C&w-t_C\\
+ t_D&z-t_D&w-t_D&d-w-z+t_D
+ \end{pmatrix}.
+\]
+Write $R=t_A+t_D-t_B-t_C$. Summing columns shows that the incoming masses minus the prescribed masses are
+\[
+ (R,-R,-R,R). \tag{3}
+\]
+In particular the total variation distance from equilibrium after one step started at equilibrium is $2\abs R/Z$. This is a one-step diagnostic. We have made no mixing-time assumption.
+
+\begin{theorem}[Balance]
+Stationarity is equivalent to $t_A+t_D=t_B+t_C$. Detailed balance is equivalent to all four double-event masses being equal.
+\end{theorem}
+
+\begin{proof}
+The first statement follows from (3). For the second, symmetry across each single-bit edge requires equal double masses at its endpoints. Those edges connect the square. Equal double masses also give symmetry on the two diagonals.
+\end{proof}
+
+The physical probabilities of accepting both can differ between reversible rows because a common outgoing mass is divided by four potentially different current weights. Confusing these probabilities with the unnormalized masses changes the constraint.
+
+\lean{Square.lean\quad inflow, balance\_iff, detailed\_iff, Detailed.balanced.}
+
+
+
+\pg{Exact feasibility for one known square}
+
+For an indexed quantity $T$ write $T_e=T_A+T_D$ and $T_o=T_B+T_C$. Put $\lambda=\min(p,q)$, $m_*=\min(a,b,c,d)$ and $S=\min(U_e,U_o)$.
+
+\begin{theorem}[Maximum double traffic]
+A stationary choice exists precisely when
+\[
+ \max(L_e,L_o)\le S.
+\]
+When it exists the largest probability of accepting both at equilibrium is $2S/Z$. A reversible choice exists precisely when
+\[
+ \max_i L_i\le \lambda m_*.
+\]
+Its largest double-event probability at equilibrium is $4\lambda m_*/Z$.
+\end{theorem}
+
+\begin{proof}
+The possible sums on each side form closed intervals. Balance requires their intersection. Take the largest common sum $S$. For either ordered pair $(i,j)$ on a side set
+\[
+ t_i=\max(L_i,S-U_j),\qquad t_j=S-t_i .
+\]
+The lower and upper sum inequalities imply both row intervals. Each side contributes exactly $S$.
+
+A reversible mass is common, so its maximum possible value is the smallest of the four upper bounds. These bounds are minima over the edges. The two first-bit edges together attain a minimum of $p m_*$ and the two second-bit edges attain $q m_*$. This gives the claimed endpoint $\lambda m_*$.
+\end{proof}
+
+This optimization counts simultaneous acceptances. It does not optimize decorrelation. For example, on a flat square with $p=q$, choosing the largest reversible flux leaves only holding and double flips. The two parity classes are then disconnected.
+
+\lean{Traffic.lean\quad fill\_bounds, best\_valid, best\_balanced, best\_total, traffic\_cap, feasible\_iff.\\
+Common.lean\quad common\_upper.\quad Budget.lean\quad interval\_iff.}
+
+\pg{The isolated product and a deficit inequality}
+
+The same corner quantity appears in the obstruction and the constructions. Define
+\[
+ T(a,b,c)=\frac{\min(a,b)\min(a,c)}a
+          =\min(a,b,c,bc/a). \tag{4}
+\]
+Write $T_A=T(a,b,c)$, $T_B=T(b,a,d)$, $T_C=T(c,d,a)$ and $T_D=T(d,c,b)$. To check (4), expand the two minima after multiplication by $a>0$. The interpretation is the four-corner minimum obtained by completing the visible triple at odds one.
+
+\begin{theorem}[Local deficit]
+If $s\ge0$ and $p+q\le1+s$, then $L_i\le s T_i$ for every corner. Under (1), $rT_i\le m_*$.
+\end{theorem}
+
+\begin{proof}
+Work at $A$, and put $u=\min(a,b)$, $v=\min(a,c)$. The identity
+\begin{align*}
+ &(p+q-1)uv-a(pu+qv-a)\\
+ &\qquad=(a-u)(a-v)+(1-p)u(a-v)+(1-q)v(a-u)
+\end{align*}
+has a nonnegative right side. Therefore $pu+qv-a\le s uv/a$, and taking the positive part preserves the bound. Three of the four comparisons for $rT_A\le m_*$ follow from $r\le1$. For the last use $rbc/a\le d$. Changing the starting corner preserves (1).
+\end{proof}
+
+For a flat visible triple $a=b=c$ with $p+q\ge1$, the first inequality is sharp at $s=p+q-1$. The second is sharp at $d=ra$. Both equalities can therefore constrain one update.
+
+\lean{Independent.lean\quad coin\_formula.\quad Odds.lean\quad bill, deficit\_cap, coin\_scaled.}
+
+\pg{The reversible frontier}
+
+\begin{theorem}[Uniform detailed balance]
+For fixed $0<r\le1$, every positive square satisfying (1) admits a reversible row coupling if and only if
+\[
+ \boxed{\ p+q\ \le\ 1+\lambda r\ },\qquad \lambda=\min(p,q).
+ \tag{5}
+\]
+The rule may use the joint energy.
+\end{theorem}
+
+\begin{proof}
+Set $s=\lambda r$ in the local deficit inequality. It gives $L_i\le\lambda m_*$, proving sufficiency with common mass $\lambda m_*$. Conversely take the square
+\[
+ (a,b,c,d)=(1,1,1,r).
+ \tag{6}
+\]
+The $A$ row requires $t\ge p+q-1$, while the $D$ row has $U_D=\lambda r$. A common mass forces (5).
+\end{proof}
+
+\topic{A family of reversible couplings}
+For any fixed $0\le\kappa\le\lambda$ satisfying $p+q\le1+\kappa r$, the same argument gives a valid common mass $t=\kappa m_*$. In particular $\kappa=pq$ reproduces independent decisions when $ad=bc$, since all $T_i$ then equal $m_*$. A rate choice $p+q\le1$ works for the product coefficient at every $r$.
+
+Given the exact interaction odds, any current row can reconstruct its opposite weight. For example, $d=\theta bc/a$ at $A$ and $c=ad/(\theta b)$ at $B$. With that additional information the common-mass rule is local in the three visible weights. The next results explain why even a small residual ambiguity matters.
+
+\lean{Rates.lean\quad reversible\_iff.\quad Bounds.lean\quad simultaneous\_valid.\\
+Impossibility.lean\quad known\_odds, informed\_exact.}
+
+\pg{Allowing circulation increases the maximum rate}
+
+\begin{theorem}[Uniform stationarity]
+Every positive square in (1) admits a stationary update with the stipulated marginals if and only if
+\[
+ \boxed{\ p+q\ \le\ 1+r\ }. \tag{7}
+\]
+\end{theorem}
+
+\begin{proof}
+In (6), $L_A+L_D\ge(p+q-1)(1+r)$, whereas $U_B+U_C\le(q+p)r$. Their required ordering gives (7).
+
+For sufficiency, $p+q\le1$ permits $t_i=0$ throughout. Otherwise take $s=r$ in the deficit bound to conclude $L_i\le m_*$. Prove the cross inequality $L_A+L_D\le U_B+U_C$ using the edge quotas in (2). Write
+\[
+ f=x+y-a,\qquad g=w+z-d.
+\]
+The left side is $\max(0,f,g,f+g)$ and the right side is
+\[
+ \min(x+w,x+y,z+w,z+y).
+\]
+Both $f$ and $g$ are at most $m_*$. Each possible sum on the right involving one quota of each rate is at least $(p+q)m_*$. For the other sums, $f\le x,y$ and $g\le w,z$, since each quota fits its row. This handles $0,f,g$.
+
+For $f+g$, the comparisons with $x+w$ and $z+y$ follow by bounding the complementary two quotas by $a+d$. For $x+y$ use $g\le a$. For $z+w$ use $f\le d$. Interchanging the roles of the parity sides proves the second cross inequality. Individual feasibility handles both same-side comparisons, so the two sum intervals intersect.
+\end{proof}
+
+\lean{Bounds.lean\quad cross\_bound.\quad Rates.lean\quad band\_fits, tight\_stationary, stationary\_iff.}
+
+\pg{A numerical square that separates the contracts}
+
+Let $r=1/2$ and take (6) with $p=q=3/4$. Both trials are favorable or neutral at $A$. This corner must send at least $1/2$ of its mass to $D$. At $D$ the largest available double-event mass is $3/8$. A reversible update is impossible. The stationary frontier allows the rates exactly.
+
+\begin{center}
+\begin{tabular}{crrrrr}
+\toprule
+Corner & Weight & First quota & Second quota & $L_i$ & $U_i$\\
+\midrule
+$A$ & $1$ & $3/4$ & $3/4$ & $1/2$ & $3/4$\\
+$B$ & $1$ & $3/4$ & $3/8$ & $1/8$ & $3/8$\\
+$C$ & $1$ & $3/8$ & $3/4$ & $1/8$ & $3/8$\\
+$D$ & $1/2$ & $3/8$ & $3/8$ & $1/4$ & $3/8$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Here $L_e=U_o=3/4$. There is only one stationary choice,
+\[
+ (t_A,t_B,t_C,t_D)=(1/2,3/8,3/8,1/4).
+\]
+Its matrix of unnormalized masses is
+\[
+ \mathcal F=\frac18\begin{pmatrix}
+ 0&2&2&4\\
+ 3&2&3&0\\
+ 3&3&2&0\\
+ 2&1&1&0
+ \end{pmatrix}.
+\]
+The row sums and column sums coincide. The $A,D$ entries differ across the diagonal by $1/4$. The equilibrium probability of both flips is $3/7$.
+
+For equal attempts the two uniform frontiers are $(1+r)/2$ and $1/(2-r)$. At $r=1/2$ these are $3/4$ and $2/3$. If only local scores are available, the corresponding universal rate will be $1/2$.
+
+
+
+\pg{What a sampler without a joint query can know}
+
+Give the sampler the three visible \emph{absolute} masses, including the starting one. This is at least as much information as two separate differences of energy. Permit a different arbitrary function for each orientation. Its unnormalized double-event masses have the form
+\[
+ A(a,b,c),\quad B(a,b,d),\quad C(a,c,d),\quad D(b,c,d).
+ \tag{8}
+\]
+Here and through the proof, a capital corner letter with arguments denotes a function. Randomization and shared random bits enter through these masses. We require the same functions to work across all allowed inputs.
+
+\begin{theorem}[Two possible interactions suffice]
+Fix $k>0$ and $0<\rho<1$. Suppose (8) gives valid rows and preserves the four weights whenever their odds are either $k$ or $k/\rho$. Then each function vanishes on its whole positive domain. Consequently a universal sampler under this contract exists exactly when $p+q\le1$.
+\end{theorem}
+
+This assumes neither reversibility nor continuity, homogeneity, symmetry, or measurability of the four functions. The two odds can be arbitrarily close. If $0<r<1$, the band (1) includes the choices $k=r,\rho=r$.
+
+\topic{Why every positive triple matters}
+After proving the assertion for all weights of odds $k$, we can fix any positive triple, solve for the one missing weight, and use the same value of the corresponding function. This uses the full range of positive external fields. A finite catalogue, a fixed material with restricted energies, auxiliary information identifying the interaction, or history-dependent sampling can change the problem.
+
+\lean{Rules.lean\quad LocalRule, ExactAt, Universal.\quad Impossibility.lean\quad two\_odds\_zero.}
+
+\pg{A geometric array of compatible completions}
+
+Fix one positive square with $ad=kbc$. For nonnegative integers $n,i,j$ define
+\[
+ a_i=a\rho^i,\quad b_j=b\rho^j,\quad
+ c_{n,j}=c\rho^n/\rho^j,\quad d_{n,i}=d\rho^n/\rho^i .
+ \tag{9}
+\]
+The square $(a_i,b_j,c_{n,j},d_{n,i})$ has odds $k$. Denote the four double-event masses there by $A^n_{ij},B^n_{ij},C^n_{ij},D^n_{ij}$. Stationarity gives
+\[
+ A^n_{ij}+D^n_{ij}=B^n_{ij}+C^n_{ij}. \tag{10}
+\]
+
+A row's double mass is bounded by each of its three visible weights. Indeed it is at most either marginal quota. Both quotas are bounded by the starting mass, and each by the adjacent mass of its edge. All four double masses are nonnegative.
+
+\topic{Bounds that use the missing corner}
+By (10), $D^n_{ij}\le B^n_{ij}+C^n_{ij}\le2a_i$, even though the function giving $D$ cannot read $a_i$. Similarly,
+\[
+ C^n_{ij}\le 2 b_j,\qquad A^n_{ij}+D^n_{ij}\le2c_{n,j}.
+ \tag{11}
+\]
+The second bound here follows directly from the two visible triples. These three bounds are enough to control all escaping terms in a finite rectangle. No infinite sum of unweighted probabilities is needed.
+
+Next replace $c_{n,j}$ by $c_{n+1,j}$ while leaving the other three weights fixed. The odds become $k/\rho$. Stationarity of these crossed squares connects adjacent layers of the array.
+
+\lean{Rules.lean\quad control.\quad Layers.lean\quad layer\_control, cross\_control, high\_step.}
+
+\pg{Transferring mass between layers}
+
+The identity $d_{n+1,i+1}=d_{n,i}$ lets the crossed square reuse the value of $D$ at $(n+1,i+1,j)$. Similarly $c_{n+1,j+1}=c_{n,j}$. For $j\ge1$, (8) and stationarity yield
+\[
+ B^n_{ij}+C^n_{i,j-1}=A^{n+1}_{ij}+D^{n+1}_{i+1,j}. \tag{12}
+\]
+For $j=0$, the right side is at least $B^n_{i0}$, because the unused $C$ term in the crossed square is nonnegative.
+
+\fig{shift}{Example with $0\le j\le4$. The bottom row denotes $A^{n+1}_{ij}+D^{n+1}_{i+1,j}$. The leftmost extra mass can only help the inequality. The unpaired $C^n_{i4}$ is charged at the boundary.}
+
+Let $Q_n$ sum $A^n_{ij}+D^n_{ij}$ over $0\le i,j\le N$. Use (10) to replace the summands by $B+C$. Summing (12) in $j$ costs the missing term $C^n_{iN}$. Summing in $i$ then introduces $D^{n+1}_{N+1,j}$ and drops a nonnegative edge at $i=0$. By (11),
+\[
+ Q_n\le Q_{n+1}+2(N+1)(b\rho^N+a\rho^{N+1}).
+ \tag{13}
+\]
+The finite estimate makes the two boundary losses explicit, even if some input masses on intermediate layers are very large.
+
+\lean{Layers.lean\quad bridge, boundary.\quad Rectangle.lean\quad shift\_inner, shift\_outer, mass\_shift.}
+
+\pg{A finite bound that forces zero}
+
+Iterate (13) for $2N$ layers with the same rectangle. For $j\le N$ we have $c_{2N,j}\le c\rho^N$, and hence (11) gives
+\[
+ Q_{2N}\le 2c(N+1)^2\rho^N .
+\]
+The original square is the cell $n=i=j=0$. Nonnegativity, the iteration and $\rho^{N+1}\le\rho^N$ give
+\begin{align*}
+ 0 &\le A(a,b,c)+D(b,c,d)\le Q_0\\
+   &\le \left[2c(N+1)^2+4N(N+1)(a+b)\right]\rho^N .
+\end{align*}
+The last expression tends to zero for every fixed $0<\rho<1$. Both terms on the left vanish. Equation (10) forces the remaining two nonnegative terms to vanish as well. Completing any visible triple to odds $k$ proves the first assertion of the two-interaction theorem.
+
+\topic{Completing the equivalence}
+For necessity evaluate the $A$ row at $(1,1,1,k)$. Its hold mass is now $1-p-q$, which must be nonnegative. For sufficiency when $p+q\le1$, attempt only the first flip with probability $p$, only the second with probability $q$, and neither otherwise. Apply the ordinary Metropolis test to the selected flip. This construction is reversible on every square.
+
+The obstruction concerns an exact, universal, memoryless decision rule. A method may bypass it by using a previous joint result stored in a cache, scoring the second candidate after the first decision or restricting the set of admissible energies. Each changes the information or the prescribed marginal probabilities.
+
+\lean{Escape.lean\quad finite\_escape, base\_zero.\quad Rectangle.lean\quad escape\_bound.\\
+Impossibility.lean\quad local\_feasible.\quad Common.lean\quad exclusive\_exact.}
+
+\pg{Independent decisions have a strict sign}
+
+If the decisions use independent coins and the initial state, $t_i=pqT_i$. This is always a valid way to realize the marginal probabilities. Its stationarity is a separate question.
+
+\begin{theorem}[Sign of the defect]
+For $p,q>0$, independent initial-state decisions preserve the four weights exactly when $ad=bc$. Otherwise $R$ has the sign of $bc-ad$.
+\end{theorem}
+
+\begin{proof}
+For $ad=bc$, (4) gives $T_i=m_*$ for all four corners. Suppose $ad>bc$. Then $T_A,T_D\le m_*$ because the product completions satisfy $bc/a<d$ and $bc/d<a$. At the other two corners $T_B,T_C\ge m_*$, since $ad/b>c$ and $ad/c>b$.
+
+Equality of the sums would force every $T_i=m_*$. From $m_*\le bc/d<a$ and $m_*\le bc/a<d$ both $a$ and $d$ are strictly larger than $m_*$. In $T_B=\min(b,a,d,ad/b)$ the last three entries now exceed $m_*$. Thus $b=m_*$. The same argument gives $c=m_*$. But $bc/a=m_*^2/a<m_*$, a contradiction. This gives $R<0$. Starting from $B$ instead of $A$ reverses both signs.
+\end{proof}
+
+For (6), $T_A=1$ and the other three values equal $r$. The resulting defect is $pq(1-r)$. This can be nonzero for arbitrarily small interaction energies. The scale factor $pq$ also shows how rarely attempted moves can conceal the discrepancy in a short simulation.
+
+\topic{Observable checks can miss the error}
+Each single-bit marginal after one step from equilibrium agrees with its equilibrium value. For example, the changes at $B$ and $D$ sum to zero. All linear combinations of the two bits have this property, while the observable equal to their product changes by $R/Z$. This makes a mixed observable a more informative test than two separate mean acceptance rates.
+
+\lean{Independent.lean\quad coin\_prob, ind\_factor.\\
+Sign.lean\quad strict\_sum, negative\_bias, positive\_bias, independent\_exact\_iff.}
+
+
+
+\pg{The energy increment from equilibrium}
+
+Let $E$ be the energy vector on the square. The change of its mean under one simultaneous step started at equilibrium is
+\[
+ \EE_{\pi}[E_{\mathrm{after}}-E_{\mathrm{before}}]
+ =\frac{R}{Z}(E_A-E_B-E_C+E_D)=\frac{R\Delta}{Z}.
+ \tag{14}
+\]
+Indeed the expected change of any observable is its pairing with (3), divided by $Z$. Since $ad/bc=\exp(-\beta\Delta)$, the signs of $bc-ad$ and $\Delta$ agree.
+
+\begin{corollary}[Strict heating]
+At positive inverse temperature, for independent initial-state decisions and positive attempt probabilities, the change in (14) is strictly positive whenever $\Delta\ne0$. It vanishes for $\Delta=0$.
+\end{corollary}
+
+\topic{A mixture cannot hide this discrepancy}
+Consider a finite system in equilibrium. Choose a pair of commuting involutions independently of the configuration. Decompose the law into conditional laws on their orbits. For orbits of size four, (14) applies on each one. Trivial steps of zero energy drift make no contribution. If an interacting orbit occurs with positive probability, the mixture has strictly positive mean energy drift. In particular, opposite signs of the mixed energy across orbits cannot cancel.
+
+The proof also permits weighting the conditional calculations by fixed nonnegative orbit masses. A state-dependent proposal that changes the law within an orbit requires a new calculation. No conclusion here describes the sign of drift from an arbitrary initial distribution or claims monotone heating over many steps.
+
+\lean{Heating.lean\quad factor\_energy, heat, no\_heat, heat\_nonneg, positive\_mixture.}
+
+\pg{A batch of many pairwise independent decisions}
+
+Let $X_i$ be commuting involutions of a finite configuration space, with fixed rates $p_i>0$. Given configuration $\sigma$, let $U_i$ be acceptance indicators with means
+\[
+ \alpha_i=p_i\min\big(1,\pi(X_i\sigma)/\pi(\sigma)\big).
+\]
+Suppose the conditional pair moments satisfy $\EE[U_iU_j\mid\sigma]=\alpha_i\alpha_j$ on a list $\mathcal E$ of unordered pairs. Assume the actual energy increment has the exact representation
+\[
+ \sum_i U_i D_iE(\sigma)+
+ \sum_{\{i,j\}\in\mathcal E}U_iU_j D_iD_jE(\sigma),
+ \qquad D_iE=E\circ X_i-E . \tag{15}
+\]
+
+\begin{theorem}[Quadratic batch]
+Start from a positive-temperature Gibbs distribution. Under (15), the expected increment is nonnegative and is strictly positive if any listed mixed difference is nonzero anywhere.
+\end{theorem}
+
+\begin{proof}
+For each first-order term, the Gibbs weight times $\alpha_i$ is invariant under $X_i$, whereas $D_iE$ changes sign. The sum is zero. For a pair, average the weighted second-order term over the four permutations $1,X_i,X_j,X_iX_j$. Their sum at $\sigma$ is $R\Delta$ on the corresponding square, since the mixed difference changes sign under one flip. This identity still counts all four terms if some corners coincide. Summing over $\sigma$ counts each original term four times. The sign theorem gives the assertion.
+\end{proof}
+
+An Ising energy with arbitrary fields and pair interactions satisfies (15) for coordinate flips. Pairwise independence on the listed edges is enough. There is no need for independence of the entire vector of decisions.
+
+\lean{Orbit.lean\quad solo\_cancel, around\_eq, aggregate\_sign.\quad Batch.lean\quad batch\_heat.\\
+Expansion.lean\quad expectation\_at, heating\_batch.}
+
+\pg{What a three-body interaction can reverse}
+
+For three bits assign energy $0$ to every even-parity configuration and $\epsilon>0$ to every odd one. Let $t=\exp(-\beta\epsilon)$. Attempt each of the three single-bit flips at rate one with independent coins.
+
+At an even configuration each bit flips with probability $t$. At an odd configuration every flip succeeds. The chance of changing parity from an even state is $P_3(t)=3t(1-t)^2+t^3$. From an odd state it is one. The equilibrium energy change in units of $\epsilon$ is therefore
+\[
+ \frac{P_3(t)-t}{1+t}=\frac{2t(1-t)(1-2t)}{1+t}.
+\]
+\fig{three-body}{The numerator changes sign at $t=1/2$. The vertical scale is a mass imbalance before normalization by $1+t$.}
+
+At $t=1/2$ the full law is stationary. Even starts distribute uniformly over all eight outcomes. Each odd start moves to its even complement, so each even state recovers twice the mass of an odd one. For $1/2<t<1$ the mean energy decreases. Thus (15) is an essential restriction.
+
+The formal statements for this example concern the odd-event polynomial and the signs. The full eight-state enumeration is carried out separately in the regression code.
+
+\lean{Parity.lean\quad odd\_net, parity\_balanced, parity\_cooling, parity\_heating.}
+
+\pg{One optional query as a sampling problem}
+
+Fix one visible row and divide all its masses by the current weight. Let $u,v$ be the resulting marginal probabilities. The compatible values of the normalized double mass form a nonempty set $\mathcal S$. Write $\ell=\inf\mathcal S$ and $h=\sup\mathcal S$. All rows are valid, so both endpoints also satisfy the closed interval in (2).
+
+\begin{theorem}[Optimal conditional query cost]
+For this fixed family of rows, the smallest probability of consulting the missing weight is $2(h-\ell)$.
+\end{theorem}
+
+\begin{proof}
+Before the query, all completions give the same observation. The unconditional four-vector of outputs emitted without querying is common to all of them. It is bounded componentwise by every target row, hence by
+\[
+ g=(1-u-v+\ell,\ u-h,\ v-h,\ \ell).
+\]
+The entries of $g$ are nonnegative and sum to $1-2(h-\ell)$. For a target value $t$, the remaining masses are exactly
+\[
+ j(t)=(t-\ell,\ h-t,\ h-t,\ t-\ell).
+\]
+Allocate intervals of a unit uniform variate to $g$. On the remaining interval query the hidden weight and subdivide it by $j(t)$. The sums and all four probabilities are correct. The same argument works when the endpoints are limiting values only.
+\end{proof}
+
+The coefficient two matters. Increasing the double mass also increases the hold mass while reducing both single-flip masses. For a single fixed visible triple the result coincides with total variation between the endpoint distributions.
+
+\lean{Query.lean\quad query\_lower, shared\_valid, split\_row, query\_attained.\\
+Star.lean\quad price\_iff, normalization, price\_scale.}
+
+\pg{A fixed reversible policy and its exact query width}
+
+Consider the common mass $\kappa m_*$ from (5), with $0\le\kappa\le\lambda$ and $p+q\le1+\kappa r$. Take the current weight to be one, with adjacent weights $b,c$. By (1) the unknown $d$ ranges over $[rbc,bc/r]$. Write $T=\min(1,b,c)$. The normalized double mass ranges from
+\[
+ \ell=\kappa\min(T,rbc)\quad\text{to}\quad h=\kappa\min(T,bc/r).
+\]
+Both endpoints are attainable on allowed squares. Thus the worst query probability is $2\kappa W(r)$, where $W(r)$ maximizes the width after removing the coefficient $\kappa$.
+
+\begin{theorem}[Three regimes]
+The sharp envelope and a maximizing pair $b=c=t$ are
+\[
+\begin{array}{c|c|c}
+ \text{range} & W(r)&t\\ \hline
+ 0<r\le1/2&1-r&1\\
+ 1/2\le r\le1/\sqrt2 &1/(4r)&1/(2r)\\
+ 1/\sqrt2\le r\le1 &r(1-r^2)&r
+\end{array}
+\]
+\end{theorem}
+
+\fig{window}{The two junctions correspond to different active constraints on the maximizing visible weights. Both formulas agree at each shared endpoint.}
+
+\lean{Screen.lean\quad star\_screen.\quad Window.lean\quad equal\_star, vertex\_eq.\\
+Volume.lean\quad sharp\_peak, sharp\_cost.}
+
+
+
+\pg{Why equal visible weights attain all three regimes}
+
+Set $y=\min(T,bc/r)$. We have $0\le y\le1$, $b,c\ge y$ and $bc\ge ry$. Hence both $ry^2$ and $r^2y$ are at most each of $T$ and $rbc$. Subtracting the larger lower bound from $y$ gives
+\[
+ y-\min(T,rbc)\ \le\ \min\left(y-ry^2,\ (1-r^2)y\right).
+ \tag{16}
+\]
+
+For $0<r\le1/2$ the quadratic is increasing up to $y=1$. For $1/2\le r\le1/\sqrt2$ its vertex lies between $r$ and $1$. For the remaining range, use the linear bound up to $y=r$. On $[r,1]$ the quadratic is decreasing. Together these give the displayed three upper bounds.
+
+For equal visible weights $b=c=t$ with $r\le t\le1$ we have $y=t$ and $\min(T,rbc)=rt^2$. The width is exactly the quadratic. Substituting the maximizing $t$ from the table proves attainability in every regime.
+
+\topic{Two distinct optimization problems}
+This calculation fixes a target kernel before optimizing the way it is sampled. A different reversible coupling may reduce the worst query probability while preserving both marginals. In fact, the fixed rule with $\kappa=\lambda$ can require a probability approaching $2\lambda$ as $r$ decreases to zero. At the largest admissible reversible rates, allowing the coupling itself to change makes the optimal probability tend to zero instead.
+
+The comparison prescribes only the marginal rates. It leaves the frequency of double moves and the dynamics of successive states free to change.
+
+\lean{Window.lean\quad window\_bounds, broad\_bound, vertex\_bound, narrow\_bound.}
+
+\pg{Choosing the policy by a graph of observations}
+
+Suppose we are given a collection of positive squares $v$, together with their precise weights in a common convention. A reversible rule chooses one common outgoing mass $f(v)$ at each square. Its range is
+\[
+ L(v)=\max_i L_i(v)\ \le f(v)\le\ U(v)=\lambda m_*(v).
+\]
+One may narrow these intervals to impose additional calibration requirements.
+
+Connect two squares by a directed edge in each direction if the same current corner has the same three visible weights in both. Label the edge by that common current mass $m$. There can be several such observations. For a proposed worst query budget $H$, give this edge cost $Hm/2$.
+
+\begin{theorem}[Path criterion]
+A reversible rule with query budget at most $H$ exists precisely when every finite path from $v$ to $w$, including zero-length paths, satisfies
+\[
+ L(w)\ \le\ U(v)+\frac{H}{2}\sum_{\text{edges of the path}}m .
+ \tag{17}
+\]
+\end{theorem}
+
+\begin{proof}
+The optimal conditional query theorem, applied after normalization by $m$, says that any two completions of the same observation must obey
+\[
+ f(w)-f(v)\le Hm/2.
+\]
+Conversely all such pairwise inequalities give the required diameter bound on the full set of completions, even when this set is infinite. Adding the inequalities along a path proves necessity. The construction on the next page proves sufficiency.
+\end{proof}
+
+The graph here uses equality of absolute weights. If the observation contains ratios only, equivalences under rescaling must also be respected. The explicit analytic rules below are homogeneous and can be implemented from ratios alone.
+
+\lean{Budget.lean\quad Blind, BudgetEdge, QueryBudget, budget\_iff.\quad Star.lean\quad price\_iff.}
+
+\pg{A constructive extension and two lower bounds}
+
+\begin{proof}[Completion of the path criterion]
+For each starting vertex $v$ put
+\[
+ f(v)=\sup_{\gamma:v\to w}\{L(w)-\operatorname{cost}(\gamma)\}.
+\]
+The empty path ensures $f(v)\ge L(v)$ and (17) ensures $f(v)\le U(v)$. Prefixing any path by an edge $v\to z$ proves $f(z)\le f(v)+\operatorname{cost}(v,z)$. Any feasible function dominates every term in the supremum. This construction is therefore the pointwise least feasible choice.
+\end{proof}
+
+On a finite family the optimization reduces to shortest paths or difference constraints. For a positive-length path of total visible mass $M$, a certificate is $H\ge2\pos{L(w)-U(v)}/M$. The proof uses an ordinary Lipschitz extension argument with varying interval constraints.
+
+\topic{Calibration can cost queries}
+Require $f=\kappa m_*$ whenever $ad=bc$. The path
+\[
+ (1/r,1,1,r)\ \longrightarrow\ (1,1,1,r)\
+ \longrightarrow\ (1,1,1,1)
+\]
+visits only admissible squares. The endpoint fluxes are $\kappa r$ and $\kappa$. The two visible masses are $r$ and $1$. Thus $H\ge2\kappa(1-r)/(1+r)$.
+
+\topic{A lower bound without calibration}
+For unrestricted reversible policies consider the two completions
+\[
+ v=(1,1,r,r^2),\qquad w=(1,1,r,1).
+\]
+The $A$ row cannot distinguish them without a query. At $v$, $f(v)\le\lambda r^2$. At $w$, row $B$ requires $f(w)\ge p+q-1$. Hence $H\ge 2\pos{p+q-1-\lambda r^2}$.
+
+\lean{Paths.lean\quad paths\_iff, minimal\_envelope.\quad Calibration.lean\quad calibrated\_obstruction.}
+
+\pg{A closed formula for the minimax frontier}
+
+Take admissible reversible rates and choose
+\[
+ 0\le s\le\lambda r,\qquad p+q\le 1+s,\qquad k=1-r.
+\]
+Define four caps $G_A=bc/a+ka$, $G_D=bc/d+kd$, $G_B=ad/b+kb$ and $G_C=ad/c+kc$. The symmetric function
+\[
+ F=\min\left\{\frac{m_*}{r},\
+   \max(\min(a,d),\min(b,c)),\
+   G_A,G_B,G_C,G_D\right\} \tag{18}
+\]
+is invariant under changing the starting corner. Use the common double mass $f=sF$.
+
+\begin{theorem}[Minimax joint query]
+This rule is valid and reversible. It has an implementation whose query probability never exceeds $2s(1-r)$. In particular, when $p+q=1+\lambda r$, the minimum worst query probability over all reversible rules preserving the specified marginals is
+\[
+ \boxed{\ H_* = 2\lambda r(1-r)\ }. \tag{19}
+\]
+\end{theorem}
+
+\begin{proof}[Strategy]
+First show $T_i\le F\le m_*/r$, which ensures row validity. Then enclose $F$ in an interval computable before a joint evaluation. Its width is at most $k$ times the current mass. The conditional sampler turns this into the required upper bound. At the reversible frontier $s=\lambda r$ and the two-completion certificate on the preceding page equals the upper bound.
+\end{proof}
+
+Away from the frontier the same rule gives an upper bound. The path test remains exact, and the two-completion bound need not be optimal there. In particular, $s=0$ gives the exclusive rule when $p+q\le1$.
+
+\lean{Optimum.lean\quad upper\_price, lower\_price, optimal\_at\_limit.}
+
+\pg{Verifying the lower and upper row constraints}
+
+Here is the first part of the minimax proof. Put $x=T_A$. By the deficit calculation, $rx\le m_*$. Also $x\le a,b,c$ and $x\le bc/a$. Thus $x$ respects the first two entries in (18) and the cap $G_A$.
+
+For $G_B$, the odds inequality $ad\ge rbc$ yields
+\[
+ G_B=ad/b+kb\ge rc+kb\ge (r+k)x=x.
+\]
+For $G_C$ exchange $b$ and $c$. For $G_D$ there are two cases. If $d\ge x$ then $bc/d\ge ra\ge rx$, so $G_D\ge x$. If $d<x$, then $bc/d\ge x^2/d>x$. All divisions use strictly positive weights.
+
+This proves $T_A\le F$. The formula is symmetric under each of the two bit flips, so $T_i\le F$ at every corner. The bound $F\le m_*/r$ is immediate from its definition. Consequently
+\[
+ L_i\ \le\ sT_i\ \le\ sF\ \le\ \lambda m_*\ \le\ U_i .
+\]
+These are exactly the four row constraints. Detailed balance follows from the common mass.
+
+\topic{Interpreting the caps}
+The first term in (18) protects the smallest outgoing edge quota. The second requires either the even pair or the odd pair of weights to exceed the chosen level. Each of the remaining four caps is computable from one visible triple. The next step shows why the coefficient on the current weight is precisely the one needed for the query certificate.
+
+\lean{Reserve.lean\quad safe\_iff, flipX, flipY, flipD, coin\_reserve.\\
+Smoothed.lean\quad reserve\_deficit, smooth\_valid.}
+
+
+
+\pg{Enclosing the rule before the expensive query}
+
+Suppose $A$ is current and only $(a,b,c)$ are visible. Define
+\[
+ X=\min\left\{\frac{\min(a,b,c)}r,\ \max(a,\min(b,c)),\
+                bc/a+ka\right\},\qquad Y=X-ka.
+\]
+We claim $Y\le F\le X$ for every admissible completion. The upper bound follows by dropping restrictions from (18). For the lower bound, $rX\le a,b,c$. The second bound on $X$ gives either $X\le a$ or $X\le b,c$. In the first case $Y\le rX\le b,c$, and in the second $Y\le b,c$ directly. The cap $G_A$ also gives $Y\le bc/a$. Therefore
+\[
+ rY\le a,b,c,\qquad rY\le rbc/a\le d .
+\]
+This takes care of the first two terms in (18). Clearly $Y\le G_A$. Since $Y\le b,c$, the lower bounds $G_B\ge rc+kb$ and $G_C\ge rb+kc$ give $Y\le G_B,G_C$.
+
+Finally $G_D\ge ra+kd$. If $X\le a$ then $Y\le ra$. If $X>a$ then $X\le b,c$. For $d<X$, $bc/d\ge X$. For $d\ge X$, use
+\[
+ G_D+ka\ \ge\ a+kd\ \ge\ rX+kX=X .
+\]
+This proves the enclosure in every case. The width $ka$ becomes $k$ after division by $a$. This proof works even if the computation of $X$ discards constraints that no single completion can saturate simultaneously.
+
+In particular, any two completions compatible with the same three input weights have $F$ values separated by at most $ka$. Relabeling the corners proves each directed edge condition in (17). The interval is also directly usable without forming a graph.
+
+\lean{Stability.lean\quad seen\_iff, visible\_upper, cap\_changed, stable, visible\_lower, reserve\_width.}
+
+\pg{An implementable acceptance step}
+
+Normalize to $a=1$. Obtain $b$ and $c$ by exponentiating the separate energy differences. Let $u=p\min(1,b)$ and $v=q\min(1,c)$. Compute $X$ from the preceding page and clip the mass interval to the row constraints,
+\[
+ \ell=\max(0,u+v-1,s(X-k)),\qquad h=\min(u,v,sX).
+\]
+Every possible $t=sF$ lies in this interval. Output using the common and residual masses of the conditional sampler. On the residual branch alone, call the joint evaluator for $d$ and compute (18). This procedure uses at most one query and $2(h-\ell)\le2sk$.
+
+\fig{screen}{A boundary example. The two completions give identical masses before the orange interval. In the query interval they use disjoint pairs of events.}
+
+For $p=q=2/3$ and $r=1/2$ we have $s=1/3$. Take $(a,b,c)=(1,1,1/2)$. Here $(\ell,h)=(1/6,1/3)$. The completions $d=1/4$ and $d=1$ force the two endpoints. A third of the unit interval must therefore be reserved for the query by any reversible coupling under these constraints.
+
+The reference code in \code{tests/sampler.py} accepts a callback for the missing weight. It is useful with rational weights for exact regression. Floating-point cutoffs require their own directed error control.
+
+\lean{Adaptive.lean\quad clipped, smooth\_screen.\quad Query.lean\quad shared\_valid, residual\_valid.}
+
+\pg{Reading the minimax result as a cost statement}
+
+With equal rates at the reversible frontier $p=q=1/(2-r)$, the optimal worst probability becomes
+\[
+ Q_*(r)=\frac{2r(1-r)}{2-r}.
+\]
+Its derivative has the sign of $r^2-4r+2$, so the peak on $[0,1]$ is $6-4\sqrt2$ at $r=2-\sqrt2$. This is approximately $0.34315$. A fixed common flux at its largest possible value has worst query probability $2W(r)/(2-r)$ by the three-regime theorem.
+
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+$r$ & $p=q$ & Fixed maximal flux & Optimized policy\\
+\midrule
+$1/4$ & $4/7$ & $6/7$ & $3/14$\\
+$1/2$ & $2/3$ & $2/3$ & $1/3$\\
+$2/3$ & $3/4$ & $9/16$ & $1/3$\\
+$4/5$ & $5/6$ & $12/25$ & $4/15$\\
+$9/10$ & $10/11$ & $171/550$ & $9/55$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The two policies preserve identical one-bit marginals. The optimized rule can have fewer double acceptances. In particular, near $r=0$ the feasible rate is close to $1/2$ and the simultaneous-event requirement is small. Near $r=1$, the two marginal energy differences nearly determine the joint one. These mechanisms account for low query costs at opposite ends of the plot.
+
+No cost for constructing $B$ has been included. Nor is there a bound on communication time or on the number of steps per effective sample. Formula (19) concerns this one information request.
+
+\capnote{The formal optimum is the expression in (19). The derivative, the peak and this substitution table are elementary consequences stated here for interpretation.}
+
+\pg{Embedded-atom energies on a shared neighborhood}
+
+For a conventional embedded-atom model at fixed positions, let $\sigma_i$ be the species at site $i$. In the alloy form used here the total energy has the structure
+\[
+ E=\sum_i F_{\sigma_i}(\rho_i)+
+   \sum_{i<j}\phi_{\sigma_i\sigma_j}(r_{ij}),
+ \qquad
+ \rho_i=\sum_{j\ne i} f_{\sigma_j}(r_{ij}).
+\]
+This is the \href{https://docs.lammps.org/pair_eam.html}{EAM energy convention} of the selected alloy style. Suppose each changed site of the first swap lies beyond the cutoff of every changed site of the second. A direct pair term then depends on at most one swap. Each changed site's own embedding contribution also depends on at most one.
+
+For an unchanged site touched by both swaps, write $\rho$ for the starting density and $s,t$ for the two increments at that site. In this section these letters are local density increments. Its contribution to $\Delta$ is exactly
+\[
+ M_F(\rho,s,t)= F(\rho+s+t)-F(\rho+s)-F(\rho+t)+F(\rho).
+\]
+Summing over common neighbors gives the whole mixed difference under the stated assumptions. Either zero increment makes its term vanish. An affine addition to $F$ cancels identically, consistent with the familiar freedom to redistribute linear terms in EAM.
+
+In the pinned \src{src/MANYBODY/pair_eam.cpp\#L184-L224}{density accumulation} the neighbors contribute before the \src{src/MANYBODY/pair_eam.cpp\#L338-L362}{embedding energy} is evaluated. The possible overlap is already apparent in this order of operations. A pairwise cutoff test on just the changed sites cannot rule it out.
+
+\lean{Embedding.lean\quad mixed\_affine, mixed\_zero. The identification of affected terms uses the displayed physical model.}
+
+\pg{Five atoms realize every square}
+
+Consider a synthetic, nonperiodic, three-species construction. There is a fixed center of species X. The two inner atoms start as species A and the outer partners as species B. Swap the labels of each inner atom and its partner. Let $i,j\in\{0,1\}$ record the right and left swaps.
+
+\fig{overlap}{With cutoff $6$ the two inner sites are $9$ apart. Both influence the fixed center. Shading marks their radial neighborhoods along the line. The far partners have no neighbors.}
+
+Set the density contributions of species A and B to $1$ and $2$ at the two inner radii. Only the center has a nonzero embedding function, given by
+\[
+ F_X(\rho)=A_0+\frac{\tau}{2}(\rho-2)(\rho-3).
+\]
+Use pair energies for B--X at radii $4,5$ equal to $u,v$ and zero for the other required entries. The center sees $\rho=2+i+j$, so
+\[
+ E_{ij}=A_0+ui+vj+\tau ij.
+\]
+Choosing $A_0=E_A$, $u=E_B-E_A$, $v=E_C-E_A$ and $\tau=\Delta$ realizes the target square. For arbitrary positive weights, first take $E_i=-\log(w_i)/\beta$.
+
+The test generates tables at integer knots. This is an existence construction across a family of potentials. It makes no claim that a fixed fitted material can produce arbitrary fields or arbitrary odds.
+
+\lean{Realization.lean\quad embedding\_table, mixed\_parameter, all\_energies, all\_weights.}
+
+
+
+\pg{Bounding the interaction before choosing a row}
+
+Suppose $F$ is differentiable on the full interval spanned by $\rho,\rho+s,\rho+t,\rho+s+t$ and $F'$ has Lipschitz constant $L$ there. Apply the mean value theorem on $[0,1]$ to
+\[
+ g(u)=F(\rho+s+ut)-F(\rho+ut).
+\]
+For some $0<u<1$ we have
+\[
+ M_F=t\left(F'(\rho+s+ut)-F'(\rho+ut)\right).
+\]
+Consequently $\abs{M_F}\le L\abs{st}$. Summing over shared sites gives a usable choice
+\[
+ B=\sum_i L_i\abs{s_it_i}.
+ \tag{20}
+\]
+Changing the starting corner permutes each set of four density nodes and possibly reverses the increments. The same local curvature supremum and absolute product give an orbit-invariant bound in exact arithmetic.
+
+\topic{Cubic tables}
+In one cell of a cubic spline there is the sharper identity
+\[
+ M_F=st\,F''\!\left(\rho+\tfrac{s+t}{2}\right).
+\]
+For multiple cells of a $C^1$ piecewise cubic the second derivative is linear inside each cell. Take the largest absolute endpoint value over the intersected pieces, treating knot limits from both sides. This bounds the slope of $F'$ on each piece. Subdivision and continuity give a Lipschitz bound over their union.
+
+The code evaluates ordinary floating-point polynomials. A production certificate would need rounding bounds or conservative intervals for the table, distances, accumulated densities and interpolation. No wall-time advantage is implied by using (20).
+
+\lean{Embedding.lean\quad mixed\_control, single\_cell, cluster\_control.\\
+Realization.lean\quad gibbs\_band.}
+
+\pg{An independent energy evaluation in LAMMPS}
+
+We ran the Python interface of LAMMPS version 20250722. The model uses metal units, the \code{eam/alloy} pair style, nonperiodic boundaries and unnormalized potential energies. It fixes the geometry and calls \code{run 0} for each of the four label assignments. No molecular dynamics, relaxation or Monte Carlo trajectory enters this comparison.
+
+A separate Python calculation reads the embedding and density tables and reconstructs only the mixed difference from common neighbors. It follows the polynomial convention in \src{src/MANYBODY/pair_eam.cpp\#L1517-L1546}{PairEAM::interpolate}. No LAMMPS pair energy output is used to compute this local prediction. All evaluated densities lie in the tabulated range.
+
+\begin{center}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Test family & Squares & Largest $\abs{\Delta}$ (eV) & Max.\ error (eV)\\
+\midrule
+Synthetic tables & 64 & variable & $8.89\,10^{-16}$\\
+Single shared site & 140 & $3.916\,10^{-3}$ & $6.25\,10^{-16}$\\
+Alloy interior & 128 & $8.231\,10^{-5}$ & $3.36\,10^{-12}$\\
+Separated control & 16 & $0$ & $9.10\,10^{-13}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\capnote{Errors rounded upward. The synthetic entry checks all four absolute energies against the prescribed values. The other rows compare a local mixed difference with the four full-box energies.}
+
+The last three families use the distributed \code{AlCu.eam.alloy} file attributed to Cai and Ye. The program checks the full SHA-256 identifier before use. The isolated tests vary two radii, the center species and the orientation of the left swap. Half of their mixed differences are positive and half negative.
+
+\capnote{Reproduction files include \code{tests/energies.py}, \code{checks/energy.json}, \code{isolated.csv}, \code{fcc.csv} and \code{disjoint.csv}. The real potential is supplied by the external LAMMPS installation.}
+
+\pg{A frozen disordered alloy}
+
+The finite cluster contains 1,687 sites of a face-centered cubic lattice with lattice parameter $4.05$ \AA. Independently generated initial labels use a copper probability of $0.28$. Four distinct interior sites are paired into two Al--Cu swaps. Every distance across the two moved sets exceeds the tabulated cutoff $6.6825$ \AA. The same initial labels are restored before sampling another pair.
+
+\fig{alloy}{Predicted signed mixed differences. The sample is deliberately restricted to interior trials with at least one common neighbor. Brown points have negative sign.}
+
+Of 128 shared-neighborhood cases, 65 had positive mixed difference and 63 negative. Up to 62 sites were common to both density neighborhoods. The density intervals crossed a total of 257 spline knots, counted separately at each shared site. The 16 controls had all cross distances above twice the cutoff and zero local mixed difference.
+
+The largest absolute interaction occurred at zero-based index 81, with 35 shared atoms. Its value was $-82.307$ microelectronvolts and the bound in (20) was $89.240$ microelectronvolts. The direct subtraction involved four energies near $-5{,}556$ eV. Rounding at the scale of those totals helps explain the small discrepancies in the control group.
+
+\capnote{The cluster is a repeatable test input. It is unequilibrated. Its geometry deliberately selects rare cases.}
+
+\pg{What the alloy numbers do and do not measure}
+
+For an illustrative cost calculation take $\beta=20\,\mathrm{eV}^{-1}$ and $p=q=0.45$. For each geometry use (20) to estimate $r$, then use the fixed common mass with $\kappa=pq$. The rates obey $p+q\le1$, so the update is admissible even for a conservative band. This policy is calibrated to independent decisions at zero interaction.
+
+\begin{center}
+\small
+\begin{tabular}{lrr}
+\toprule
+Diagnostic & Single site & Alloy interior\\
+\midrule
+Mean equilibrium query probability & $1.168\,10^{-4}$ & $5.635\,10^{-6}$\\
+Largest row query probability & $2.502\,10^{-3}$ & $2.453\,10^{-4}$\\
+Largest one-step TV defect & $5.264\,10^{-4}$ & $2.997\,10^{-5}$\\
+Largest one-step heating (eV) & $2.966\,10^{-7}$ & $9.485\,10^{-10}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The query rows concern the exact common-mass policy. Each equilibrium query probability averages its four conditional widths with weights $w_i/Z$. The reported mean then weights each square equally. The last two rows instead measure the independent, initial-state update. They use (3) and (14).
+
+The small query probabilities illustrate the possible value of a tight interaction bound. The offline diagnostic already had the full energies available. Constructing a local bound can itself cost as much as evaluating the interaction. If the density updates are known exactly, it may be simpler just to compute $M_F$. Query counts cannot be interpreted as a measured speedup.
+
+The separated controls have zero predicted query cost. The small computed variation defects there, up to $1.24\,10^{-12}$, reflect full-energy subtraction in floating point. The exact algebraic defect for a separated model is zero.
+
+\pg{Optimization checks without the scalar reduction}
+
+The code in \code{tests/kernels.py} solves an independent linear program with sixteen nonnegative mass variables. It constrains row and column sums and both marginal flip sums in each row. A second solve imposes matrix symmetry. The objective is total mass on the opposite-corner entries.
+
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Classification & Squares\\
+\midrule
+No stationary coupling & 139\\
+Stationary, without a reversible coupling & 286\\
+Reversible coupling possible & 535\\
+\midrule
+Total & 960\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The first 480 use random log weights and rates. The second 480 use (6) with equal rates exactly on or $10^{-5}$ to either side of a frontier. All 1,920 solves agreed on feasibility with the scalar formulas. The largest absolute discrepancy in a feasible traffic optimum was below $2.23\,10^{-15}$.
+
+\topic{Testing actual random intervals}
+An exact rational regression forms the pre-query and residual partitions for 8,505 input rows. For every positive-length subinterval it feeds its midpoint to the callback sampler. The returned bit mask and the number of calls are checked against its location. Accumulating the exact lengths recovers the four target masses. The 43,067 nonempty subintervals included 18,162 that invoked the callback.
+
+These counts enumerate partitions, without sampling a random stream. The fraction of intervals invoking the callback is generally different from the query probability, which weights each interval by its length.
+
+\capnote{NumPy 2.6.0, SciPy 1.18.1 with HiGHS and Python rational arithmetic.}
+
+\pg{Independent tests of the path certificates}
+
+Take $w_i=r^{n_i}$ with integer exponents $-N\le n_i\le N$ and retain $|n_A+n_D-n_B-n_C|\le1$. Group squares by visible triples, retaining corner labels. Each pair in a group supplies directed constraints. Shortest paths use the current mass as edge length. Alongside this computation, a linear program directly minimizes $H$ over all flux variables and directed edge inequalities.
+
+The tests use $N=1,2,3$ and five values of $r$. Three policies at each size give 45 comparisons involving 14,625 vertices counted across runs. The largest LP discrepancy from a rational witness path was below $4.45\,10^{-16}$.
+
+\begin{center}
+\small
+\begin{tabular}{rrrr}
+\toprule
+$r$ & Flexible frontier & Calibrated frontier & Calibrated low rates\\
+\midrule
+$1/4$ & $3/14$ & $24/49$ & $6/25$\\
+$1/2$ & $1/3$ & $4/9$ & $2/15$\\
+$2/3$ & $1/3$ & $3/8$ & $1/11$\\
+$4/5$ & $4/15$ & $5/18$ & $246/4385$\\
+$9/10$ & $9/55$ & $20/121$ & $81902/2700245$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\capnote{Rational lower certificates for $N=3$, with matching numerical LP values. Both frontier columns take $p=q=1/(2-r)$. The last uses $p=2/5,q=1/2$. Calibrated columns impose $f=pq\,m_*$ at odds one.}
+
+The first column of results agrees with the continuous minimax theorem. The calibrated examples can give stronger lower certificates along longer paths. In the last entry, the saved certificate has six edges. Its exact lower bound also applies to the unrestricted positive band with the same calibration. A finite-grid upper bound need not extend to that whole band.
+
+
+
+\pg{Checking the batch extension by enumeration}
+
+To test the aggregation step of the heating theorem, the program enumerates all starting and final bit strings for $2$ through $9$ bits. For each size it creates 32 random quadratic binary energies,
+\[
+ E(x)=\sum_i h_i x_i+\sum_{i>j}J_{ij}x_ix_j .
+\]
+The fields have standard deviation one and the couplings have standard deviation $1/2$ under independent normal draws. The inverse temperature is one. One set per size has full attempts, the others use independently sampled rates between $0.1$ and $1$.
+
+For each starting state the program computes independent flip probabilities from the original energy. It then forms the complete transition matrix by multiplying the flip or hold probabilities of individual bits. This route directly checks the Gibbs-weighted energy difference without invoking any four-corner formula.
+
+All 256 coupled cases had positive drift and a nonzero variation defect. The smallest observed energy increase was $3.9310\,10^{-5}$. The corresponding 256 field-only controls had absolute drift and variation defect below $10^{-13}$.
+
+\begin{center}
+\begin{tabular}{rrr}
+\toprule
+Parity ratio $t$ & Mean change for $\epsilon=-\log t$ & Variation defect\\
+\midrule
+$1/4$ & $+0.207944$ & $0.150000$\\
+$1/2$ & $0$ & $0$\\
+$3/4$ & $-0.030823$ & $0.107143$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\capnote{Separate three-body controls from the eight-state kernel. The units of the middle column include the energy gap.}
+
+\topic{Scope}
+The theorem uses only the conditional first and specified second moments together with the quadratic change identity. Direct enumeration also exercises their realization by fully independent coins.
+
+\pg{Prior work on spatial and temporal separation}
+
+\role{Domain decomposition}
+\ar{1012.5082}{Sadigh, Erhart, Stukowski, Caro, Martinez and Zepeda-Ruiz} choose spatial domains with additive local energy changes for alloy simulations. Their discussion of effective interaction radius distinguishes pair from higher-order interactions. The second stage of their variance-constrained ensemble also addresses a global acceptance condition. \ar{1211.1646}{Anderson and collaborators} give a detailed checkerboard construction and analyze reversibility on GPUs. Spatial separation is a strong existing solution when it is affordable.
+
+\role{Interactions between simultaneous moves}
+\href{https://www.cs.cmu.edu/~durand/papers/durandWhitePC00.pdf}{Durand and White} model errors in simultaneous simulated annealing moves and their effect on equilibrium behavior. The observation that independently evaluated increments can fail to add has a long history. \ar{2202.13223}{Work on synchronous and asynchronous spin dynamics} also makes clear that updating several spins at once can change the stationary law and the kinetics.
+
+\role{Asynchrony and exact simulation}
+\ar{1602.07415}{De Sa, Olukotun and R\'e} analyze bias and mixing for asynchronous Gibbs sampling. \ar{2111.04044}{Liu and Yin} give a way to parallelize single-site dynamics while retaining the sequential target process. \href{https://read.seas.harvard.edu/~kohler/pubs/angelino14accelerating.pdf}{Angelino and collaborators} use speculative parallel evaluation of future paths. These approaches can change what is computed before an acceptance decision.
+
+\topic{Our distinguishing constraint}
+We keep both single-move Metropolis marginals exactly as computed at the initial state, including for interacting candidates. There is no requirement to reproduce the joint output of any serial ordering. In general a serial ordering changes the second marginal after a successful first move.
+
+\pg{Prior work on couplings and query costs}
+
+\role{Local sampling}
+\ar{1702.00142}{Feng, Sun and Yin} study what can be sampled in a distributed locality model. \ar{1802.06676}{Fischer and Ghaffari} develop a parallel local Glauber process. Our missing observation is one opposite energy within a fixed orbit. The two-interaction theorem leaves algorithms with extra local checks, communication, modified marginals or other histories outside its hypotheses.
+
+\role{Mass allocation}
+\ar{1106.3562}{Suwa and Todo} study geometric allocation of probability flow without requiring detailed balance. \ar{2010.08573}{O'Leary, Wang and Jacob} construct maximal couplings for Metropolis--Hastings kernels. The variable here is the overlap of two flip events within one transition. In particular it does not measure how often two replicas meet.
+
+\role{Deferred work}
+\ar{2508.09775}{M\"uller and Janke} use energy bounds for early Metropolis decisions. \ar{1503.00996}{Banterle and collaborators} analyze delayed acceptance. \href{https://proceedings.neurips.cc/paper_files/paper/2020/hash/e2a7555f7cabd6e31aef45cb8cda4999-Abstract.html}{Zhang, Cooper and De Sa} derive exact minibatch tradeoffs and lower bounds. The cost model in (19) charges for learning a single remaining weight and optimizes over reversible couplings at fixed marginal rates.
+
+\role{Classical ingredients}
+Two-event bounds, common subdistributions and the supremum construction for Lipschitz extensions are standard. See the \href{https://ncatlab.org/nlab/files/Barr-WhitneyExtension.pdf\#page=34}{McShane extension argument}. The specific ingredients here include the two-odds array, the rate thresholds and the symmetric caps in (18).
+
+The search record lists further comparisons. No search of indexed material establishes priority. Independent review of the mathematical statements and their relationship to the literature remains necessary.
+
+\pg{Source and model correspondence}
+
+\topic{Source snapshots}
+The upstream implementation was read at \href{\base/tree/\rev}{revision \code{5cf3a5fda1a3}}. Relevant entry points include \src{src/MC/fix_atom_swap.cpp\#L410-L440}{the starting energy}, \src{src/MC/fix_atom_swap.cpp\#L480-L520}{a candidate energy calculation} and \src{src/MC/fix_atom_swap.cpp\#L651-L684}{the full-energy path}. This source snapshot and the installed energy-test binary are distinct. The regression checks the energy identity, independently of the upstream proposal selection.
+
+For the physical model see \href{https://doi.org/10.1103/PhysRevB.29.6443}{Daw and Baskes on the embedded-atom method} and the \href{https://doi.org/10.1103/PhysRevB.54.8398}{Cai and Ye potential reference} identified in the distributed file. The \href{https://docs.lammps.org/fix_atom_swap.html}{atom/swap manual} describes additional implementation choices. The \href{https://docs.lammps.org/fix_sgcmc.html}{SGCMC manual} covers a different ensemble and specialized energy evaluation.
+
+\topic{Questions to settle before any integration}
+The two proposed transpositions and their inverse selection probabilities must be specified. Species-dependent draws, kinetic factors, chemical potential terms and other parts of the Hamiltonian can change the symmetric quotas. The fixed four-state orbit must also be a valid unit of the transition mechanism.
+
+A conservative conflict test or serial recomputation remains sufficient in many cases. If an interface already supports scoring arbitrary candidate descriptions, the union of two exchanges can be a separate optional request. Computing that energy from a state changed by a rejected trial would violate the observation model.
+
+\topic{Practical interpretation}
+For a pair with a common bound it is possible to avoid a joint call on many rows. Whether this saves time depends on constructing the bound, keeping the initial configuration immutable and comparing effective sample sizes at equal computational cost.
+
+\pg{Formal verification map}
+
+The Lean package contains 33 source modules with 162 named theorems and lemmas. The root file imports the complete library. The groups below follow the mathematical argument.
+
+\begin{center}
+\small
+\begin{tabular}{lp{93mm}}
+\toprule
+Subject & Modules in \code{Alloy/}\\
+\midrule
+Mass transport & Square, Rules, Common, Traffic\\
+Uniform thresholds & Odds, Bounds, Rates\\
+Missing information & Rectangle, Layers, Escape, Impossibility\\
+Independent decisions & Independent, Sign, Heating, Orbit, Batch, Expansion, Parity\\
+Fixed-rule query cost & Query, Star, Screen, Window, Volume\\
+Policy optimization & Paths, Budget, Calibration, Reserve, Stability, Smoothed, Optimum, Adaptive\\
+Embedded atoms & Embedding, Realization\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\role{Exact layer}
+Lean uses real arithmetic, finite sums, a geometric limit, derivatives and order completeness. The query budget is encoded by inequalities between indistinguishable rows. The common and residual masses and the explicit interval calculation are proved separately. Weighted batch expectations start from moment and energy identities.
+
+\role{Interpretive layer}
+The mapping from a physical program, a source of uniform randomness and a table interpolation implementation to these real-valued objects is a modeling step. The paper supplies that correspondence. The code tests use independent arithmetic and finite inputs. Neither a C++ verification nor a theorem about finite-precision arithmetic is implied.
+
+\role{Audit}
+The package includes \code{Audit.lean}, an axiom report and a per-module replay script using the Lean checker. Standard classical and quotient principles are listed explicitly. Replay is relative to the imported libraries and uses Lean's implementation.
+
+\pg{Conclusions and remaining questions}
+
+The single-move scores can be perfectly accurate even when their simultaneous use biases equilibrium sampling. For a positive four-state Gibbs orbit, the defect of independent decisions vanishes precisely at factorization of the Gibbs weights. Otherwise the initial mean energy increases. This direction survives many pairwise updates with a quadratic energy change.
+
+The information distinction is sharp. With an unknown choice between two interactions and no additional input, any universal stationary policy must avoid double moves entirely. A bound and an optional joint query permit higher rates. At the reversible rate frontier, the best possible worst probability of needing that query is $2\min(p,q)r(1-r)$. The construction uses one explicit estimate and a four-outcome interval splitting rule.
+
+\topic{Open extensions}
+The path criterion describes general reversible policies away from the frontier. Closed expressions for the optimal budget subject to exact independence at zero interaction would further clarify the tradeoff. The finite calibrated examples show that a comparison along a single edge can miss restrictions from longer paths.
+
+For nonreversible rules, the four double masses satisfy one linear relation. A cost characterization must account for those coupled variables. For larger batches one can ask which subsets of joint energies suffice under specified marginal rates. The parity example rules out an immediate extension of the pairwise sign argument.
+
+\topic{Reproducibility}
+The accompanying archive contains the paper source, vector figures and generation code, Lean sources, build configuration, the executable sampler, energy and optimization tests, and saved verification reports. The project instructions give exact commands and the external potential identifier. All source links in the text are for context or attribution.
+
+\dividerline
+\capnote{Prepared as an independent technical draft for review. The work does not report a production benchmark, a merged change or acceptance by the project participants.}
+
+\end{document}
+
