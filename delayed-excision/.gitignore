@@ -1,0 +1,10 @@
+.lake/
+.precheck/
+*.aux
+*.log
+*.synctex.gz
+*.out
+*.toc
+__pycache__/
+*.pyc
+build/

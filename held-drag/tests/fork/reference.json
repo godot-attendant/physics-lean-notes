@@ -1,0 +1,25 @@
+{
+  "revision": "1c2288a98611c8baa901134121069d723f7db886",
+  "body_blob": "dd4b21798c85294e7d71b2bf69ed3f22de060275",
+  "history": {
+    "rows": 2400,
+    "substeps": 4041,
+    "repairs": 64,
+    "max_abs": {
+      "position": 3.339550858072471e-13,
+      "velocity": 2.6645352591003757e-14,
+      "angular_momentum": 1.3233858453531866e-13
+    },
+    "corrected_max_abs": 3.552713678800501e-14
+  },
+  "cold": {
+    "rows": 33,
+    "last_square": 838.8318339709396,
+    "cross_build_max_abs": 3.552713678800501e-15
+  },
+  "reconstruct": {
+    "rows": 33,
+    "last_square": 1.0375441928204624e-05,
+    "cross_build_max_abs": 3.8163916471489756e-17
+  }
+}

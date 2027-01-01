@@ -1,0 +1,544 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=25mm,right=25mm,top=27mm,bottom=25mm,headheight=17pt,headsep=7mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype,graphicx,booktabs,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{102B40}
+\definecolor{sea}{HTML}{006B70}
+\definecolor{muted}{HTML}{47637A}
+\definecolor{blue}{HTML}{1F5183}
+\definecolor{rust}{HTML}{A53A1C}
+\definecolor{divider}{HTML}{B4C8CE}
+\hypersetup{colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=blue,bookmarksnumbered=true}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.4pt plus .5pt minus .4pt}
+\setlength{\emergencystretch}{1em}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{4pt plus 1pt}
+\setlength{\belowdisplayshortskip}{5pt plus 2pt}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{.45pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{divider}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\sffamily\small\bfseries\color{sea}\shorttitle}
+\fancyhead[R]{\sffamily\small\color{muted}RESEARCH NOTE\quad /\quad \subject}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}Independent working paper\quad $\cdot$\quad \versiondate}
+\fancyfoot[R]{\sffamily\small\bfseries\color{ink}\thepage}
+\newcommand{\code}[1]{{\small\ttfamily #1}}
+\newcommand{\topic}[1]{\par\smallskip{\sffamily\bfseries\color{sea}#1}\par\nobreak}
+\newcommand{\dividerline}{\par\noindent{\color{divider}\rule{\linewidth}{.5pt}}\par}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\newcommand{\lean}[1]{\par\smallskip\noindent{\footnotesize\color{muted}\sffamily Lean 4\quad\ttfamily #1}\par}
+\newcommand{\drafttitle}[3]{\pdfbookmark[0]{#1}{title}%
+{\sffamily\small\bfseries\color{sea}#2}\par\medskip
+{\fontsize{23}{26}\selectfont\bfseries\color{ink}#3\par}
+\smallskip{\sffamily\small\color{muted}Prepared for godot-attendant\quad /\quad AI-assisted draft\quad /\quad \versiondate}\par\medskip}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\versiondate}{1 January 2027}
+\raggedbottom
+
+\newcommand{\shorttitle}{Delayed horizon reports}
+\newcommand{\subject}{NUMERICAL RELATIVITY}
+\newcommand{\base}{https://github.com/sxs-collaboration/spectre}
+\newcommand{\rev}{c05896b79b8795cd4eeeeb40d22778e046f8b838}
+\newcommand{\prev}{d6417f58bc3da6459417a14cf19317cb20c6efbe}
+\newcommand{\raw}[3]{\href{\base/blob/\rev/src/ControlSystem/#1\#L#2}{#3}}
+\newcommand{\pr}[2]{\href{https://github.com/markscheel/spectre/blob/\prev/src/ControlSystem/ControlErrors/Size/DeltaR.cpp\#L#1}{#2}}
+\newcommand{\thread}{\href{\base/issues/6928}{SpECTRE issue \#6928}}
+\newcommand{\draftpr}{\href{\base/pull/7100}{draft \#7100}}
+\newcommand{\ar}[2]{\href{https://arxiv.org/abs/#1}{#2}}
+\newcommand{\keypoint}[1]{\par\smallskip\textbf{\color{sea}#1}\enspace}
+\newcommand{\abs}[1]{\left\lvert#1\right\rvert}
+\newcommand{\mc}{\mathcal C}
+\newcommand{\mg}{\mathcal G}
+\newcommand{\mh}{\mathcal H}
+\newcommand{\schedcc}{\mathsf{c}}
+\newcommand{\schedvv}{\mathsf{v}}
+\newcommand{\schedLL}{\mathsf{L}}
+\newcommand{\schedKK}{\mathsf{K}}
+\hypersetup{pdftitle={How long can delayed horizon reports protect an excision boundary?},pdfsubject={Optimal timing and subthreshold drift on ingoing Vaidya slices}}
+\begin{document}
+\color{ink}
+
+\drafttitle{How long can delayed horizon reports protect an excision boundary?}
+{SPHERICAL ACCRETION\quad / \quad FINITE OBSERVATION BUDGETS}
+{How long can delayed horizon reports\\ protect an excision boundary?}
+\linespread{1.25}\selectfont
+\textbf{Abstract.}
+Consider a spherical excision boundary that must stay between two fixed fractions of the radius of a growing marginal surface. A horizon finder reports that radius with fixed delay. How much evolution can one guarantee with $N$ reports, a speed limit on the boundary, and a minimum time between successive updates?
+
+We solve the worst-case problem exactly on ingoing Vaidya slices with a bounded mass influx. Every feasible duration admits a calendar fixed in advance and outward motions chosen at the reports. All radial null directions then leave the retained domain with a positive characteristic margin. If the number of reports limits the duration, the intervals on an unchanged sequence of observations must form a geometric progression when outward motion is available.
+\topic{Three observations}
+With a particular finite speed limit, the optimal schedule lasts seven time units. Any equally spaced three-step schedule lasts at most six. A faster actuator would change both the duration and the timing rule. The distinction can matter when a horizon find is costly.
+\topic{An independent threshold question}
+A small instantaneous size error can coexist with secular drift in the radius ratio. We find the earliest possible time to reach a specified relative separation. A stationary boundary attains it, with exponential growth of the horizon up to a rate cap and linear growth thereafter. Two pinned versions of a SpECTRE state update illustrate how the error gate and a crossing prediction interact.
+\dividerline
+\small
+\textbf{Scope.} A solvable spherical benchmark motivated by \thread. The Vaidya clock, causal bounds, optimal calendars and drift problem are formalized in Lean. We give no guarantee for distorted binary horizons, a filtered feedback loop or a complete Einstein evolution.
+
+\textbf{Evidence.} The accompanying package includes proofs, an independent tree optimization, calibrated endpoints of a public diagnostic and isolated C++ tests. No claim of priority or resolution of the upstream issue is made.
+\normalsize
+
+\pg{What observable should constrain the next update?}
+\linespread{1.39}\selectfont
+In a black hole evolution with excision, a numerical inner boundary removes a region that contains a singularity. If physical characteristics can enter the retained grid through that boundary, the usual justification for dispensing with inner boundary data breaks down. See \ar{2410.00265}{Lovelace et al., sections 2.3 and 2.7}, for the setting in SpECTRE.
+
+There is a second concern. An excision surface may lie safely inside the horizon and yet become too small relative to it for the chosen coordinate map. In \thread, the reporter described two runs in which a horizon outgrew the distorted frame region. A \href{\base/issues/6928\#issuecomment-3842858359}{later discussion} considered prediction, softer thresholds and the cost of more frequent horizon measurements. A \href{\base/issues/6928\#issuecomment-4000308449}{proposed remedy} became \draftpr.
+
+\topic{A precise benchmark}
+Suppose $H$ is the areal radius of a round marginal surface and $E$ is the radius of a concentric numerical cut. We study the requirement
+\[
+                  0<\alpha<\beta<1,\qquad \alpha H\le E\le\beta H.
+\]
+The relative radial separation $1-E/H$ must therefore stay in $[1-\beta,1-\alpha]$. The larger gap limit represents a design choice motivated by map coverage. Deriving either endpoint for a particular distorted map requires separate geometric information.
+
+We ask two questions. First, under what conditions can \emph{any} controller guarantee the band for the next $T$ units of physical evolution if it has only a specified number of delayed observations? Second, if an instantaneous relative control error stays small at all times, how soon can the gap reach its larger limit?
+
+\topic{What is held fixed}
+The first problem changes the command only when a report is received. The second bounds a continuous error along a path and assumes no particular report protocol. These are distinct experiments. In particular, an estimate at isolated times does not imply the continuous bound in the second problem.
+
+The reduction to a radius requires spherical symmetry. Even a perfect estimate of the monopole does not determine the minimum of a nonround separation or the angular minimum of characteristic speed.
+
+\pg{The two clocks of an accreting black hole}
+Use units $G=c_{\rm light}=1$. In ingoing Vaidya coordinates, write $F(v)=2M(v)$ and
+\[
+ \dd s^2=-\left(1-\frac{F(v)}{r}\right)\dd v^2+2\,\dd v\,\dd r+r^2\dd\Omega^2 .
+\]
+For round spheres the outgoing radial null generator with $\dd v=1$ has $\dd r=(1-F/r)/2$. Its area expansion is $(1-F/r)/r$. The ingoing direction $-\partial_r$ has negative expansion. Thus the spherical marginal tube has $r=F(v)$, as in \ar{1007.1642}{Booth and Martin, section III}. We use slices $t=v-r$. On each slice its radius satisfies
+\[
+                            H(t)=F(t+H(t)).
+\]
+
+\begin{theorem}[Exact uncertainty class]
+Fix $g>0$ and $b=g/(1+g)$. Positive nondecreasing histories $F$ on $\R$ with secant slopes at most $b$ correspond bijectively to positive nondecreasing histories $H$ with secant slopes at most $g$. The displayed root is unique on each slice.
+\end{theorem}
+
+\begin{proof}
+For a given $H$, the continuous clock $t\mapsto t+H(t)$ expands intervals by a factor of at least one. It is strictly increasing and onto. Define $F$ using its inverse. For two ordered samples, the common change $z$ in radius satisfies
+\[
+                 z\le g\,\Delta t
+         \quad\Longleftrightarrow\quad
+                 z\le b(\Delta t+z)=b\,\Delta v.
+\]
+In the other direction $v\mapsto v-F(v)$ expands intervals by at least $1-b>0$ and is also onto. Inverting it proves existence and uniqueness. The two clock transformations undo one another.
+\end{proof}
+
+Where a derivative exists, the same conversion gives $\dot H=F'/(1-F')$, with $F'$ evaluated at $t+H(t)$. As $F'$ approaches unity from below, even a modest increase in its upper bound can greatly increase the allowed growth on the chosen slices. The secant formulation avoids treating this derivative as observable.
+
+The global domains avoid endpoint assumptions when reports are delayed. A finite increasing trajectory with the given bound can be extended by constants. Piecewise smooth influx is allowed. We use the metric and the spherical expansion equation as physical inputs to Lean. We do not identify this tube with an event horizon or with the full set of nonsymmetric marginal surfaces. For the latter distinction see \ar{gr-qc/0511017}{Schnetter and Krishnan}.
+\lean{Clock.clock\_onto\quad Vaidya.physical\_mass\quad physical\_horizon\quad root\_unique}
+
+\pg{Which way do the characteristics point?}
+Put $x=F(t+r)/r$. Substituting $\dd v=\dd t+\dd r$ gives the radial metric
+\[
+ -(1-x)\dd t^2+2x\,\dd t\,\dd r+(1+x)\dd r^2.
+\]
+Its lapse and radial shift are $(1+x)^{-1/2}$ and $x/(1+x)$. Evaluating the null equation at $\dd t=1$ gives speeds $-1$ and $(1-x)/(1+x)$. At the inner boundary $r=E$, with outward radial command $u=\dot E$, use the sign convention of \ar{1211.6079}{Hemberger et al., section 5}. The normal pointing out of the retained region points towards the hole. The diagnostic for the slower outflow is
+\[
+ \chi(x,u)=(1+u)\sqrt{1+x}-\frac{2}{\sqrt{1+x}}
+          =\sqrt{1+x}\left(u-\frac{1-x}{1+x}\right).
+\]
+When $\chi>0$, both radial null directions have velocity less than $u$.
+
+\begin{theorem}[Sharp uniform margin]
+If $0<E\le\beta H(t)$ and $u\ge0$, put $x_*=b+(1-b)/\beta$. Then
+\[
+       x\ge x_*>1,\qquad \chi(x,u)\ge\chi(x_*,0)>0 .
+\]
+The stationary bound is attained at any prescribed positive horizon radius.
+\end{theorem}
+\begin{proof}
+The two advanced times at $E$ and $H$ differ by $H-E$. The mass bound gives $F(t+E)\ge H-b(H-E)$. Divide by $E$, use $H/E\ge 1/\beta$ and monotonicity of the expression for $\chi$. For equality, take $t=0$, $E=\beta R$ and $F(v)=x_*E+b\max(0,v-E)$. Then $F(R)=R$ and $F(E)=x_*E$.
+\end{proof}
+
+For a thin band near the horizon the reserve can be small. Since $\chi(x_*,0)=(x_*-1)/\sqrt{1+x_*}$ and $x_*-1=(1-\beta)/[\beta(1+g)]$, increasing the allowed influx weakens this lower bound at fixed $\beta$. A positive value need not dominate discretization error.
+
+The boundary is a numerical cut. Its coordinate motion has no material speed interpretation. At a change of command we check both one-sided velocities. The result concerns radial null propagation and the displayed speed diagnostic. It does not check gauge and damping choices in an arbitrary first-order reduction.
+\lean{Rays.null\_speeds\quad normal\_form\quad Flow.flow\_bound\quad SharpFlow.attain\_margin}
+
+\pg{What information does a report contain?}
+Set the timestamp of the first observation to zero. Its value is $R=H(0)>0$. The first decision occurs at time $\ell\ge0$ and the initial boundary radius is $E$. A hold of duration $d>0$ ends at $\ell+d$. Its replacement report, if needed, gives $H(d)$. Thus $\ell$ is a fixed age, independent of the duration chosen for that hold.
+
+\topic{Permitted actions}
+A decision specifies $d$ and the entire commanded curve $f$ on $[0,d]$, with $f(0)=E$. The curve may move either way, subject to
+\[
+               \abs{f(t)-f(s)}\le U\,\abs{t-s},\qquad U\ge0 .
+\]
+No information about subsequent growth is available inside the hold. Its duration must be at least $m\ge0$ unless the task ends at that hold. The budget $N$ counts holds, including the first. The terminal timestamp needs no new measurement. A duration of zero uses no holds and must still be initially safe.
+
+\topic{The set of possible futures}
+For every positive nondecreasing $g$-Lipschitz history with $H(0)=R$, and all $0\le t\le d$, we need $\alpha H(\ell+t)\le f(t)\le\beta H(\ell+t)$. Define
+\[
+ \schedcc=\alpha g,\qquad A=\alpha(R+g\ell),\qquad B=\beta R,\qquad
+ W=B-A,\qquad J=E-A .
+\]
+The exact constraint on a single command is
+\[
+                           A+\schedcc t\le f(t)\le B .
+\]
+Indeed the constant history forces the upper limit, and $H(t)=R+g\max(0,t)$ forces the lower one. These histories agree on the entire reported past. The same extremal continuations can be attached to any admissible prefix at its last observed timestamp. The bounds on secant slopes survive the join by addition across that timestamp.
+
+The starting state is ready exactly when $A\le E\le B$. A large enough delay can make $W$ negative even for a perfectly measured $R$. Further horizon information from the metric, its derivatives or other simultaneous observations could change the uncertainty set and hence the conclusion.
+\lean{Histories.same\_past\quad join\_trend\quad Game.stage\_iff\quad Game.adaptive}
+
+\pg{An exact report budget}
+Write $\schedvv=\min(U,\schedcc)$, $\schedLL=\schedcc-\schedvv$ and $\rho=\schedvv/\schedcc$. The quantity $\schedLL$ is the loss of radial room per unit time on the fastest growth history after full use of the actuator. Define
+\[
+ \schedKK_0(W)=0,\qquad
+ \schedKK_N(W)=\frac{W}{\schedcc}\sum_{j=0}^{N-1}\rho^j,\qquad
+ \schedcc\schedKK_{n+1}(W)=W+\schedvv\schedKK_n(W).
+\]
+\begin{theorem}[Finite reports]\label{thm:budget}
+For a ready state and $T\ge0$, a policy that keeps the band through duration $T$ on every admissible history, using at most $N$ holds, exists exactly when
+\begin{align}
+ \schedLL T &\le J, \label{eq:reach}\\
+ T &\le \schedKK_N(W), \label{eq:count}\\
+ \schedcc T\le W &\quad\text{or}\quad \schedLL T+\schedvv m\le W .\label{eq:dwell}
+\end{align}
+In that case a single calendar works for all histories. The command on each hold is chosen from the current report and boundary radius. The resulting solution also meets the positive outflow margin on every segment of every admissible mass history.
+\end{theorem}
+
+\keypoint{How to read the tests.} Equation \eqref{eq:reach} measures initial positioning. Equation \eqref{eq:count} measures what can be bought with a fixed number of observations. Equation \eqref{eq:dwell} includes the possibility that the final interval is shorter than the minimum time between successive decisions.
+
+\keypoint{Adaptation.} The first action must be common to all compatible futures. After it, each possible reported radius must admit some winning continuation. This recursive necessity even permits different witnesses for the continuation proof on each branch. The sufficiency proof gives an explicit causal rule depending only on observed data. It therefore closes any gap due to this relaxation.
+
+The time origin is the receipt of the first report. The unknown evolution during its age $\ell$ has already consumed $\alpha g\ell$ of radial room. This cost enters $W$ and $J$ at each decision. Adding another $\ell$ to the duration of each hold would count the delay twice.
+
+For $N=0$ only $T=0$ is possible. For $U=0$, $\rho=0$ and every positive budget gives at most one useful interval. These cases require no division by $\schedvv$.
+\lean{Strategy.feasible\_iff\quad no\_adaptive\_gain\quad Physical.physical\_iff\quad World.one\_world}
+
+\pg{Necessity from the two extreme continuations}
+Suppose a policy can complete the task with at most $n+1$ holds. Use induction, starting with the case of no holds. A positive remaining duration requires an initial action $(d,f)$. Let $Y=f(d)$ denote the common endpoint of the cut.
+
+On the unchanged report branch, $Y\le B$ and the remaining duration is bounded by $\schedKK_n(W)$. On the fastest branch the replacement report is $R+gd$ and its lower endpoint is $A+\schedcc d$. The remaining task needs initial room, by induction. Hence
+\[
+   A+\schedcc d+\schedLL(T-d)\le Y\le\min(B,E+Ud).
+\]
+Even if the final report is hypothetical, at $d=T$ the inequality follows directly from the terminal band. Comparison with $E+Ud$ gives \eqref{eq:reach} for $U\le\schedcc$. For $U\ge\schedcc$ it holds by readiness.
+
+\topic{Why the report bound is geometric}
+Comparison with $B$ gives the key charge
+\[
+              \schedcc d+\schedLL(T-d)=\schedLL T+\schedvv d\le W .                 \tag{4}
+\]
+If $d=T$, the first alternative of \eqref{eq:dwell} holds. Otherwise $d\ge m$, giving the second. Rearrange (4) and insert the unchanged branch estimate,
+\[
+             \schedcc T\le W+\schedvv(T-d)\le W+\schedvv\schedKK_n(W).
+\]
+This is precisely \eqref{eq:count}. The endpoint has to serve two different futures simultaneously. Checking that the cut can survive only until the next update would miss the reserve term $\schedLL(T-d)$.
+
+\topic{Equality fixes the first action}
+If $T=\schedKK_{n+1}(W)>0$ and $\schedvv>0$, both inequalities are equalities. Consequently $T-d=\schedKK_n(W)$, $Y=B$ and
+\[
+                          d=(W/\schedcc)\rho^n.
+\]
+After a quiet observation the width is unchanged, so this argument repeats. It fixes the calendar on the quiet path and the first endpoint on every path. It need not fix the shape of every admissible motion between endpoints.
+\lean{Necessity.necessity\quad Rigidity.winning\_price\quad quiet\_rigidity}
+
+\pg{A calendar and the motion it commands}
+\topic{Step 1. Choose all durations before starting}
+Keep the original width $W$ for planning. With $n+1$ holds available, discard an unused hold whenever $T\le\schedKK_n(W)$. Stop at zero. If $\schedcc T\le W$ use one hold of length $T$. Otherwise choose
+\[
+                      d=\max\{m,T-\schedKK_n(W)\}.
+\]
+The remaining job has length $T-d$. Since $T>\schedKK_n(W)$ at this step, $d>0$. The second spacing alternative and $\schedcc T>W$ force $m<T$. If $d=m$, the spacing test gives (4). Otherwise \eqref{eq:count} gives (4) by the recurrence. The smaller remaining duration inherits the spacing test and fits the reduced report budget. Induction supplies a list of charged holds.
+
+\topic{Step 2. Recompute the velocity at the reports}
+Use the actual current values $R,E,A,B,W$ on each hold. Choose the constant velocity
+\[
+ u=\min\left(U,\frac{B-E}{d}\right),\qquad
+ f(t)=E+ut,\quad 0\le t\le d .
+\]
+Then $u\in[0,U]$. The endpoint is $\min(E+Ud,B)$. Both arguments of that minimum are at least $A+\schedcc d+\schedLL(T-d)$ by the reach constraint, $\schedvv\le U$, and (4). Affinity puts the entire command between the two required lines.
+
+\topic{Step 3. Carry the induction to the next decision}
+Any possible next report $R'$ belongs to $[R,R+gd]$. Its upper endpoint is at least $B$, its lower endpoint is at most $A+\schedcc d$, and its width is no smaller than $W$. Thus the new state is ready with room at least $\schedLL(T-d)$, and the same calendar remains funded. The induction proves sufficiency in Theorem~\ref{thm:budget}.
+
+At report origin $y$, the mass and horizon histories can be translated together by $y$. The proof of \code{one\_world} runs the calendar against one global pair $(F,H)$ and proves the characteristic bound at the actual time $y+\ell+t$ on each hold.
+\lean{Plan.split\_time\quad Drive.drive\_reserve\quad Strategy.execute\_plan\quad World.global\_run}
+
+\pg{Reading off the longest safe duration}
+When $\schedLL>0$ the optimal duration for a ready starting state is
+\[
+ \boxed{\displaystyle
+ T_{\max}=\min\left\{\frac{J}{\schedLL},\ \schedKK_N(W),\
+           \max\left(\frac W{\schedcc},\frac{W-\schedvv m}{\schedLL}\right)\right\}.}
+\]
+If $U\ge\schedcc$ then $\schedLL=0$ and the answer is $NW/\schedcc$ when $m\le W/\schedcc$, and $\min(N,1)W/\schedcc$ otherwise. Both expressions include the zero-width case.
+
+For $\schedLL>0$ the identity $\schedLL\schedKK_N(W)=W(1-\rho^N)$ makes the eventual saturation of the information term explicit. A fixed dwell can become the binding constraint even when many more measurements are allowed.
+
+\topic{A reproducible instance}
+Use $\alpha=4/5$, $\beta=9/10$, $g=1/4$, $U=1/10$, $\ell=m=1$, $R=10$, $E=9$. Then $A=8.2$, $B=9$, $J=W=0.8$, $\schedcc=0.2$ and $\schedvv=\schedLL=0.1$. The first three information limits are $4,6,7$.
+\begin{center}
+\includegraphics[width=.99\linewidth]{price.pdf}
+\end{center}
+For $T=7$ and three holds, the charge restricts $d$ to at most one. The remaining two holds can cover at most six on a quiet report. This forces $d=1$. A first hold of $7/3$ violates the charge despite meeting the single-interval cost test.
+\lean{Capacity.slow\_end\_iff\quad slow\_attains\quad horizon\_tight\quad Rigidity.frequent\_iff}
+
+\pg{An unequal calendar and a strict comparison}
+The forced sequence on the quiet path is $(1,2,4)$. The same lengths work on every path. With full growth from the first report timestamp, the successive reported radii at decisions are $10,10.25,10.75$. The cut stays at $9$ on the first hold, reaches $9.2$ at the end of the second and $9.6$ at the end of the third. At physical time $8$ the horizon radius is $12$. With no growth, the cut stays at $9$ throughout.
+\begin{center}
+\includegraphics[width=.99\linewidth]{plan.pdf}
+\end{center}
+The horizontal axis starts at the first decision. The rising lower limit is $8.2+0.2t$. The top right point of the rising trajectory meets that limit exactly. At the junction at $t=1$, the two histories can be distinguished for the first time.
+
+\topic{Sensitivity to the hardware and the starting point}
+For equal holds the first charge is $0.1T+0.1T/3\le0.8$, or $T\le6$. The calendar $(2,2,2)$ attains that value. Raising $m$ from $1$ to $2$ reduces the unrestricted optimum to $6$ as well. With $m=5$ the longest feasible single hold lasts $4$ and no renewal is possible in time. Alternatively, keep $m=1$ and start at $E=8.6$. Only $0.4$ of room remains, and reach limits the duration to $4$.
+
+The example gives a unit test with exact rational parameters. It does not estimate the latency, actuator capacity or acceptable gap for any binary simulation.
+\lean{Example.demo\_opt\quad demo\_geometric\quad demo\_equal\_limit\quad demo\_dwell}
+
+\pg{A check that needs only the reported radii}
+One can sometimes exclude a proposed number of observations without a complete timing history. The price of any successful hold is at least $\schedcc d$. Write
+\[
+                R_*=\frac{\schedcc\ell}{\beta-\alpha},\qquad
+                W=(\beta-\alpha)(R-R_*).
+\]
+A zero width rules out every positive hold. For a positive width, the new reported radius $R'$ satisfies
+\[
+                   R'\le R+gd\le R+W/\alpha.
+\]
+Subtracting $R_*$ and iterating along any realized sequence of $k$ protected holds gives
+\[
+             R_{\rm end}-R_*
+             \le \left(\frac{\beta}{\alpha}\right)^k (R_{\rm start}-R_*).
+\]
+Here $R_{\rm end}$ is the reading that would be returned at the end with the same lag, whether or not a final reading is requested. The proof needs only robust protection on each hold. It does not require an optimal policy or a particular speed cap.
+
+\topic{An illustrative scale test}
+Suppose $\ell=0$, $\alpha=0.70$, $\beta=0.98$ and we take reported radii from at most $2.54$ to at least $7.22$. A three-hold guarantee would imply
+\[
+                    R_{\rm end}\le 2.54(1.4)^3=6.96976 .
+\]
+At least four protected holds are necessary. The modest lower bound deliberately uses wide tolerances. Increasing the lower radius fraction tightens it but can also make a particular observation incompatible with the band.
+
+The rounded numbers were chosen from a public diagnostic analyzed in section~\ref{sec:plot}. This is a conditional scale comparison. A coordinate monopole in a deformed binary geometry is not automatically an areal radius on a Vaidya slice. The figure does not establish a worst-case growth cap, the allowable band, or the number of actual updates.
+
+\topic{Scope of the certificate}
+An observed interval can also be quiet by chance and safely exceed its robust limit. The test concerns durations guaranteed in advance under unresolved growth.
+\lean{Path.report\_increment\quad trace\_bound\quad trace\_exclusion\quad example\_trace}
+
+\pg{A different question about the control error}
+We now examine continuous paths, independently of a report calendar. From here on use $B(t)$ for the actual boundary radius, with $B(0)=E$. Write $w=B/H$. In the spherical, unfiltered reduction, set
+\[
+     Y=\frac1{2\sqrt\pi},\qquad S=2\sqrt 2\,H,\qquad
+     B=G-Y\lambda ,
+\]
+where $G$ is the constant grid radius and $S$ is the Spherepack monopole coefficient. The \raw{ControlErrors/Size.cpp}{26}{relative error function} can be written as
+\[
+  Q=\frac{\dot S}{S}\left(\lambda-\frac GY\right)-\dot\lambda ,
+   \qquad
+   YQ=\dot B-\frac{B\dot H}{H}=H\dot w .
+\]
+The normalization cancels in the ratio $\dot S/S$. At a spherical inner boundary the contraction of the inward unit covector with the Euclidean radial vector is $-\sqrt{1+x}$. The \raw{ControlErrors/Size/Error.cpp}{182}{comoving speed} therefore reads
+\[
+ \chi(x,\dot B)-YQ\sqrt{1+x}=\chi\left(x,\frac{B\dot H}{H}\right).
+\]
+It is positive for the growing spherical histories in the band. This calculation checks the sign of the feedback term and explains why a positive comoving speed alone says little about cumulative drift.
+
+\topic{What a constant ratio means}
+If the gap stays fixed, the required command is $\dot B=w\dot H$ and $Q=0$. A controller that exactly achieves this equality would mimic the comoving diagnostic. A speed limit $U<w\dot H$ precludes the equality on that interval. The report problem avoids imposing exact tracking.
+
+\topic{The instantaneous gate}
+In \raw{ControlErrors/Size/DeltaR.cpp}{106}{the pinned state update}, once the earlier danger cases have been excluded, one branch requires positive comoving speed and $\abs{Q}>10^{-3}$. The \pr{113}{draft branch} retains this condition. It is useful to ask how much the ratio can change without exceeding a given allowed error $q>0$.
+
+This idealization is deliberately separate from source filtering. The actual \raw{ControlErrors/Size.hpp}{480}{size control pipeline} can replace the horizon and its derivative with averaged and time-corrected estimates. A reported derivative need not be the time derivative of the reported radius curve. The identity with $\dot w$ applies to a consistent pair. Lean checks the coefficient algebra for any positive scale and normalization.
+\lean{Relative.relative\_error\quad comoving\quad comoving\_positive\quad never\_trigger}
+
+\pg{How quickly can a quiet error reach the gap limit?}
+Suppose $B(0)=E>0$, $H(0)=R>0$ and $E/R\in[\alpha,\beta]$. Assume continuous, finitely piecewise differentiable paths. On each open smooth piece impose
+\[
+ 0\le\dot H\le g,\qquad \dot B\ge0,\qquad
+ \left|\dot B-\frac{B\dot H}{H}\right|\le Yq.
+\]
+We allow zero velocity. Any additional nonnegative ceiling on $\dot B$ leaves the minimum below unchanged. Define the normalized coordinate
+\[
+          h=\frac{EH}{B},\quad z=\frac E\alpha,\quad
+          k=\frac{Yq}{E},\quad s_*=\min(z,\max(R,g/k)).
+\]
+The target $B/H\le\alpha$ is equivalent to $h\ge z$.
+
+\begin{theorem}[Earliest contact]\label{thm:hit}
+Over the admissible paths, the minimum time to reach the target is
+\[
+             \boxed{\displaystyle
+              T_*=\frac{\log(s_*/R)}{k}+\frac{z-s_*}{g}.}
+\]
+It is attained with $B(t)=E$ and a valid global Vaidya mass history. The characteristic margin holds through contact.
+\end{theorem}
+
+\topic{Lower bound}
+Since $B\ge E$,
+\[
+      \dot h=\frac{E}{B}\dot H-\frac{EH}{B^2}\dot B\le g,\qquad
+      \frac{\dot h}{h}=\frac{\dot H}{H}-\frac{\dot B}{B}
+                       \le\frac{Yq}{B}\le k.
+\]
+No monotonicity of $h$ is required. Pick any $s\in[R,z]$ and a time $t$ at which $h=s$. The logarithmic estimate up to $t$ gives $\log(s/R)\le kt$. The linear estimate afterwards gives $z-s\le g(T-t)$. Summing the resulting time bounds and setting $s=s_*$ proves necessity.
+
+The formal proof uses derivative inequalities on each closed subinterval with differentiability only in its interior. It then splits a finite chain at an intermediate value. A contact exactly at a join is allowed.
+\lean{Normalize.two\_rates\quad Passage.passage\_split\quad crossing\_bound\quad Threshold.threshold\_optimal}
+
+\pg{A stationary cut realizes the fastest drift}
+Set $B(t)=E$ and $t_*=\log(s_*/R)/k$. The following history is a witness on the entire contact interval,
+\[
+ H(t)=
+ \begin{cases}
+       R\exp(kt), &0\le t\le t_*,\\
+       s_*+g(t-t_*), &t_*\le t\le T_* .
+ \end{cases}
+\]
+Any zero-length portion can be removed. If the first portion has positive length, $kH\le g$ there. On a nontrivial second portion, $g\le kH$. Both have $0\le\dot H\le g$ and $\abs{YQ}=E\dot H/H\le kE$. At an interior switch the two one-sided rates agree. At the final time the normalized radius is $z$.
+
+Extend the history by constants before the start and after contact. The resulting bounded-growth history generates a mass by the two-clock theorem. The cut lies in the band through first contact because $H$ increases from $R$ to $z$. Thus no earlier characteristic failure is required for the gap to reach its limit. The formal construction pastes globally extended monotone pieces and supplies a joint mass and horizon witness.
+
+\topic{Three regimes}
+If $g\le kR$, the minimizing trajectory starts at the physical rate limit. The fastest time is $(z-R)/g$. If $g\ge kz$, the entire approach is exponential. Between those extremes the rate limit first binds at $g/k$.
+
+\topic{An endpoint test}
+Even without knowing $g$, the logarithmic bound implies that a continuously bounded control error must satisfy
+\[
+ q\ge \frac{E}{Y T}\log\frac{w(0)}{w(T)}
+ \ \ge\ \frac{E}{Y T}\left(1-\frac{w(T)}{w(0)}\right)
+\]
+for an outward cut and positive duration. The second, weaker inequality avoids numerical logarithms when testing rounded endpoints. The first inequality can be tight when the growth ceiling is sufficiently loose. This comparison does not constrain the maximum of a sparsely sampled error record in the same way.
+\lean{Hit.sharp\_hit\quad Extend.extended\quad Stitch.physical\_hit\quad Diagnose.growth\_ratio}
+
+\pg{What the two source revisions do}
+The tests isolate state \code{DeltaR}. Consider fresh input with no predicted zero crossing and both optional directional drifts disabled. Assume positive comoving speed. On these inputs the \raw{ControlErrors/Size/DeltaR.cpp}{111}{upstream method} makes no suggestion for $\abs Q\le10^{-3}$. Above that threshold it suggests $D=0.99\tau$, where $\tau$ is the damping time.
+
+With an enabled approximate maximum gap $a_0>0$, the \pr{133}{draft changes the second outcome}. In our spherical specialization, put $r=(1-B/H)/a_0$. Write $[x]_0^1=\min(1,\max(0,x))$. The suggestion in the active branch is
+\[
+                 D-\max(0,D-1)\left[\frac{r-0.05}{0.95}\right]_0^1.
+\]
+The draft computes a surface average and uses an estimated horizon coefficient. Replacing the average by a simple radius difference here is justified only for our ideal spherical input. The draft describes the setting as a soft objective.
+
+\topic{Suggestion, damping and sampling}
+A returned suggestion does not imply that the tuner adopts that value. For a scalar timescale $\tau_{\rm actual}$, the \raw{CalculateMeasurementTimescales.cpp}{13}{measurement routine} calculates
+\[
+        \Delta t_{\rm measure}=
+        \tau_{\rm actual}\,\frac{\text{update fraction}}{\text{measurements per update}} .
+\]
+Neither this quantity nor $\tau_{\rm actual}$ alone is the lag $\ell$ or the open-loop duration $d$ used in the report game. A calibration would require the actual update timestamps, horizon availability, tuner history and map response.
+
+\topic{Competing predictions}
+Earlier branches in both versions can act independently of the error gate. In the test we supply a positive characteristic-speed crossing prediction of $0.75$ at the final point, with positive comoving speed, no comoving crossing and $\tau=8$. Both implementations suggest $0.75$ for either error amplitude. This control prevents interpreting a silent error comparison as silence of the entire state machine.
+\small\textcolor{muted}{The files \code{tests/sphere.cpp.in} and \code{tests/source.py} specify the harness and extraction boundaries.}\normalsize
+
+\pg{Two synthetic tracks through the gate}
+Take $E=9$, $R=10$, $\alpha=0.8$, $\beta=0.9$. For each cap $q$, choose $g=10.5\,Yq/E$, so $s_*=10.5$ and the target is $11.25$. The two tracks follow the same curve against fractional time, with different rates. Fix $\tau=8$ and $a_0=0.15$. At each point we solve $s+H(s)=t+E$ to evaluate the mass at the cut and set the radial shift and lapse there. Each call to the state update uses a fresh state.
+\begin{center}
+\includegraphics[width=.995\linewidth]{gate.pdf}
+\end{center}
+The right panel shows suggestions on the higher-rate track, with points from the C++ calls. On the lower-rate track neither method suggests a time, even though the relative gap passes $0.15$. The value $-1$ in the output CSV encodes an empty optional field.
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$q$ & switch time & contact time & final $\abs{Q}$ & final suggestions\\
+\midrule
+$0.0009$ & $1729.566$ & $4261.643$ & $0.0008400$ & none, none\\
+$0.0011$ & $1415.100$ & $3486.799$ & $0.0010267$ & $7.92,\ 1.00$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The earlier result predicts the minimum time for each specified pair $(q,g)$. Only the lower-rate track stays within the hard-coded error threshold. The experiment changes the two rates together and keeps the geometry of the normalized trajectory fixed. It does not simulate how a tuner would alter later points.
+
+\pg{Reading the public failure diagnostic}\label{sec:plot}
+The reporter attached a \href{https://github.com/user-attachments/files/23198897/size_A.pdf}{single-page diagnostic} to \thread. We use the endpoints of vector paths, calibrated against the displayed tick positions. The displayed state stays at 2. The blue error curve uses a logarithmic axis. We compare its magnitude against the error reconstructed from plotted coefficients, using the spherical normalization in the \raw{ControlErrors/Size.hpp}{621}{upstream diagnostic code}.
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Observable or derived quantity & first point & last point\\
+\midrule
+Time & $3131.358$ & $3330.655$\\
+Horizon coefficient $S$ & $7.16008$ & $20.43132$\\
+Radius proxy $S/\sqrt{8}$ & $2.53147$ & $7.22356$\\
+Mean relative gap & $0.04754$ & $0.28630$\\
+Minimum relative gap & $0.04568$ & $0.26278$\\
+Estimated mean boundary radius & $2.41113$ & $5.15543$\\
+Inferred grid radius $G$ & $1.02686$ & $1.02685$\\
+Minimum characteristic speed & $0.03120$ & $0.09104$\\
+Minimum comoving speed & $0.03153$ & $0.13215$\\
+Displayed error magnitude & $0.001607$ & $0.631816$\\
+Reconstructed signed error & $-0.001606$ & $-0.631815$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\topic{What this evidence rules out}
+Within a consistent outward spherical interpolation, the endpoint logarithmic bound gives $q\gtrsim0.01238$. Even rounding to $E\ge2.4$, $T\le200$, $w(0)\ge0.95$, $w(T)\le0.72$ and $Y\le0.283$, the weaker rational test rules out $\abs{Q}\le0.01$ throughout. The plotted magnitude itself clearly exceeds the gate late in the record.
+
+It would therefore be inappropriate to explain this run by the quiet example alone. The geometry is nonspherical, the values may be filtered, and plotted paths can be simplified. Agreement of two reconstructed grid radii and errors is a normalization check. It cannot recover unplotted history or identify the cause of the failure.
+\lean{Diagnose.endpoint\_rejection\quad Path.example\_trace}
+
+\pg{Independent tests and failure criteria}
+\topic{Adaptive scenario optimization}
+We also solved a mixed-integer linear program using only two continuation choices per node. Each node chooses a duration $d$ and a common endpoint $Y$. At report $R$ and cut $E$, its raw conditions are
+\[
+          \alpha(R+g(\ell+d))\le Y\le\beta R,
+          \qquad -Ud\le Y-E\le Ud.
+\]
+The two children start at $(R,Y)$ and $(R+gd,Y)$. They can choose different times and different endpoints. All leaves must have the same elapsed duration. A binary variable forces $d\ge m$ if positive time remains after that node. Padding with zero durations represents early completion. The all-quiet path supplies a coarse finite upper bound $N\beta R/(\alpha g)$ for the total time.
+
+The optimization has no explicit reserve term, prescribed velocity formula, geometric limit or common calendar. Its relaxation to two extreme choices gives an independent upper check on a guaranteed duration. For 1,060 configurations of depths one to five, including zero-width cases, the maximum absolute discrepancy from the rational result was below $10^{-12}$ in the recorded run. Of these, 855 had strictly positive duration.
+
+\topic{Testing an actual history}
+For each positive duration we tested constant, maximal, alternating in both phases and random piecewise linear growth. The mass was reconstructed by inverting the advanced clock on the corresponding linear piece. At 21,910 segment vertices we checked the band and the mass ratio with rational arithmetic, then the characteristic bound in floating point. Lean covers intermediate times and arbitrary admissible histories.
+
+\topic{Upstream calls}
+For each source revision we ran $2(1001+2)+240+2=2248$ isolated evaluations. These include the switch and prediction controls, a grid of signed errors, gaps, damping times and option settings, and the two diagnostic endpoints. The largest discrepancy across the five scalar outputs from the independent formulas was below $4\times10^{-14}$. Only the error inputs for the last two calls are derived from the figure. Their metric and controller settings are synthetic.
+
+The package records deterministic inputs and rejection tolerances. Small floating-point residuals only describe this run. No compiler or optimizer enters the Lean proof.
+
+\pg{What is inherited and what is tested here}
+\topic{Excision and control}
+\ar{1211.6079}{Hemberger et al.} established the dynamical map and characteristic-speed framework, including relative tracking and a comoving diagnostic. \ar{1412.1803}{Scheel et al.} discuss changes to tolerances, prediction and damping for nearly extremal binaries, including problems originating in higher harmonics. \ar{2410.00265}{Lovelace et al.} describe moving-grid SpECTRE simulations. \ar{2101.12094}{Bhattacharyya et al.} develop a different approach to spherical outflow through dual foliation, area locking and an eikonal construction.
+
+The public issue already discusses shorter timescales, prediction and more frequent observations. The draft already has a relative-gap mechanism. The upstream \href{\base/pull/7396}{Taylor correction} and \href{\base/pull/7611}{removal of noisy second-derivative terms} also matter if one tries to interpret a particular recorded error. We use the exact formulas at the pinned commits, without assuming the historical executable had identical behavior.
+
+\topic{Geometric and control comparisons}
+\ar{1007.1642}{Booth and Martin} examine horizon proximity in Vaidya. \ar{1406.4039}{Tippett and Booth} study a geometric closest-approach question in collapsing dust. Our cut is a moving grid interface in prescribed coordinates. Its separation is a chosen ratio on each slice.
+
+\ar{1512.06184}{Aleem, Nowzari and Pappas} consider self-triggered pursuit with uncertain information. \ar{2303.15598}{Maity} treats pursuit under a finite sensing budget. \ar{2310.17031}{Antunes and Hespanha} optimize periodic schedules for linear systems with norm objectives. Their evenly spaced optima in certain cases are consistent with different optima here. This game asks for pathwise containment in a changing interval with delayed observations, movement constraints and a final short hold.
+
+\topic{Priority boundary}
+We did not locate this combination with the explicit reserve, report and spacing tests, or the corresponding calibrated drift benchmark. The proof uses elementary comparison, reachability and dynamic programming. A general result under other terminology could subsume it. The search log identifies the closest comparisons and the limits of this assessment.
+
+\pg{Proof map and practical interpretation}
+\topic{How to check the statements}
+The Lean namespace is \code{Excision}. In the page notes the word before a dot denotes the source file. For example, \code{World.one\_world} directs the reader to \code{Excision/World.lean}, where the full declaration name is \code{Excision.one\_world}. All proofs use real arithmetic. The code compiles against Lean 4.36.0 with a pinned mathlib dependency.
+
+\begin{center}
+\begin{tabular}{@{}p{.30\linewidth}p{.62\linewidth}@{}}
+\toprule
+Check & Files and entry points\\
+\midrule
+Class of horizons & \code{Clock}, \code{Vaidya}, \code{compatible\_iff\_mass}\\
+Necessity and sufficiency & \code{Necessity}, \code{Strategy}, \code{budget\_iff}\\
+Capacity and rigidity & \code{Capacity}, \code{Rigidity}, \code{Example}\\
+Physical implementation & \code{Physical}, \code{SharpFlow}, \code{World}\\
+Endpoint comparisons & \code{Path}, \code{Relative}, \code{Diagnose}\\
+Time to contact & \code{Passage}, \code{Hit}, \code{Normalize}, \code{Threshold}\\
+Mass realization & \code{Extend}, \code{Stitch}, \code{physical\_hit}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The package includes the axiom dependencies of all 163 named results in 28 source modules and a per-module replay procedure. The scripts, code extraction, metric identification and figure calibration are outside the proof kernel. The label \code{live} in the tests always means the pinned upstream snapshot.
+
+\topic{What would decide the original engineering question?}
+A useful run record would include the region boundary in the distorted frame, raw and filtered horizon data, angular extrema, map derivatives, the age of each measurement, every suggested and accepted timescale and the actual update intervals. These would distinguish a missed gate, a slow tuner, inadequate sampling and a shape-dependent restriction.
+
+Without those data, the calendar offers a necessary budget check in a controlled spherical experiment. The two-rate example probes whether a regression test distinguishes drift from immediate zero-crossing danger. Transferring the result to a binary requires a geometric envelope and a dynamical model for the accepted controls.
+\end{document}

@@ -1,0 +1,32 @@
+{
+  "commits": {
+    "live": [
+      "sxs-collaboration/spectre",
+      "c05896b79b8795cd4eeeeb40d22778e046f8b838"
+    ],
+    "draft": [
+      "markscheel/spectre",
+      "d6417f58bc3da6459417a14cf19317cb20c6efbe"
+    ]
+  },
+  "sha256": {
+    "live/ControlErrors/Size/DeltaR.cpp": "d4698d9dfa466647751c5ee7696a94065072a73a5047ea260c7eb0855a677a77",
+    "live/ControlErrors/Size.cpp": "22950ba0dae9964f1f70f629fccdae468204ec0b20bdf96af83c5dcda2a2b721",
+    "live/ControlErrors/Size/Error.cpp": "156f42db689f001fb28b9118a70e3d9278302471d525b4ade545563980f4e389",
+    "live/CalculateMeasurementTimescales.cpp": "8bed2827a6c211442c7d5657c3850f89164004a43df9c292556eb57ad657fe19",
+    "live/ControlErrors/Size/State.hpp": "fed4bc8ccffc37f67f01dc424f1b80a0774d3ad68fe0244e685598bba0a81402",
+    "live/ControlErrors/Size/Info.hpp": "6c77f325b06a1d019c8b68f71c7507a19ab3ce7e1241b2d7d47cabd62738ffeb",
+    "live/ControlErrors/Size/Info.cpp": "5274d457db317e08e579561d37db3cdb42b55996e9c293de576c1ede5fadbe67",
+    "live/ControlErrors/Size/DeltaRDriftInward.cpp": "9286af153c79e24e2c3885bb0aea4bfe5d405af6ae75d07e0aedbea0c0c67178",
+    "live/ControlErrors/Size.hpp": "a86c95c09985cfc4e7659c6bebe142a9826ba80c6e82f726c3bd67eb683307d0",
+    "draft/ControlErrors/Size/DeltaR.cpp": "e60a8acb0bdca933c33ea56cf0ecbf34d003de6121648534a8f602b9a22acc73",
+    "draft/ControlErrors/Size.cpp": "68f55926c46597384041b356dddca8310528dcf8a800a274f97b459d79d2b891",
+    "draft/ControlErrors/Size/Error.cpp": "8357a6631bf4c0927c73462078a6e1e0b2df2eda167af4d10136acb588cce088",
+    "draft/CalculateMeasurementTimescales.cpp": "8bed2827a6c211442c7d5657c3850f89164004a43df9c292556eb57ad657fe19",
+    "draft/ControlErrors/Size/State.hpp": "9df7828f53576ddbe06566ef228917b14a3813cb1c80d81b334056d0beb875bc",
+    "draft/ControlErrors/Size/Info.hpp": "63522fa3bdd654b0540dc2d524e59a26a50eeebc44c6c97aa3df03d4c7bbd26a",
+    "draft/ControlErrors/Size/Info.cpp": "c2593e022c8b8a79f8a78447638b863b56dbc7c209ec6ee23da7a34fbc4f6ce1",
+    "draft/ControlErrors/Size/DeltaRDriftInward.cpp": "9286af153c79e24e2c3885bb0aea4bfe5d405af6ae75d07e0aedbea0c0c67178",
+    "draft/ControlErrors/Size.hpp": "52a7cf9465a78ecc6b535504df1a8f2dd64b102f96943e6e3512541078a86119"
+  }
+}

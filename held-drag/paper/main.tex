@@ -1,0 +1,551 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=25mm,right=25mm,top=27mm,bottom=25mm,headheight=17pt,headsep=7mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype,graphicx,array,booktabs,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{102B40}
+\definecolor{sea}{HTML}{006B70}
+\definecolor{muted}{HTML}{47637A}
+\definecolor{blue}{HTML}{1F5183}
+\definecolor{rust}{HTML}{A53A1C}
+\definecolor{divider}{HTML}{B4C8CE}
+\hypersetup{colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=blue,bookmarksnumbered=true}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.4pt plus .5pt minus .4pt}
+\setlength{\emergencystretch}{1em}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{4pt plus 1pt}
+\setlength{\belowdisplayshortskip}{5pt plus 2pt}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{.45pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{divider}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\sffamily\small\bfseries\color{sea}\shorttitle}
+\fancyhead[R]{\sffamily\small\color{muted}RESEARCH NOTE\quad /\quad \subject}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}Independent working paper\quad $\cdot$\quad \versiondate}
+\fancyfoot[R]{\sffamily\small\bfseries\color{ink}\thepage}
+\newcommand{\code}[1]{{\small\ttfamily #1}}
+\newcommand{\topic}[1]{\par\smallskip{\sffamily\bfseries\color{sea}#1}\par\nobreak}
+\newcommand{\dividerline}{\par\noindent{\color{divider}\rule{\linewidth}{.5pt}}\par}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\newcommand{\artifacts}[1]{\par\smallskip\noindent{\footnotesize\color{muted}\sffamily Files\quad\ttfamily #1}\par}
+\newcommand{\lean}[1]{\par\smallskip\noindent{\footnotesize\color{muted}\sffamily Lean 4\quad\ttfamily #1}\par}
+\newcommand{\drafttitle}[3]{\pdfbookmark[0]{#1}{title}%
+{\sffamily\small\bfseries\color{sea}#2}\par\medskip
+{\fontsize{23}{26}\selectfont\bfseries\color{ink}#3\par}
+\smallskip{\sffamily\small\color{muted}Prepared for godot-attendant\quad /\quad AI-assisted draft\quad /\quad \versiondate}\par\medskip}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\versiondate}{1 January 2027}
+\raggedbottom
+
+\newcommand{\shorttitle}{Held drag and half-step memory}
+\newcommand{\subject}{FLUID--PARTICLE DYNAMICS}
+\newcommand{\gh}{https://github.com}
+\newcommand{\lmp}{https://github.com/lammps/lammps}
+\newcommand{\issue}{\href{\lmp/issues/4892}{LAMMPS issue \#4892}}
+\newcommand{\hook}{\href{\lmp/issues/4892\#issuecomment-4042742124}{the modified force stage}}
+\newcommand{\app}{https://github.com/vavachan/OpenLB-LAMMPS}
+\newcommand{\forkrepo}{https://github.com/vavachan/myLAMMPS}
+\newcommand{\apprev}{29d799064407a7b839c2c0d1ca1cd805e357fddb}
+\newcommand{\forkrev}{1c2288a98611c8baa901134121069d723f7db886}
+\newcommand{\wheelrev}{611ca3b7f8525ba802373b04f9e3d632d515f7e3}
+\newcommand{\vvsrc}[3]{\href{\forkrepo/blob/\forkrev/src/#1\#L#2}{#3}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\Q}[1]{\norm{#1}^2}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\abs}[1]{\left\lvert #1\right\rvert}
+\newcommand{\rad}{g}
+\newcommand{\rot}{\mathcal R}
+\newcommand{\stor}{\mathcal E}
+\newcommand{\gain}{\mathsf K}
+\newcommand{\identity}{\mathsf I}
+\newcommand{\mathr}[1]{\mathrm{#1}}
+\newcommand{\atan}{\operatorname{atan2}}
+\newcommand{\eigen}{\lambda_{\max}}
+\newcommand{\inv}{^{-1}}
+\newcommand{\spc}{\vspace{4pt}}
+\hypersetup{pdftitle={Stability of held drag with half-step memory},pdfsubject={Sharp bounds, rotating resistance tensors and an endpoint correction for subcycled particle integration}}
+\begin{document}
+\color{ink}
+
+\drafttitle{Stability of held drag with half-step memory}
+{RIGID BODIES\quad / \quad PARTITIONED TIME INTEGRATION}
+{Stability of held drag with half-step memory}
+
+\linespread{1.19}\selectfont
+\textbf{Abstract.}
+A fluid solver can compute a drag force at the end of a particle step and hold it for several further steps. In a continuing velocity Verlet run, the cached force can still supply the first half kick. We ask how this changes the stability of the relative velocity when the resistance axes turn. We analyze a translation-only model with two finite masses and a prescribed reaction impulse. If the microstep is $h$, the body and fluid masses are $M$ and $F$, the largest block has $B$ steps and the resistance has spectral ceiling $L$, the sharp universal boundedness condition is
+\[
+ \boxed{\displaystyle hL\left(\frac{B+1}{M}+\frac{B}{F}\right)\le 2.}
+\]
+This holds under arbitrary changes in the block length and in the resistance. A planar example with constant principal gains diverges from an empty cache although every fixed orientation is stable. We also derive a sharp finite-contrast boundary, a fresh-sampling rule and a minimum-peak schedule restoring position, velocity and cache. Lean verifies the mathematical results. Two LAMMPS builds test the interpretation of the execution stages.
+
+\medskip
+\includegraphics[width=\linewidth]{feedback.pdf}
+
+{\small\textbf{Figure 1.} Four measured trajectories of a free rigid body coupled to a reaction mass ten times as large. The red and green traces use the same rotating gain matrices and the same initial velocities. Only the sampled slip differs. Section~\ref{sec:example} specifies the matrices.}
+
+\dividerline
+{\small\color{muted}Scope. An independent study motivated by \issue{}. No full fluid solver, particle contact law or orientation-dependent flow field is represented in the theorem.}
+
+\linespread{1.405}\selectfont
+\pg{Which velocity does the fluid see?}
+\label{sec:timing}
+
+The discussion in \issue{} concerns external forces and torques on extended bodies. In the \href{\lmp/issues/4892\#issuecomment-4041091420}{driver sequence}, a fluid calculation supplies a load, a structural run advances several steps and the driver reads back the new body state. The posted implementation adds the external load in \hook{}. A \href{\lmp/issues/4892\#issuecomment-4051426313}{maintainer} already identified the timing problem and \href{\lmp/issues/4892\#issuecomment-4076312548}{proposed a callback}. We take these observations as prior work.
+
+The accompanying \href{https://arxiv.org/abs/2608.26030}{settling study} describes subcycling with a held hydrodynamic force. Its fluid evolves spatially and computes momentum exchange across a resolved boundary. To isolate the effect of timing, we replace that fluid by a single finite reaction mass. The model permits tests of stability claims based solely on dissipative drag, mass ratios and update frequency.
+
+\spc
+\includegraphics[width=\linewidth]{clock.pdf}
+{\small\textbf{Figure 2.} A free drift lies between two half kicks. A block of three microsteps is shown. The top sample is taken at the start of the first step. The lower sample is taken at the first force evaluation after the drift, before the outgoing half kick. The next such sample lies beyond the frame.}
+
+\topic{An observable distinction}
+An integer-step velocity and the velocity driving the next drift differ by half a stored impulse divided by mass. For position-only coupling that difference may never enter the load calculation. A drag law samples velocity directly. At the force stage the position has already advanced. A callback can therefore align the sampled velocity with a force-stage clock while changing the time attached to the position. The comparisons here use spatially uniform drag.
+
+\pg{Impulse accounting in a continuing run}
+\label{sec:account}
+
+Use one inertial frame. Let $v,u$ denote the exported body and fluid velocities, $h>0$ the microstep, $N\ge1$ the number of microsteps, and $D$ the resistance. A body force $-D(v-u)$ is computed once. The fluid receives its equal and opposite impulse over $Nh$. Write
+\[
+ r=\frac{F}{2(M+F)},\qquad \gain=h(M^{-1}+F^{-1})D,\qquad
+ d=\gain(v-u).
+\]
+Thus $0<r<1/2$, the new one-step body increment is $-2rd$, and the stored increment is $-2ry$. The previous vector $y$ can be zero at setup. Define the incoming drift velocity $w=v-ry$ and slip $x=w-u$. The sampled slip is $s=x+ry$.
+
+\topic{Counting half kicks}
+The incoming half kick uses $y$. All $N$ final half kicks and $N-1$ remaining initial half kicks use $d$. A direct sum, with body position $z$, gives
+\begin{align*}
+ v' &= v-ry-(2N-1)rd, & u' &= u+N(1-2r)d,\\
+ z' &= z+hNw-hrN(N-1)d, & y' &=d.
+\end{align*}
+Subtracting $rd$ from the new body velocity gives $w'=w-2Nrd$. The full reduced recurrence is therefore
+\begin{equation}
+ \boxed{s=x+ry,\quad d=\gain s,\quad x'=x-Nd,\quad y'=d.}
+ \label{eq:base}
+\end{equation}
+The stored vector is part of the state. Recomputing forces during setup can change it, so a fresh run need not follow this continuation law.
+
+\topic{Two momentum reports}
+The combination $P_*=Mw+Fu$ is invariant. The exported $P=Mv+Fu$ obeys
+\[
+ P'-P=Mr(d-y)=\tfrac h2(f_{\rm old}-f_{\rm new}),
+\]
+where $f$ is the signed body force. This defect telescopes over blocks at fixed $h$. It can still be large at a chosen endpoint. It does not by itself prove secular growth. The angular momentum kick has the same two half weights for prescribed torques. The orientation map requires a separate analysis.
+
+\lean{Stages.mid\_run, integer\_velocity, position, block, conserved, defect}
+
+\pg{Sharp stability under a spectral ceiling}
+\label{sec:window}
+
+Suppose $1\le N_k\le B$ and the microstep is fixed. Let $p>0$ satisfy
+\begin{equation}
+ p\Q{d}\le\ip{s}{d}.
+ \label{eq:pass}
+\end{equation}
+This holds for any symmetric gain $0\preceq\gain\preceq p^{-1}\identity$, by squaring its eigenvalues. The inequality also covers nonlinear exchange rules that satisfy it at each sampled pair. Take $p^{-1}=h(M^{-1}+F^{-1})L$ when $L>0$ bounds $\eigen(D)$.
+
+\begin{theorem}[Variable block length]\label{thm:window}
+For $0\le r\le1$ and real lengths $1\le N_k\le B$, all trajectories of \eqref{eq:base} subject to \eqref{eq:pass} have bounded $x$ if and only if $B+2r\le2p$. The upper bound holds in every finite dimension. For integer $B$, failure is witnessed at the single block length $B$ with two fixed positive principal gains and zero initial memory.
+\end{theorem}
+
+\textit{Sufficiency.} Put $E=\Q{x}+Br\Q{y}$. With $N=N_k$ and $J=\ip{s}{d}-p\Q{d}$, expansion gives
+\begin{align}
+ E-E'={}&2NJ+N(2p-B-2r)\Q{d}+Nr\Q{y-d}\notag\\
+ &+(B-N)\big[(N-r)\Q{d}+r\Q{y}\big].
+ \label{eq:energy}
+\end{align}
+Every term is nonnegative. For a strict margin, the cumulative weighted impulse obeys
+\[
+ (2p-B-2r)\sum_{k=0}^{m-1}N_k\Q{d_k}\le E_0-E_m.
+\]
+This estimate alone cannot force decay when a resistance is allowed to vanish. The proof of necessity follows on the next page.
+
+\topic{The exported slip}
+The actual integer-step slip $s$ has the same boundedness and decay tests. Indeed $N_ky_{k+1}=x_k-x_{k+1}$ and \eqref{eq:pass} implies $p^2\Q{y_{k+1}}\le\Q{s_k}$. From $s=x+ry$ either sequence is bounded in terms of two consecutive samples of the other. The same comparison transfers convergence to zero.
+
+\topic{Implication for subcycling}
+When $N=B$ and the physical block duration is $H=Bh$, the condition is $HL(M^{-1}+F^{-1})+hL/M\le2$. Increasing $B$ at fixed $H$ removes only the last penalty in the limit. If $HL(M^{-1}+F^{-1})>2$, no subdivision of this type can give the universal guarantee.
+
+\lean{Window.balance, ledger, physical\_window, safe\_iff, Observables.equivalent}
+
+\pg{Why a plane suffices}
+\label{sec:plane}
+
+Identify the plane with $\C$, with real Euclidean inner product. Choose a multiplier $z=c+\ii s_0$ of squared modulus $R$, write $\ell=1-2c+R$ and take $N$ fixed. A candidate path satisfying the two state updates is
+\[
+ x_k=N z^{k+1},\qquad y_k=(1-z)z^k,\qquad d_k=y_{k+1}.
+\]
+Divide each quadratic expression by $R^k$. The squared impulse, sampled work and squared slip become
+\begin{align*}
+ D_0 &= \ell R,\\
+ W &= NR(1-c)+rc\ell,\\
+ S &= N^2R+2Nr(c-R)+r^2\ell .
+\end{align*}
+Set $N=B$, $c=1-t$, $R=1+t^2$, $s_0=\sqrt{2t}$. Then
+\[
+ W-pD_0=t\big[B(1+t^2)+r(2+t)(1-t)-p(2+t)(1+t^2)\big].
+\]
+At $t=0$ the bracket equals $B+2r-2p$. When positive it stays positive at some $t>0$, and $R>1$. Hence the candidate grows geometrically while satisfying the work constraint.
+
+\topic{A symmetric realization with a fixed spectrum}
+The residual $s_k-a d_k$ has squared norm $C R^k$ for any real $a$. Choose $a=p+b$ with $b>0$ large enough that
+\[
+ C=S-2aW+a^2D_0\le b^2D_0 .
+\]
+This is possible because the difference simplifies to\[
+ C-b^2D_0= S-2pW+p^2D_0-2b(W-pD_0).
+\]
+The coefficient of $b$ is strictly negative. At each step there is a unique traceless symmetric matrix
+$H=\left(\begin{smallmatrix}u&v\\v&-u\end{smallmatrix}\right)$
+sending $d_k$ to $s_k-a d_k$. Indeed, the two equations for $u,v$ have determinant $\Q{d_k}>0$. Then $H^2=(C/D_0)\identity$. The gain $(a\identity+H)^{-1}$ maps $s_k$ to $d_k$. Both principal values are positive, constant in $k$ and at most $1/p$. Section~\ref{sec:restart} removes the initial memory. This proves necessity in Theorem~\ref{thm:window}.
+
+\lean{Orbit.sample\_work, error, Resistance.realize, Window.violation, sharp}
+
+\pg{Two prescribed principal gains}
+\label{sec:contrast}
+Fix $N$ and $r>0$. Suppose $0<\alpha\le\beta$ are the extreme allowed gains. Define
+\[
+ a=\tfrac12(\alpha^{-1}+\beta^{-1}),\qquad
+ b=\tfrac12(\alpha^{-1}-\beta^{-1}).
+\]
+For symmetric gains in this interval,
+$\Q{s-a d}\le b^2\Q{d}$, by diagonalizing the inverse. We use this inequality as the general input constraint. The center system $d=s/a$ is assumed strictly stable, so $a>r$ and $N<2(a+r)$. These conditions follow from the quadratic with roots of product $r/a$ and sum $1-(N-r)/a$.
+
+\begin{theorem}[Finite contrast]\label{thm:contrast}
+Put
+\[
+ w_*=\max\{\sqrt{ar},N/4\},\qquad
+ g=(a+r-2w_*)(a+r+2w_*-N).
+\]
+Universal boundedness of $x$ is equivalent to $b^2\le g$. Universal decay to zero is equivalent to $b^2<g$. Both tests remain exact for planar linear gains with the two specified eigenvalues at every exchange, even with zero initial memory.
+\end{theorem}
+
+\includegraphics[width=\linewidth]{boundary.pdf}
+
+{\small\textbf{Figure 3.} The boundary as a function of $\alpha/\beta$. The ordinate is $N\beta$ with smaller values stable. At zero contrast ratio the left endpoint is Theorem~\ref{thm:window}. A ratio of one gives scalar drag. The test case uses $N=1$. The fresh-sampling boundary is two. At unit ratio the values shown are limiting scalar thresholds.}
+
+\lean{Contrast.chosen, factorization, bounded\_iff, decay\_iff, Principal.decay\_cold\_iff}
+
+\pg{A storage function for the finite interval}
+\label{sec:storage}
+Write $\omega=w_*$, $T=\omega^2-ar\ge0$, $c_0=a-r$ and $D_1=rc_0+2T$. By construction, $(4\omega-N)T=0$. Consider the quadratic form
+\[
+ \stor(x,y)=c_0\Q{x}+2N(\omega-r)\ip{x}{y}+ND_1\Q{y}.
+\]
+Its determinant per coordinate is $N\delta$ where
+\[
+ \delta=c_0D_1-N(\omega-r)^2=rg+\big(2(a+r)-N\big)T.
+\]
+We have $a+r>2\omega$ by $a>r$ and $N<2(a+r)$. Since $4\omega\ge N$, the factorization on the preceding page gives $g>0$. Thus $\delta>0$. For example, completing one square gives
+\[
+ ND_1\stor=\Q{N(\omega-r)x+ND_1 y}+N\delta\Q{x}.
+\]
+Interchanging the two pivots gives the companion expression
+\[
+ c_0\stor=\Q{c_0 x+N(\omega-r)y}+N\delta\Q{y}.
+\]
+
+\topic{The dissipation identity}
+Use $\Delta=g-b^2$ and $J_b=b^2\Q{d}-\Q{s-a d}$. Expanding \eqref{eq:base} yields the exact equality
+\begin{equation}
+ \stor-\stor'=N\left[\Delta\Q{d}+\Q{x-\omega(d-y)}
+                     +T\Q{d+y}+J_b\right].
+ \label{eq:contrast}
+\end{equation}
+Consequently $\Delta\ge0$ implies boundedness. When $\Delta>0$ the following argument gives an explicit rate. First,
+\[
+ \Q{x}\le4(b^2+a^2)\Q{d}+2r^2\Q{y}.
+\]
+Bounding the cross term in $\stor$ gives $\stor\le C_1(\Q{d}+\Q{y})$, with
+\[
+ C_1=\big[c_0+N^2(\omega-r)^2\big]\big[4(b^2+a^2)+2r^2\big]+1+ND_1.
+\]
+Apply this estimate at step $k+1$ and sum \eqref{eq:contrast} at steps $k,k+1$. Since $y_{k+1}=d_k$, we get $\stor_{k+2}\le [C_1/(C_1+N\Delta)]\stor_k$. This rate certifies decay. It can substantially overestimate the true decay factor.
+
+\lean{Contrast.identity, determinant, right\_square, observe, pair, exponential}
+
+\pg{The critical turn and an unstable continuation}
+\label{sec:critical}
+Return to the rotating path of Section~\ref{sec:plane}. At $R=1$, let $-1\le c<1$ denote the cosine of its turn, so $\ell=2(1-c)\in(0,4]$. With $C=S-2aW+a^2D_0$, we have
+\begin{equation}
+ C-g\ell=(N-\omega\ell)^2+T\ell(4-\ell).
+ \label{eq:gate}
+\end{equation}
+The expression vanishes at $\ell=N/\omega$, which lies in the allowed range. The second term vanishes there because either $\omega^2=ar$ or $4\omega=N$. This minimizes $C/D_0$ on the punctured unit circle. In terms of complex scalars the same minimization reads
+\[
+ \min_{\abs{z}=1,\ z\ne1}\left|\frac{N}{1-z}+\frac r z-a\right|^2=g .
+\]
+The expression inside the modulus is the sampled slip per unit of current impulse, shifted by the inverse center $a$. The critical real part is therefore
+\[
+ c_* = 1-\frac{N}{2\omega}.
+\]
+
+\topic{Two ways to lose stability}
+If $\sqrt{ar}\le N/4$, the critical multiplier is $-1$. The gain can remain fixed. In this case $g=(a+r-N/2)^2$. For $\sqrt{ar}>N/4$ the multiplier turns in a plane and
+\[
+ g=(\sqrt a-\sqrt r)^2\big[(\sqrt a+\sqrt r)^2-N\big].
+\]
+At equality $b^2=g$, the inverse reflection of Section~\ref{sec:plane} has principal values $\pm b$ for its traceless part. The two actual gains are precisely $\alpha,\beta$. The squared slip remains $N^2$ in the rotating example.
+
+\topic{Retaining both endpoint values above the boundary}
+Keep $c=c_*$ and let $R$ increase. Define $P(R)=C-b^2\ell R$. At $R=1$ it is strictly negative for $b^2>g$. The definitions on page~\pageref{sec:plane} make $P$ a quadratic in $R$ with leading coefficient $a^2-b^2>0$. It therefore has a root $R_*>1$. Take $z=c_*+\ii\sqrt{R_*-c_*^2}$. The reflection construction again uses exactly the two specified principal gains. The squared slip is now $N^2 R_*^{k+1}$. Varying the imaginary part in this argument can change the physical turn angle.
+
+\lean{Contrast.gate, minimizer, Principal.root, equality, realize\_path, neutral, unstable}
+
+\pg{Why zero initial force is enough}
+\label{sec:restart}
+
+The geometric constructions have $y_0\ne0$. A simulation often starts with an empty external cache. We now show that restricting the initial cache to zero cannot recover universal stability. This argument uses the linearity and invertibility of the constructed matrices. It does not require every permitted law to be linear.
+
+\topic{Separate a trajectory into two starts}
+Let $(X_k,Y_k)$ follow a prescribed sequence of positive definite gains $\gain_k$. Form a second sequence by prepending one additional copy of $\gain_0$. Start this second run at
+\[
+ W_0=\gain_0^{-1}Y_0,\qquad Z_0=0.
+\]
+Its first update gives $Z_1=Y_0$. The subsequent gains line up with the original sequence. Define
+\[
+ U_k=X_k-W_{k+1},\qquad V_k=Y_k-Z_{k+1}.
+\]
+Linearity of each fixed-time map makes $(U,V)$ a valid trajectory driven by the original gains, with $V_0=0$. The other run also began with an empty cache. The two sequences keep the same pair of principal values. They need not start at the same velocity.
+
+\topic{Transfer of a counterexample}
+For every $k$,
+\[
+ \Q{X_k}\le2\Q{U_k}+2\Q{W_{k+1}}.
+\]
+If $X$ is unbounded, at least one of $U,W$ is unbounded. If $\Q{X_k}\ge\varepsilon>0$ occurs arbitrarily late, at least one of the other two trajectories reaches $\varepsilon/4$ arbitrarily late. This proves the necessity assertions in both theorems for zero memory. The construction permits one repeated orientation at the start. A strictly constant turn from the first step will be exhibited next.
+
+\topic{What the quantifiers mean}
+For the upper bound the gain sequence may even be chosen in response to the state, provided each realized pair satisfies the work inequality. For necessity it suffices to prescribe the entire sequence in advance. There is no claim that every initial condition grows, or that a freely rotating body in a specified background fluid will produce that sequence.
+
+\lean{Principal.split, cold\_growth, cold\_persistent, bounded\_cold\_iff, decay\_cold\_iff}
+
+\pg{An exact rotating example}
+\label{sec:example}
+Take $N=1$, $M=1$, $F=10$, $r=5/11$. Set
+\[
+ G=\frac5{112}\begin{pmatrix}43&-6\\-6&8\end{pmatrix},\qquad
+ T_0=\begin{pmatrix}1/2&-1\\1&1/2\end{pmatrix},\qquad
+ \gain_k=T_0^k G T_0^{-k}.
+\]
+The scalar part of $T_0$ cancels in the conjugation. The principal directions advance by $\arctan(2)$ each time. Both gains, $5/16$ and $55/28$, lie below two. Each frozen orientation is stable. Indeed a scalar gain $\lambda$ gives the characteristic polynomial
+\[
+ z^2-\big[1-(N-r)\lambda\big]z+r\lambda,
+\]
+whose roots are inside the unit circle if $\lambda>0$, $r\lambda<1$ and $(N-2r)\lambda<2$. In the formal proof the two projected channels use the zero-width case of Theorem~\ref{thm:contrast}.
+
+\topic{Matched initialization}
+The choice $x_0=(1/2,1)$, $y_0=(1/2,-1)$ gives $d_0=(5/4,0)$. Both state vectors advance by $T_0$ at every step. Consequently $\Q{x_k}=(5/4)^{k+1}$. The rotating matrices can be generated using only rational arithmetic. The traceless part of $G$ is proportional to the coefficient pair $(35,-12)$ and rotates through twice the angle. Its cosine and sine are $-3/5$ and $4/5$.
+
+\topic{Empty initialization}
+Retain $x_0$ and set $y_0=0$. Use co-rotating coordinates $(X,Y)=(T_0^{-k}x_k,T_0^{-k}y_k)$. Their transition is $(X',Y')=(T_0^{-1}(X-d),T_0^{-1}d)$ with $d=G(X+rY)$. Direct substitution leaves
+\[
+ 1683 X_1+1144 X_2+875Y_1-300Y_2=3971/2
+\]
+unchanged. The squared coefficient length is $4\,996\,850$. Cauchy--Schwarz gives $\Q{X}+\Q{Y}>3/4$. As $y_{k+1}=x_k-x_{k+1}$, we obtain the lower bound
+\[
+ 2\Q{x_k}+3\Q{x_{k+1}}\ge\tfrac34(5/4)^{k+1}.
+\]
+No special preceding force is needed for unbounded growth.
+
+\lean{Example.fixed\_spectrum, warm\_growth, invariant, pair\_growth, unbounded, Frozen.fixed}
+
+\pg{Sampling the incoming drift velocity}
+\label{sec:fresh}
+
+Suppose the sampled body velocity is $w$ and the fluid reference is $u$ on the same exchange clock. Set $d=\gain x$, with $x=w-u$. The slip update now depends only on $x$. Expansion gives
+\[
+ \Q{x'}-\Q{x}\le -N(2p-N)\Q{d}.
+\]
+Thus $B\le2p$ is necessary and sufficient for universal boundedness under \eqref{eq:pass}. A scalar gain $1/p$ at $N=B$ proves necessity immediately. With fixed positive spectral bounds the one-block amplitude factor is at most
+\[
+ \max\big\{\abs{1-N\alpha},\abs{1-N\beta}\big\}.
+\]
+In the example of Section~\ref{sec:example}, the squared length after one corrected step is at most $(27/28)^2$ times its previous value. The bound allows arbitrary changes of the axes.
+
+\topic{Two ways to obtain the sample}
+\textbf{At the force stage.} With free motion, the velocity at the first force evaluation after the drift includes the incoming half kick. Between successive force evaluations where a new load is selected, the applied load supplies $N$ complete increments. We check the reported velocity directly inside the public per-atom callback. We skip setup and allow an unforced interval before the first recorded sample.
+
+\textbf{Between runs.} With known old signed force $f_{\rm old}$, reconstruct $w=v+h f_{\rm old}/(2M)$. This uses the old force, including its sign. In the isolated body test the two approaches give the same slip sequence. Their position clocks differ. In particular, reconstructing the velocity alone cannot change the first drift after a force change.
+
+\topic{Limits of this correction}
+A reaction mass updated using the same held impulse preserves $P_*$ on the sampling clock. The exported integer-step momentum can still show the boundary term from Section~\ref{sec:account}. Internal forces, contacts or constraint impulses introduce other contributions to the drift velocity. A velocity-sensitive callback needs the actual stage state. Neither strategy establishes accuracy for a position-dependent hydrodynamic force evaluated at a different configuration.
+
+\lean{Fresh.reconstructed, one, exact, contraction, corrected}
+
+\pg{Restoring three quantities at a block endpoint}
+\label{sec:moment}
+
+An alternative is to require agreement with a free body whose cache contained the new target from the outset. This is a separate design problem. Let $A$ be the old velocity increment, $D_*$ the target increment, and $\Delta A=A-D_*\ne0$. Request
+\[
+ A_i=D_*+e_i\Delta A,\qquad 1\le i\le N.
+\]
+The caller must be able to change the load at every force evaluation. The coefficients are dimensionless. The reference and actual trajectories start from equal positions and integer-step velocities.
+
+\topic{Response to a profile}
+The incoming drift at the start differs by $\tfrac12\Delta A$. After $k$ force evaluations the drift difference is $v_k^* \Delta A$, and the position difference is $h z_k^* \Delta A$, where
+\begin{align*}
+ v_k^* &= \tfrac12+\sum_{i=1}^{k}e_i,\\
+ z_k^* &= k v_k^*-\sum_{i=1}^{k} i e_i.
+\end{align*}
+The second expression follows by summing the previous drift differences, so $z_{k+1}^*=z_k^*+v_k^*$. The final cache agrees exactly when $e_N=0$. With that constraint, equality of terminal drift velocities is equivalent to equality of integer-step velocities. For $h>0$ the three endpoint conditions reduce to
+\begin{equation}
+ e_N=0,\qquad \sum_{i=1}^{N-1}e_i=-\tfrac12,\qquad
+ \sum_{i=1}^{N-1}i e_i=0.
+ \label{eq:mom}
+\end{equation}
+At $N=1$ the position error has already occurred at the first evaluation. At $N=2$ the two sums impose incompatible conditions on $e_1$. For $N\ge3$, choosing $e_1=-1$, $e_2=1/2$ and all later corrections zero works. Larger blocks allow smaller peak changes.
+
+\topic{Physical interpretation}
+The net body impulse and endpoint state match the constant-target reference. Intermediate forces may reverse sign or excite contacts. This schedule does not solve a problem with force caps, intermediate path constraints or state-dependent back reaction.
+
+\lean{Repair.velocity, position, moments, too\_short, necessary, endpoint}
+
+\pg{The smallest peak correction}
+\label{sec:peak}
+For $N\ge3$ let $T=N(N-1)/2$ and let $j$ be the smallest positive integer with $j(j+1)\ge T$. Then $j\in\{1,\ldots,N-1\}$ and $\abs{T-j^2}\le j$. Put $W=\sum_{i=1}^{N-1}\abs{i-j}$.
+\begin{theorem}
+Among profiles satisfying \eqref{eq:mom}, the smallest possible $\max_i\abs{e_i}$ is $j/(2W)$. One attaining profile sets $e_N=0$ and, for $1\le i<N$,
+\[
+ e_i=\frac{j\operatorname{sgn}(i-j)-(T-j^2)\mathbf1_{\{i=j\}}}{2W}.
+\]
+\end{theorem}
+\textit{Proof.} For any feasible profile, $\sum(i-j)e_i=j/2$, so its absolute cap times $W$ is at least $j/2$. For the displayed choice, the weighted sign sum $\sum i\operatorname{sgn}(i-j)=T-j^2$ cancels at the pivot. Thus $\sum ie_i=0$. Also $\sum(i-j)e_i=j/2$, which implies $\sum e_i=-1/2$. The pivot bound guarantees the stated peak. \hfill$\square$
+
+The pivot puts no more than half the index weight strictly to either side. To see this, sum the consecutive integers below and above $j$ and use $j(j-1)<T\le j(j+1)$. This argument also permits an exact tie.
+
+\spc
+\includegraphics[width=\linewidth]{adjustment.pdf}
+
+{\small\textbf{Figure 4.} At $N=8$ the unscaled coefficients are $(-5,-5,-5,-5,-3,5,5,0)$ divided by $26$. The fifth evaluation lies at the weighted median. The right panel gives the exact optimum for integer lengths 3 through 32.}
+
+In Euclidean space, projection onto $\Delta A$ divided by its squared length gives the same lower bound on the peak vector correction relative to $\norm{\Delta A}$. The scalar profile attains it along $\Delta A$. The formal proof covers the normalized collinear schedule.
+
+\lean{Median.exists\_pivot, skew, optimal, Repair.applies, optimum}
+
+\pg{Two independent routes through LAMMPS}
+\label{sec:tests}
+
+All measured runs use one serial process, four point masses of $1/4$, $h=0.005$ in reduced units, a zero pair interaction and a box spanning $[-4000,4000]$ on each axis. The initial offsets are $(\pm1,0,1)$ and $(0,\pm1,-1)$. This geometry has diagonal inertia $(1.5,1.5,1)$. Forces are supplied by the harness. The fluid is represented only by the update in Section~\ref{sec:account}.
+
+We initialize the feedback experiment with $u_0=0$, $x_0=(1/2,1)$ and $v_0=x_0+ry_0$. In each corrected comparison the initial memory is zero. The fixed-orientation reference uses the matrix $G$ throughout.
+
+\topic{Public package}
+We use the \href{https://pypi.org/project/lammps/2025.7.22.4.0/}{2025.7.22.4.0 Python distribution}. Four equal shares of a load applied via \code{fix external} have zero net torque. We read \code{compute rigid/local} after each continuation. For the callback trial the force is renewed every $N$ steps and applied every step. We read the incoming body velocity within the callback and compare with the atomic mean. We set $\gain_k$ to the test matrix divided by $N$, holding the block gain constant.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Quantity $\Q{x_k}$ & $k=8$ & $16$ & $24$ & $32$\\
+\midrule
+Rotating, matched & 7.451 & 44.409 & 264.698 & 1577.722\\
+Rotating, empty & 3.991 & 23.611 & 140.732 & 838.832\\
+Fixed, empty & $1.95\times10^{-2}$ & $1.22\times10^{-3}$ & $1.80\times10^{-4}$ & $9.24\times10^{-4}$\\
+Reconstructed & $2.02\times10^{-2}$ & $8.78\times10^{-4}$ & $8.63\times10^{-5}$ & $1.04\times10^{-5}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small\textbf{Table 1.} Each run starts with $\Q{x_0}=1.25$. The fixed case can grow locally while converging. The six callback runs ($N=1,2,3,5,8,16$) agree with the reconstructed case at the displayed precision.}
+
+\topic{Modified package}
+We built the \href{\forkrepo/tree/\forkrev}{public 2024-based fork} without changing its sources. Its input format accepts a basis and principal moments. A C++ driver writes body-level force and torque arrays via \code{assign\_variables}, starts with a zero external cache and updates the load between continuing runs. Both empty-cache protocols agree with the public build in measured slip to within $3.6\times10^{-15}$ in each component across 33 observations. One uses the integer-step slip and the other uses the reconstructed slip.
+
+\artifacts{tests/rigid.py, tests/fork/probe.cpp, tests/fork/check.py}
+
+\pg{Independent numerical checks}
+\label{sec:numeric}
+
+\topic{Cross-checking the stability boundary}
+For 2,000 seeded triples $(N,r,a)$ we considered the radii $0.9\sqrt g$, $\sqrt g$ and $(a+\sqrt g)/2$. Each triple supplies the critical angle $\theta$ with cosine $c_*$ from Section~\ref{sec:critical}. In rotating coordinates we diagonalized the following four-dimensional one-exchange map numerically,
+\[
+ \begin{pmatrix}\rot_{-\theta}&0\\0&\rot_{-\theta}\end{pmatrix}
+ \begin{pmatrix}
+ \identity-N G&-Nr G\\ G&rG
+ \end{pmatrix},
+ \qquad G=\operatorname{diag}\left(\frac1{a-b},\frac1{a+b}\right).
+\]
+Here $\rot$ is an ordinary planar rotation. We observed 882 flip cases and 1,118 interior cases. All 2,000 subcritical samples had spectral radius below one, and every supercritical sample had radius above one. At criticality the largest deviation from one was $3.11\times10^{-15}$. These are deterministic sampling checks. The proof covers arbitrary changes of orientation.
+
+\topic{Endpoint and force-history tests}
+\begin{center}
+\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+Check & Scope & Largest absolute difference\\
+\midrule
+Variable blocks & 12,000 energy and momentum checks & $5.69\times10^{-14}$\\
+Peak correction & 256 linear programs, $3\le N\le258$ & $1.39\times10^{-17}$\\
+Public code & 192 blocks, 186 repairs and 186 probes & $7.14\times10^{-12}$\\
+Modified code & 2,400 load rows, 4,041 microsteps & $3.34\times10^{-13}$\\
+Modified code & 64 repaired endpoints & $3.56\times10^{-14}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small\textbf{Table 2.} Observed maxima rounded upward. Differences use dimensionless or reduced units in their own tests. The final row is a subset of the preceding load history.}
+
+The modified code also received prescribed torques. Its laboratory-frame angular momentum differed from the half-impulse sum by at most $1.33\times10^{-13}$. No assertion about orientation error follows. The independent rational recurrence checks all steps through 80 exchanges, both exact gains and the empty-cache lower bound. Full rows, random seeds and tolerances accompany the scripts.
+
+\artifacts{tests/verify.py, tests/reference.json, tests/fork/history.csv}
+
+\pg{Evidence, interpretation and prior work}
+\label{sec:prior}
+
+\topic{Code evidence}
+The \href{\app/blob/\apprev/applications/CubesHinderedSettling/cube.cpp\#L742-L827}{public cube driver} attaches arrays, chooses a block length, writes loads and continues the run. A \href{\app/blob/\apprev/applications/settlingVelocitySingleCuboid/cube.cpp\#L786-L872}{second example} sets the block length to one. In the selected fork the \vvsrc{RIGID/fix_rigid_small.cpp}{733-L759}{first half kick} uses the stored body force and torque. The \vvsrc{RIGID/fix_rigid_small.cpp}{835-L869}{second half kick} follows the \vvsrc{RIGID/fix_rigid_small.cpp}{1100-L1124}{external addition}. The pinned files do not establish which exact revisions were used in any published production run.
+
+\topic{Fluid coupling}
+Babu et al.\ describe the coupled system and report validations of non-spherical particle settling \href{https://doi.org/10.1016/j.partic.2026.10.024}{in Particuology}. Their \href{https://arxiv.org/abs/2608.26030}{preprint, Section 2.1}, describes the held-load convention. For unresolved drag, Blais et al.\ analyze \href{https://doi.org/10.1016/j.jcp.2016.05.008}{explicit stability constraints}. The \href{https://www.chaos-lab.ca/utilities/cfd-dem-stability/}{Chaos Laboratory derivation} gives the two-phase forward-Euler slip factor. We use that factor for the fresh scalar comparison.
+
+Schiller's \href{https://doi.org/10.1016/j.cpc.2014.06.005}{operator splitting} treats momentum exchange, half updates and multiple time scales in lattice Boltzmann coupling. Tretyakov and D\"unweg \href{https://doi.org/10.1016/j.cpc.2017.03.009}{compare fluid velocity updates} with the friction evaluated on the molecular clock. Holding the sampled drag across a continuing block leads to the particular two-state system studied here.
+
+\topic{Stability methods}
+The use of quadratic inequalities for time-varying feedback is established. Related frameworks include \href{https://doi.org/10.1137/15M1009597}{Lessard, Recht and Packard}, \href{https://arxiv.org/abs/1809.08742}{Cyrus and Lessard} and \href{https://arxiv.org/abs/1912.13494}{Gannot}. Equation~\eqref{eq:gate} is a scalar frequency test for this particular transfer relation. Its explicit storage, endpoint-preserving realization and empty-cache consequences are the quantities to compare with other analyses. A search cannot establish priority.
+
+\topic{Corrections}
+Redistributing exchanged quantities has precedents in \href{https://doi.org/10.1080/13873954.2019.1595667}{balance correction for co-simulation}. The profile in Section~\ref{sec:peak} solves two discrete moments with an extra requirement on the last stored force. The peak bound is an elementary dual certificate for that linear program.
+
+\topic{What a simulation can test}
+Record the body force on both sides of the first drift and the fluid impulse on its own clock. Compare $P$ and $P_*$ before drawing conclusions from a residual. If the flow has memory, the two-mass threshold is a diagnostic for the chosen surrogate only.
+
+\linespread{1.27}\selectfont
+\pg{Formal scope and reproduction}
+\label{sec:lean}
+
+The project \code{held-drag} targets Lean 4.36.0 and mathlib at the matching tag. A separate Lake build completed 3,184 jobs. All 173 named theorems in 24 source modules were checked for transitive axiom dependencies. Only standard extensionality, classical choice and quotient soundness were allowed. The 24 source modules and the top-level import were replayed separately from their imports.
+
+\begin{center}
+\small
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{.35\linewidth}>{\raggedright\arraybackslash}p{.59\linewidth}@{}}
+\toprule
+Main files in \code{Impulse/} & Formal claim\\
+\midrule
+\code{Stages}, \code{Window}, \code{Sharp}, \code{Observables} & Half-step response, telescoping defect, exact variable-length condition, equivalence of observables.\\[3pt]
+\code{Resistance}, \code{Orbit}, \code{Witness} & Symmetric planar realizations and geometric paths.\\[3pt]
+\code{Contrast}, \code{Decay}, \code{Boundary}, \code{Criteria} & Storage identity, rate over two exchanges, critical turn, boundedness and decay.\\[3pt]
+\code{Principal}, \code{Restart}, \code{Classification} & Two exact principal gains, one repeated orientation allowed, zero initial cache.\\[3pt]
+\code{Turn}, \code{Cold}, \code{Frozen}, \code{Fresh} & Explicit rotating counterexample, every fixed orientation, reconstructed sample.\\[3pt]
+\code{Moments}, \code{Median}, \code{Minimax}, \code{Schedule} & Force history, endpoint equality, optimal collinear correction.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\topic{How to read the proof}
+The formal statements use vectors of real coordinates and squared length \code{Q}. \code{Passive} and \code{Band} are inequalities on the current sample and increment. Applying the finite-dimensional spectral theorem to general matrices is a mathematical translation in the text. The planar counterexamples use explicit matrices. The code audit, floating-point experiments and the mapping of the source to the stated clock are empirical or manual steps.
+
+\topic{Reproduction files}
+The root guide gives commands for \code{lake build Impulse}, \code{Audit.lean}, kernel replay, both LAMMPS experiments and rebuilding this document. The evidence directory identifies the source revisions, related literature, search terms and remaining uncertainties. All data files are generated locally. No upstream patch is required to reproduce the public-package experiment.
+
+\dividerline
+{\small\color{muted}Independent, AI-assisted research draft. All links were selected on 31 December 2026 UTC. No endorsement by the maintainers or authors is implied.}
+\end{document}

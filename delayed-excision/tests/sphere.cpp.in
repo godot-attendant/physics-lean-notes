@@ -1,0 +1,94 @@
+// Single spatial point. Upstream declarations and bodies are spliced by source.py.
+#define _USE_MATH_DEFINES
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <iomanip>
+#include <iostream>
+#include <limits>
+#include <memory>
+#include <optional>
+#include <sstream>
+#include <string>
+using DataVector = double;
+using std::size_t;
+using std::sqrt;
+template <size_t> struct Controller {
+  double fraction;
+  double get_update_fraction() const { return fraction; }
+};
+template <bool> struct TimescaleTuner {
+  double tau;
+  double current_timescale() const { return tau; }
+};
+namespace gsl { template <class P> using not_null = P; }
+struct State { virtual ~State() = default; };
+struct Info {
+  std::unique_ptr<State> state;
+  double damping_time = 0, target_char_speed = 0;
+  std::optional<double> suggested_time_scale;
+  bool discontinuous_change_has_occurred = false;
+};
+struct Radial { double r; double get(size_t i) const { return i == 0 ? r : 0.; } };
+inline double & get(double &v) { return v; }
+inline double get(const double &v) { return v; }
+inline double min(double v) { return v; }
+inline std::ostream& operator<<(std::ostream &s, const std::optional<double>& v) {
+  return s << v.value_or(-1.);
+}
+/* DATA */
+namespace States {
+struct AhSpeed : State {};
+struct DeltaRDriftInward : State {};
+struct DeltaRDriftOutward : State {};
+struct DeltaR : State {
+  std::string update(const gsl::not_null<Info*> info,
+                     const StateUpdateArgs&, const CrossingTimeInfo&) const;
+  double control_error(const Info&, const ControlErrorArgs&) const;
+};
+/* METHODS */
+}
+
+int main() {
+  double S, Sd, L, Ld, G, x, tau, limit, prediction;
+  std::cout << std::setprecision(17);
+  while (std::cin >> S >> Sd >> L >> Ld >> G >> x >> tau >> limit >> prediction) {
+    const double Y00 = 0.25 * M_2_SQRTPI;
+    const double control_error_delta_r = ::control_error_delta_r(S, Sd, L, Ld, G);
+    const double lapse_on_excision_boundary = 1. / sqrt(1+x);
+    const double excision_normal_one_form_norm = lapse_on_excision_boundary;
+    const double distorted_normal_dot_unit_coord_vector = -sqrt(1+x);
+    const Radial frame_components_of_grid_shift{x/(1+x)-Y00*Ld};
+    const Radial excision_normal_one_form{1.};
+    double characteristic_speed_on_excision_boundary, comoving_char_speed;
+    /* SPEED */
+    Info info{};
+    info.damping_time=tau;
+    StateUpdateArgs args{};
+    args.horizon_00=S;
+    args.min_char_speed=min_char_speed;
+    args.min_comoving_char_speed=min_comoving_char_speed;
+    args.control_error_delta_r=control_error_delta_r;
+    args.avg_distorted_normal_dot_unit_coord_vector=distorted_normal_dot_unit_coord_vector;
+#if DRAFT
+    if (limit>0) {
+      args.approx_max_relative_delta_r=limit;
+      args.average_radial_distance=S*sqrt(0.5*M_PI)*Y00-(G-Y00*L);
+    }
+#endif
+    using Opt=std::optional<double>;
+    CrossingTimeInfo times(prediction>0 ? Opt{prediction} : Opt{}, {}, {}, {}, {});
+    States::DeltaR mode;
+    mode.update(&info,args,times);
+    if (info.discontinuous_change_has_occurred || info.state) return 3;
+    ControlErrorArgs control{};
+    control.control_error_delta_r=control_error_delta_r;
+    const double suggestion=info.suggested_time_scale.value_or(-1.);
+    // Hypothetical time between measurements IF this were the actual tuner value.
+    const double sample=calculate_measurement_timescales(
+        Controller<2>{0.3},TimescaleTuner<true>{suggestion>0 ? suggestion : tau},4);
+    std::cout << mode.control_error(info,control) << " " << min_char_speed << " "
+              << min_comoving_char_speed << " " << suggestion << " " << sample << "\n";
+  }
+  return std::cin.eof() ? 0 : 2;
+}

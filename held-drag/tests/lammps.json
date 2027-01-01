@@ -1,0 +1,17 @@
+{
+  "plain": 192,
+  "repaired": 186,
+  "probes": 186,
+  "worst": {
+    "position": 7.077005648170598e-12,
+    "velocity": 3.0953017926549364e-13,
+    "off_axis": 2.780744384756062e-15,
+    "carry": 7.133849067031406e-12,
+    "repair_position": 7.133849067031406e-12,
+    "repair_velocity": 3.015365734881925e-13
+  },
+  "package": "2025.7.22.4.0",
+  "numpy": "2.4.3",
+  "orbit_rows": 330,
+  "worst_orbit_error": 9.059419880941277e-14
+}

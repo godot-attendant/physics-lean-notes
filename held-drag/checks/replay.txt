@@ -1,0 +1,26 @@
+replaying Impulse.Basic
+replaying Impulse.Boundary
+replaying Impulse.Classification
+replaying Impulse.Cold
+replaying Impulse.Contrast
+replaying Impulse.Criteria
+replaying Impulse.Decay
+replaying Impulse.Fresh
+replaying Impulse.Frozen
+replaying Impulse.Limit
+replaying Impulse.Median
+replaying Impulse.Minimax
+replaying Impulse.Moments
+replaying Impulse.Observables
+replaying Impulse.Orbit
+replaying Impulse.Principal
+replaying Impulse.Resistance
+replaying Impulse.Restart
+replaying Impulse.Schedule
+replaying Impulse.Sharp
+replaying Impulse.Stages
+replaying Impulse.Turn
+replaying Impulse.Window
+replaying Impulse.Witness
+replaying Impulse
+exit code 0
