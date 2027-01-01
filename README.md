@@ -2,7 +2,7 @@
 
 Independent working papers on theoretical and computational physics, with Lean 4 proofs and small experiments that test the models against numerical calculations.
 
-**7 studies** · **181 proof modules** · **1,066 audited statements** · Lean and mathlib 4.36.0
+**8 studies** · **201 proof modules** · **1,191 audited statements** · Lean and mathlib 4.36.0
 
 [Reproduction guide](REPRODUCE.md) · [Integrity and replay checker](verify.py) · [Checksums](SHA256SUMS)
 
@@ -14,6 +14,7 @@ Each title opens a study guide. Each **Scope** link compares the result with ear
 | --- | --- | --- |
 | **[Three windows for a quantum reference](thermal-discrimination/)** <br> [PDF](thermal-discrimination/paper/main.pdf) · [Scope](thermal-discrimination/POSITION.md) | For a fixed phase-covariant qubit channel pair, reference assistance can win on at most three prior intervals. A thermal pair attains three. | [Lean](thermal-discrimination/Probe/Three.lean) · [309 statements](thermal-discrimination/Audit.lean) <br> [Rational norm test](thermal-discrimination/DUAL.md) |
 | **[Floquet rates and diagonal noise](floquet-dephasing/)** <br> [PDF](floquet-dephasing/paper/main.pdf) · [Scope](floquet-dephasing/POSITION.md) | Four ordered coefficients determine the minimax error of independent projector rates for one real diagonal jump. | [Lean](floquet-dephasing/Thermal/Conclusion.lean) · [93 statements](floquet-dephasing/Audit.lean) <br> [Rate optimizer](floquet-dephasing/tests/optimizers.py) |
+| **[Quasiparticle roots on a finite grid](spectral-brackets/)** <br> [PDF](spectral-brackets/paper/main.pdf) · [Scope](spectral-brackets/POSITION.md) | A sharp bracket probability for finite positive spectra. A synthetic two-peak example exposes a missed flag at the join of two scans. | [Lean](spectral-brackets/Lehmann/Probability.lean) · [125 statements](spectral-brackets/Audit.lean) <br> [Fortran controls](spectral-brackets/tests/cp/README.md) |
 
 ## Statistical mechanics and particle dynamics
 

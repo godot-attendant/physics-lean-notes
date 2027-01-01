@@ -1,0 +1,30 @@
+{
+  "stats": {
+    "inputs": 2404,
+    "pairs": 9616,
+    "max_energy_err": 2.149391775674303e-13,
+    "max_newton_err": 1.8035167847152422e-05,
+    "max_weight_err": 3.597729912735437e-07,
+    "max_residual": 2.6887527351621257e-12
+  },
+  "sweep": {
+    "right": {
+      "cases": 800,
+      "expected": 600,
+      "missed": 75,
+      "extra": 0
+    },
+    "left": {
+      "cases": 800,
+      "expected": 600,
+      "missed": 75,
+      "extra": 0
+    },
+    "upper": {
+      "cases": 800,
+      "expected": 300,
+      "missed": 0,
+      "extra": 225
+    }
+  }
+}

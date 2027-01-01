@@ -1,0 +1,445 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=25mm,right=25mm,top=27mm,bottom=25mm,headheight=17pt,headsep=7mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype,graphicx,booktabs,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{102B40}
+\definecolor{sea}{HTML}{006B70}
+\definecolor{muted}{HTML}{47637A}
+\definecolor{blue}{HTML}{1F5183}
+\definecolor{rust}{HTML}{A53A1C}
+\definecolor{divider}{HTML}{B4C8CE}
+\hypersetup{colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=blue,bookmarksnumbered=true}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.4pt plus .5pt minus .4pt}
+\setlength{\emergencystretch}{1em}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{4pt plus 1pt}
+\setlength{\belowdisplayshortskip}{5pt plus 2pt}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{.45pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{divider}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\sffamily\small\bfseries\color{sea}\shorttitle}
+\fancyhead[R]{\sffamily\small\color{muted}RESEARCH NOTE\quad /\quad \subject}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}Independent working paper\quad $\cdot$\quad \versiondate}
+\fancyfoot[R]{\sffamily\small\bfseries\color{ink}\thepage}
+\newcommand{\code}[1]{{\small\ttfamily #1}}
+\newcommand{\topic}[1]{\par\smallskip{\sffamily\bfseries\color{sea}#1}\par\nobreak}
+\newcommand{\dividerline}{\par\noindent{\color{divider}\rule{\linewidth}{.5pt}}\par}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\newcommand{\lean}[1]{\par\smallskip\noindent{\footnotesize\color{muted}\sffamily Lean 4\quad\ttfamily #1}\par}
+\newcommand{\drafttitle}[3]{\pdfbookmark[0]{#1}{title}%
+{\sffamily\small\bfseries\color{sea}#2}\par\medskip
+{\fontsize{23}{26}\selectfont\bfseries\color{ink}#3\par}
+\smallskip{\sffamily\small\color{muted}Prepared for godot-attendant\quad /\quad AI-assisted draft\quad /\quad \versiondate}\par\medskip}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\versiondate}{1 January 2027}
+\raggedbottom
+
+\newcommand{\shorttitle}{Quasiparticle roots on a finite mesh}
+\newcommand{\subject}{MANY-BODY THEORY}
+\newcommand{\cpbase}{https://github.com/cp2k/cp2k}
+\newcommand{\revision}{bdec97139b70671225d02575614feeaa9cce1e11}
+\newcommand{\rpa}[2]{\href{\cpbase/blob/\revision/src/rpa_gw.F\#L#1}{#2}}
+\newcommand{\utils}[2]{\href{\cpbase/blob/\revision/src/bandstructure/gw_utils.F\#L#1}{#2}}
+\newcommand{\nev}[2]{\href{\cpbase/blob/\revision/src/bandstructure/gw_utils_nevanlinna.F\#L#1}{#2}}
+\newcommand{\thread}{\href{\cpbase/issues/6697\#issuecomment-7313037402}{CP2K discussion \#6697}}
+\newcommand{\arr}[2]{\href{https://arxiv.org/abs/#1}{#2}}
+\newcommand{\abs}[1]{\left\lvert#1\right\rvert}
+\newcommand{\floorZ}{Z_{\min}}
+\newcommand{\ceilZ}{U}
+\newcommand{\zmeas}{Z_t}
+\newcommand{\res}{\mathcal F}
+\newcommand{\phWidth}{\mathcal W}
+\newcommand{\phLen}{\mathcal L}
+\newcommand{\keypoint}[1]{\par\smallskip\textbf{\color{sea}#1}\enspace}
+\hypersetup{pdftitle={Quasiparticle roots on a finite mesh},pdfsubject={Clear brackets, sharp residue inference and a two-window counterexample}}
+\begin{document}
+\color{ink}
+
+\drafttitle{Quasiparticle roots on a finite mesh}
+{SPECTRAL MEASURES\quad / \quad REAL-AXIS SEARCH}
+{Quasiparticle roots on a finite mesh}
+\linespread{1.26}\selectfont
+\textbf{Abstract.}
+A change of sign in a quasiparticle equation may locate a spectral peak, a pole of the self-energy, or several unresolved singularities. We give sharp conditions under which the mesh cell containing a specified peak isolates its root. For a normalized finite scalar Lehmann spectrum, let $w$ be its weight and $A,B$ be lower bounds on the gaps to other peaks on the left and right. If $0<h\le\min(A,B)$, a uniformly translated grid of step $h$ gives a clear bracket with worst-case probability
+\[
+ \boxed{\displaystyle
+ \frac{1}{h}\max\!\left(0,\min\{h,wA,wB,2\sqrt{wAB}-h\}\right).}
+\]
+At most two other peaks attain the bound. We also characterize exactly which true weights are consistent with an observed central-difference weight and a certified empty spectral neighborhood.
+
+\topic{What the slope tells us}
+If $z$ is the apparent weight on a clear central stencil of half-width $t$ and $g>t$ is the known minimum separation from other peaks, the sharp upper limit is
+\[
+ w\le\frac{z+\sqrt{z^2+4(1-z)(t/g)^2}}{2}.
+\]
+For $0<z<1$, every weight strictly above $z$ up to that limit can produce the same observation. This allows a one-sided check on an apparently small satellite.
+
+\topic{A separate failure at a window boundary}
+In a pinned CP2K search, a $0.25$-weight root at $1.000$ eV is selected. A second root at $2.502$ eV carries weight $0.75$ and lies inside the wider search. Its cell is skipped because the midpoint lies inside the local window. Three nested Nevanlinna fits reproduce the missing diagnostic on synthetic causal input. Clipping the search cells at the window edges restores the flag and leaves the selected energy unchanged.
+
+\dividerline
+\small
+\textbf{Scope.} The spectral results concern a positive, discrete, scalar measure. The implementation test isolates the fitted scalar equation. It gives no estimate of failure frequency on molecules or solids. The discussion and the existing wider check belong to the upstream contributors.
+
+\textbf{Evidence.} Lean 4 proofs, exact rational tests, independent Hermitian diagonalizations and a hash-pinned Fortran harness accompany this note.
+\normalsize
+
+\pg{Which solutions can a mesh isolate?}
+\linespread{1.40}\selectfont
+A diagonal quasiparticle calculation can reduce to a scalar equation
+\[
+ \res(E) = E_{\rm ref} + \operatorname{Re}\Sigma^c(E)-E=0.
+\]
+In a discrete lossless model the physically relevant solutions are poles of a normalized Green function. A solution's residue measures the share of the spectral weight carried by that peak. A large share matters when several roots compete for a single reported energy.
+
+\topic{The specific question}
+In \thread, contributors traced instability to spectral ranges used before analytic continuation and evaluated a wider search for a competitor of greater weight. The fitting change and wider diagnostic are already in \href{\cpbase/pull/6734}{pull request \#6734}. The question left for this study is what a finite sign scan can certify even when the underlying data are causal and the rival is inside the stated search range.
+
+There are two places where information can be lost. A cell can contain both a root and a pole of $\res$. A second failure occurs when an otherwise excellent cell is never examined. We analyze these effects separately. We also ask what an apparently precise numerical derivative says about the actual residue.
+
+\topic{Reading the two error measures}
+The event of interest is local in energy. It refers to one specified pole and the position of a grid relative to it. The weight error is local in a different sense. It concerns evaluations at equal offsets from an exact root. Neither statement assumes a probability distribution over the set of Hamiltonians.
+
+\topic{Conventions and scope}
+We use exact real energies for the theorems. A \emph{clear bracket} is an interval with the target in its interior on which the inverse propagator has the required endpoint signs and no intervening singularity. This is a sufficient condition for ordinary sign bisection under exact evaluation, including termination when a midpoint is a root. The probability studied here is the probability of that certificate. A search can sometimes succeed without it.
+
+The Green function is scalar and meromorphic throughout the local interval. Continuum contributions, finite physical linewidths, nonpositive approximants and changes of the fitted function across windows require separate analysis. The CP2K application is a reproducible test of a decision rule using a prescribed input, independent of any claim about the frequency of these events in production.
+
+\pg{A regular quantity at the target}
+Translate the specified peak to energy zero. Let $0<w\le1$. Other peaks have weights $a_i\ge0$, $\sum_i a_i=1-w$, and offsets $d_i\le-A$ or $d_i\ge B$, with $A,B>0$. A missing side can use any finite valid bound. Define
+\[
+ G(t)=\frac{w}{t}+\sum_i\frac{a_i}{t-d_i},\qquad
+ Q(t)=tG(t)=1-\sum_i\frac{a_i}{1-t y_i},\qquad y_i=\frac1{d_i}.
+\]
+The regular expression defines $Q(0)=w$. On $-A<t<B$, all $1-ty_i$ are positive. At nonzero offsets, $\res=-1/G=-t/Q$ wherever finite. At zero the same expression extends $\res$ by zero and gives $\res'(0)=-1/w$.
+
+\begin{theorem}[Endpoint test]
+Suppose $0<u<A$ and $0<v<B$. Then $Q>0$ everywhere on $[-u,v]$ if and only if $\res(-u)>0>\res(v)$ for finite endpoint values. In this case $\res$ has a unique zero on that interval.
+\end{theorem}
+
+\begin{proof}
+For $\ell\le x\le r$ inside the gap, the difference between
+$(r-x)/(1-\ell y)+(x-\ell)/(1-r y)$ and $(r-\ell)/(1-xy)$ equals
+\[
+ \frac{(r-\ell)(x-\ell)(r-x)y^2}{(1-\ell y)(1-r y)(1-xy)}\ge0.
+\]
+Thus $Q$ is concave. Positive endpoint values suffice. They are equivalent to the stated signs since $\res=-t/Q$. The numerator then gives uniqueness.
+\end{proof}
+
+\topic{Why this class has physical realizations}
+Let $H=\operatorname{diag}(0,d_1,\ldots,d_n)$ and let $b$ have components $\sqrt w,\sqrt{a_1},\ldots,\sqrt{a_n}$. Then $\lVert b\rVert=1$ and $G(z)=b^*(zI-H)^{-1}b$. The spectral measure is positive and $G$ has negative imaginary part in the upper half-plane. This also gives an explicit Hilbert-space realization of the extremizers used below.
+
+\topic{Using signs in finite precision}
+If both computed residuals have absolute error at most $\epsilon$, the strict margins $\widehat{\res}(-u)>\epsilon$ and $\widehat{\res}(v)<-\epsilon$ imply the test. A bracketing cell must already be known to lie inside the gap around a specified peak. Arbitrary observed signs do not establish that prerequisite.
+\lean{Basic.Q\_green \quad Bracket.unique\_zero \quad Observe.signs\_complete, noisy\_signs}
+
+\pg{One extremizer for the whole gap}
+The inverse satellite locations lie in $[-1/A,1/B]$. Retain their first weighted moment $\mu=\sum_i a_i y_i$ and set
+\[
+ D(t)=(A+t)(B-t),\quad C=w(B-A)-AB\mu,\quad
+ P(t)=wAB+Ct-t^2 .
+\]
+\begin{theorem}[Simultaneous lower envelope]
+For every $t$ in the open gap,
+\[
+ D(t)Q(t)-P(t)=t^2\sum_i
+ \frac{a_i(1+Ay_i)(1-By_i)}{1-ty_i}\ \ge 0.
+\]
+One law with the same $w$ and $\mu$ attains equality for every $t$.
+\end{theorem}
+\begin{proof}
+Multiply each reciprocal by $D$ and expand. The constant and linear terms sum to the displayed polynomial. The factors in the remainder are all nonnegative. Place the two satellite masses
+\[
+ u=\frac{A(1-w-B\mu)}{A+B},\qquad
+ v=\frac{B(1-w+A\mu)}{A+B}
+\]
+at $-A$ and $B$. These masses are nonnegative by the support bounds. They add to $1-w$ and their inverse moment is $\mu$. Both remainder terms vanish.
+\end{proof}
+
+\topic{Why retaining the moment matters}
+This is an instance of the classical endpoint bound for expectations of a convex function. Its use here preserves the dependence of the two signs on one spectrum. Optimizing each sign separately would let the same weight move to opposite endpoints at once. That would weaken the guarantee for a randomly placed cell.
+
+For $w<1$, the tangent inequality with $m=\mu/(1-w)$ gives the opposite bound $Q(t)\le(w-tm)/(1-tm)$. Its exact deficit, multiplied by $(1-tm)^2$, is the sum of $a_i t^2(y_i-m)^2/(1-ty_i)$. Expanding instead around inverse offset zero and pairing opposite energies gives $Q(t)+Q(-t)\le2w$.
+The regular part $G(t)-w/t$ tends to $-\mu$ as $t$ approaches zero. Consequently a known local regular part can sharpen the result without requiring the entire satellite list. When only the two gap bounds are known, the next section removes this moment by optimizing over its feasible range.
+\lean{Envelope.chord \quad Upper.tangent \quad Extremal.same\_moment}
+
+\pg{How much room does a root have?}
+Factor the quadratic from the lower envelope as $P(t)=(L+t)(R-t)$, where
+\[
+ L=\frac{\sqrt{C^2+4wAB}-C}{2},\qquad
+ R=\frac{\sqrt{C^2+4wAB}+C}{2}.
+\]
+All spectra with the specified moment are clear on $(-L,R)$. For the endpoint law this guarantee is exact within the gap. A zero satellite mass can make one endpoint coincide with the gap edge. We make no claim of a pole at that edge.
+
+\begin{theorem}[Protected distances]
+The possible pairs $(L,R)$ satisfy
+\[
+ LR=wAB,\qquad wA\le L\le A,\qquad wB\le R\le B.
+\]
+Conversely, every such pair occurs for a finite law supported on the target and at most two other energies.
+\end{theorem}
+\begin{proof}
+The bounds on $\mu$ give $wB-A\le C\le B-wA$. Evaluating $P$ at $-A$ and $B$ gives nonpositive values. Hence $L\le A$ and $R\le B$. The lower limits follow from the product. For the converse use the nonnegative masses
+\[
+ u=\frac{(A-L)(A+R)}{A(A+B)},\qquad
+ v=\frac{(B-R)(B+L)}{B(A+B)}
+\]
+at $-A,B$. Multiplication gives $u+v=1-w$ and $C=R-L$.
+\end{proof}
+
+\topic{Deterministic consequence}
+A step $h\le\min(A,B)$ works for every phase with the target strictly inside a cell, for every admissible spectrum, precisely when $h\le w\min(A,B)$. Indeed, each partial distance is strictly smaller than $h$. If $h>wA$, choose $L=wA$ and $R=B$ and put the left endpoint a distance $wA$ away. Deeper inside the bad region the corresponding endpoint sign reverses. The right-hand construction is symmetric.
+\topic{Example with asymmetric gaps}
+If $A=1$, $B=4$ and $w=1/8$, the product of the protected distances is $1/2$ in squared energy units. The separate lower limits $1/8$ and $1/2$ cannot occur together. At the first limit the other distance must equal $4$. This constraint is what improves the probability bound over two separate one-sided tests.
+\lean{Spans.Q\_protected \quad Extremal.realize \quad Sharp.all\_phases\_iff}
+
+\pg{The worst probability under a random translation}
+Let $0<h\le\min(A,B)$. Write $u$ for the distance to the left node of the cell containing the target. For a uniformly shifted mesh, $u$ is uniform on $(0,h)$. The guaranteed interval is
+\[
+ \max(0,h-R)<u<\min(h,L).
+\]
+Its length is $\phLen=\max(0,\min\{h,L,R,L+R-h\})$.
+
+\begin{theorem}[Sharp probability]
+The minimum clear probability over spectra is $\phWidth/h$, where
+\[
+ \phWidth=\max(0,\min\{h,wA,wB,2\sqrt{wAB}-h\}).
+\]
+\end{theorem}
+
+\begin{proof}
+The lower bound follows from the protected distances and $L+R\ge2\sqrt{wAB}$. The one-sided pairs $(wA,B)$ and $(A,wB)$ attain the corresponding single-side limits. If $\sqrt{wAB}\le h$, take $L=R=\sqrt{wAB}$ to attain the last limit. Otherwise that term exceeds $h$. Each extremizer has exactly the guaranteed phase interval. The set of successful phases is an interval for every law by restriction of clear cells on each side, so its Lebesgue measure gives the stated probability.
+\end{proof}
+\begin{center}\includegraphics[width=.88\linewidth]{phase.pdf}\end{center}
+{\small With equal gaps, a light peak can have zero guaranteed probability well before $h$ reaches the nearest neighboring energy. The curves show the exact lower envelope.}
+\lean{Probability.minimax\_lower, minimax\_attained \quad Sharp.sharp\_width}
+
+\pg{Can several shifts guarantee success?}
+Consider $K\ge1$ complete meshes, each of spacing $h$, translated relative to one another. A success requires an original width-$h$ cell of one of the meshes. Pooling nodes to make shorter cells is a different procedure. The common translation relative to the unknown target is arbitrary, and a root lying exactly on a grid node is excluded from that mesh's clear brackets.
+
+\begin{theorem}[Optimal fixed translations]
+For $0<h\le\min(A,B)$, some fixed configuration of $K$ meshes covers every spectrum and every common phase if and only if
+\[
+ \boxed{\quad h/K < \phWidth .\quad}
+\]
+Equally spaced shifts achieve this guarantee.
+\end{theorem}
+\begin{proof}
+Equally spaced phases have spacing $p=h/K$ around the phase circle. Every open interval longer than $p$ contains a phase, including when an endpoint coincides with a sample. The interval from the previous section suffices.
+
+Conversely, arrange any $K$ shifts in cyclic order, starting at $x_0=0$, with $x_K=h$ representing the return to the first point. Repeated shifts are allowed. At least one gap $x_{j+1}-x_j$ is at least $p$, since their sum is $h$. Choose an extremal spectrum whose successful open interval has length $\phWidth$. If $\phWidth\le p$, translate the pattern so the gap starts at the left endpoint of the interval. No phase is strictly inside. This includes the limiting equality and the empty interval.
+\end{proof}
+
+\topic{Example}
+Take equal gap bounds of $1$ eV, $w=0.09$ and $h=0.5$ eV. The minimum length is $0.09$ eV. Six equal shifts suffice, five do not. At $h=0.6$ eV, the balanced law has self-energy poles at $\pm0.3$ eV. No width-$0.6$ cell containing the target can clear both of them. Even infinitely many shifts of that width cannot certify an open bracket. Reducing the width addresses this obstruction.
+For $K$ independent random shifts the worst probability of at least one clear bracket is $1-(1-\phWidth/h)^K$. This follows by conditioning on the fixed spectrum, taking the product of the failure probabilities, and using the same extremizer. Random shifts require no shared phase reference. Fixed staggered shifts can give a deterministic guarantee.
+\lean{Stagger.staggered\_iff \quad Gaps.no\_better\_phases}
+
+\pg{How much does the stencil change the weight?}
+Take a symmetric stencil of half-width $t>0$ around an exact target. For a clear stencil put $X=Q(t)$ and $Y=Q(-t)$. The weight inferred from the central slope of the self-energy is
+\[
+ \zmeas=\frac{2t}{\res(-t)-\res(t)}
+       =\frac{2XY}{X+Y}.
+\]
+This harmonic mean is increasing in each argument. At fixed $\mu$ the lower envelope therefore minimizes the inferred weight on any stencil it clears.
+
+\begin{theorem}[Sharp bias]
+Let $g=\min(A,B)$ and $0<t<wg$. Every admissible spectrum satisfies
+\[
+ \floorZ(g,w,t)=\frac{w^2g^2-t^2}{wg^2-t^2}\ \le\ \zmeas\ \le\ w .
+\]
+The lower bound is attained by placing all remaining weight on a nearest permitted side.
+\end{theorem}
+\begin{proof}
+Use the weaker symmetric gap bounds $g,g$. The two envelope values are $(M\pm Ct)/D$ with $M=wg^2-t^2$, $D=g^2-t^2$ and $\abs C\le(1-w)g$. They are positive under the step assumption. Their harmonic mean is $(M^2-C^2t^2)/(DM)$. Its minimum over $C$ is $\floorZ$, attained by one satellite. For the upper bound, use the arithmetic mean and the tangent inequality. The latter is strict if some positive satellite mass is at a finite nonzero offset.
+\end{proof}
+
+The minimum depends on $t$ only through $t/g$. For fixed $w>0$ the small-step loss starts at $(1-w)(t/g)^2/w$. The prefactor can be large when the peak is light. The exact expression stays valid up to the first guaranteed clear-stencil boundary.
+
+\topic{A strict weight filter}
+The largest loss is $(1-w)t^2/(wg^2-t^2)$. Under the step assumption, a strict filter $\zmeas>\tau$ succeeds for all spectra precisely if
+\[
+ (1-\tau)t^2 < w(w-\tau)g^2 .
+\]
+For example, $w=0.021$ and $t/g=0.01$ allow a clear stencil with $\zmeas=31/1900<0.02$. This is a resolution example, independent of the window-boundary failure.
+\lean{Difference.stencil\_formula \quad Bias.bias\_bounds \quad Threshold.cutoff\_all}
+
+\pg{Recovering the set of possible residues}
+An observed weight $z$ is available before the true residue is known. The hypothesis $t<wg$ from the forward estimate is then inconvenient. The following converse only needs the endpoint test, a known gap and a stencil lying inside it.
+
+\begin{theorem}[Exact identification]
+Given $0<t<g$ and $0<z<1$, a normalized finite spectrum with no other peaks closer than $g$, correct endpoint signs and $\zmeas=z$ has residue $w$ in the following exact interval.
+\[
+ z<w\le \ceilZ(g,z,t)=
+ \frac{z+\sqrt{z^2+4(1-z)(t/g)^2}}{2}.
+\]
+Every allowed weight occurs with one additional peak.
+\end{theorem}
+\begin{proof}
+The case $w=1$ gives $z=1$. Otherwise strict bias gives $z<w$. For $t<wg$, the lower estimate rearranges to $w(w-z)g^2\le(1-z)t^2$. For $t\ge wg$ this inequality holds because $w(w-z)\le w^2(1-z)$. Solving the quadratic gives the upper endpoint. Conversely, take a single satellite of weight $1-w$ at distance
+\[
+ D_* = t\sqrt{\frac{1-z}{w(w-z)}}.
+\]
+Then $D_*\ge g$ and $t<wD_*$. Either sign is available with symmetric gap bounds. The one-sided formula at distance $D_*$ gives exactly $z$.
+\end{proof}
+\begin{center}\includegraphics[width=.82\linewidth]{inverse.pdf}\end{center}
+{\small If a rival's upper limit is below a selected root's measured weight, the selected root is heavier under these hypotheses. Overlapping intervals leave a joint spectral problem.}
+\lean{Recovery.identification, allowed\_interval \quad Observe.measured\_set}
+
+\pg{The CP2K search and a gap in coverage}
+We inspected revision \href{\cpbase/tree/\revision}{\code{bdec97139b70}}. The \nev{57}{configured radii} and \rpa{4742}{selector constants} give a $1.5$ eV local radius, $2$ meV fine step and $10$ meV coarse step. The wider window runs from $\min(E_{\rm DFT},E_N)-8$ eV to $\max(E_{\rm DFT},E_N)+5$ eV. Here $E_N$ is the center used by the local scan. The local candidate can trigger a wider diagnostic if the nearby comparable-weight test has not already done so.
+
+\begin{center}\includegraphics[width=.98\linewidth]{seam.pdf}\end{center}
+
+\topic{A midpoint is insufficient}
+Relative to the center, write $[-r,r]$ for the local search and $[a,b]$ for a coarse cell. The \rpa{4925}{wide loop} skips the whole cell when $|(a+b)/2|<r$. Every skipped point satisfies $|x|-r<(b-a)/2$. Conversely, for $0<d<h/2$ and $h\le2r$, center a cell of width $h$ at $r-(h/2-d)/2$. The midpoint passes the skip test but the cell extends beyond $r+d$. The half-step supremum is sharp.
+
+\topic{The far edge}
+For a total requested length $D$, the grid makes $\lfloor D/h\rfloor+1$ steps. In exact arithmetic its last endpoint exceeds the requested cap by a distance in $(0,h]$. A stronger solution in that extra part can also set the diagnostic. The next experiment tests both decisions.
+\lean{Join.skipped\_distance, worst\_skip, cap\_excess \quad Witness.cell\_nodes}
+
+\pg{A causal two-root experiment}
+Choose a local energy $E_0$, a signed separation $d\ne0$ and $0<w<1$. In coordinates relative to $E_0$ let
+\[
+ E_{\rm ref}-E_0=(1-w)d,\qquad
+ \Sigma^c(E_0+s)=\frac{w(1-w)d^2}{s-wd}.
+\]
+The numerator is positive. The imaginary part is strictly negative in the upper half-plane. This self-energy is also the Schur complement contribution of one auxiliary level coupled by $\sqrt{w(1-w)}\,|d|$. Direct substitution gives
+\[
+ \res(E_0+s)=\frac{s(d-s)}{s-wd},\qquad
+ G(E_0+s)=\frac{w}{s}+\frac{1-w}{s-d}.
+\]
+The solutions have analytic residues $w$ and $1-w$.
+
+\topic{An explicit missed competitor}
+Use eV and set $E_0=1$, $w=1/4$, $d=1.502$ and $E_{\rm DFT}=0.994$. The first coarse point is $-8.006$ relative to $E_0$ whenever $|E_N-E_0|\le10^{-5}$. Nodes 950 and 951 counting from zero are $1.494$ and $1.504$. The exact residual changes from positive to negative there. The unique root in that cell is the $0.75$ peak and the self-energy pole is far away. The cell midpoint $1.499$ lies inside the local window, while the root lies outside. These inequalities hold throughout the stated uncertainty in $E_N$.
+
+The \rpa{4531}{central stencil} uses a half-width of $10^{-4}$ times the larger of the absolute energy argument and $0.01$ Hartree. With Fermi energy and Hedin shift zero, the half-widths here are $0.0001$ and $0.0002502$ eV. Both exact finite-difference weights pass the \rpa{4891}{acceptance filters}, preserving the weight order. The issue is the skipped call to the sign test.
+
+In the one-pole model, if $s$ is either root and neither endpoint hits the pole, the central derivative is
+\[
+ \frac{\Sigma^c(E_0+s+t)-\Sigma^c(E_0+s-t)}{2t}
+ =-\frac{w(1-w)d^2}{(s-wd)^2-t^2}.
+\]
+This gives a direct numerical cross-check that needs no fit or root finder.
+
+\topic{Independent control}
+Changing the initial offset to $-0.002$ eV moves the midpoint to $1.503$. This triggers the original wider flag on the same underlying two-peak spectrum.
+\lean{Pole.retarded, qp\_factor \quad Witness.passes\_filters, isolated\_rival, half\_open\_seam}
+
+\pg{Testing the original Fortran routines}
+\topic{Inputs and evaluation paths}
+We used the pinned \nev{206}{grid preparation}, \nev{238}{window fitting}, scalar and grid evaluators, \rpa{4634}{Newton iteration} and \rpa{4726}{selector}. The synthetic self-energy was sampled at positive imaginary frequencies corresponding to $0.1,0.25,0.75,2.5,5,12,25,60$ eV, converted to atomic units. The unoccupied-state path fits prefixes of lengths six, seven and eight. All succeeded. An additional control uses the separate two-parameter Padé formulas on the same input. This is a deliberately chosen control, separate from the automatic fallback logic.
+
+\topic{What the harness calls}
+The first call starts Newton at the prescribed DFT energy with the upstream step limit. The selector uses the resulting center and ordinary radii. A second local search with a $3$ meV radius centered on the known competitor verifies its existence independently. The competing residual and both slopes are reevaluated. We compare this with a local variant using the same fits and local selection but clipping the wide cells.
+
+\begin{center}
+\small\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lrrrrcc@{}}
+\toprule
+Case & $E_0$ & DFT offset & $d$ & $E_0+d$ & Original & Clipped\\
+ & eV & meV & eV & eV & flag & flag\\
+\midrule
+Right join & 1 & $-6$ & $1.502$ & $2.502$ & no & yes\\
+Left join & 3 & $-3$ & $-1.502$ & $1.498$ & no & yes\\
+Beyond upper cap & 1 & $-6$ & $5.002$ & $6.002$ & yes & no\\
+Right control & 1 & $-2$ & $1.502$ & $2.502$ & yes & yes\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+All four evaluations agree within each row. For the first row, the longest Nevanlinna fit gives weights $0.2499999867$ and $0.7499999907$. The local search returns $1.000$ eV to within $10^{-12}$ eV. At the level of the \utils{4825}{upstream voting rule}, three matching votes would decide the flag. The full band loop was not executed.
+
+\topic{Isolation boundary}
+Only scalar routines are under test. Timers are inert. Optional matrix diagnostics and the exact-RPA path abort if entered. The harness performs no electronic-structure calculation, MPI reduction, molecular fit assessment or GW100 benchmark.
+
+\pg{A paired sweep at three boundaries}
+For each of four local weights $0.10,0.25,0.45,0.55$, vary the negative initial offset in magnitude from $0.25$ to $9.75$ meV in steps of $0.5$ meV. Place the rival past the nominal right or left join at distances $0.5$ through $9.5$ meV in unit steps. For the upper cap use signed offsets $-4.5$ through $4.5$ meV. Coordinates deliberately avoid ties. The nominal boundaries use the exact local peak. The independent oracle uses the measured Newton center.
+\begin{center}\includegraphics[width=.995\linewidth]{sweep.pdf}\end{center}
+{\small Each map uses $w=0.25$. The same decisions occur at $0.10$ and $0.45$. At $0.55$ the rival is lighter and no wider flag is due.}
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule Boundary & Inputs & Flags due & Missed & Extra\\\midrule
+Right join & 800 & 600 & 75 & 0\\
+Left join & 800 & 600 & 75 & 0\\
+Upper cap & 800 & 300 & 0 & 225\\
+\bottomrule
+\end{tabular}
+\end{center}
+For all 2,400 inputs and the four controls the observed decisions agree with the midpoint and end-cell prediction. The clipped variant matches the intended window in all 9,616 paired evaluations. All printed local and control energies, weights and residuals agree across variants. The maximum root error is $2.15\,10^{-13}$ eV. The largest weight error relative to the analytic residues is $3.60\,10^{-7}$.
+
+The counting unit in the table is one deliberately selected input. These counts describe coverage failures in the chosen geometry. They cannot be interpreted as a prevalence estimate in an electronic-structure database.
+
+\pg{Repairing the coverage rule}
+Translate the coarse search to the local center. Write $U$ for its nominal upper limit. For each coarse cell $[a,b]$ first use $b'=\min(b,U)$. Discard empty cells. For a coarse step no larger than the local diameter, a cell cannot reach strictly outside both sides. The two possible retained pieces are
+\[
+ [a,\min(b',-r)] \quad(a<-r),\qquad
+ [\max(a,r),b'] \quad(b'>r).
+\]
+Reuse precomputed endpoint values except at newly inserted points. At such points evaluate the scalar residual. Give the local interval ownership of $|x|=r$ by requiring $|x|>r$ for a wide-only flag. In exact geometry this covers the intended outer region without adding a candidate beyond the upper cap.
+
+\topic{What clipping fixes}
+The proof concerns the union of the search cells and the ownership of a returned root. It does not imply completeness of a sign scan at the resulting resolution. A crossing on a shared endpoint needs a well-defined policy for exact zeros, roundoff and duplicate removal. The included local variant keeps the upstream sign convention inside its search routine. An exact upper endpoint can still require explicit evaluation and a tie rule.
+
+\topic{Where to use the spectral bound}
+If all relevant peaks have a certified nearest gap $g$ and weight at least $w_*$, a strict-interior phase is sufficient at step $h\le w_*g$. At $w_*=0.02$, a $10$ meV grid requires $g\ge0.5$ eV for this uniform guarantee. The $2$ meV grid needs $g\ge0.1$ eV. Smaller known gaps can motivate refinement or an explicit unresolved status. Stencil error must be considered separately near the strict weight cutoff.
+
+\topic{Practical caution}
+Such gap certificates need outside spectral information. Distances between already discovered roots can overestimate the true gaps. An empirical mesh comparison is useful for detecting ambiguity but agreement alone does not certify completeness.
+\lean{Join.clip\_iff, endpoints\_unique, clip\_covers \quad Witness.outer\_cap}
+
+\pg{Independent checks and previous work}
+\topic{Exact and floating-point checks}
+The rational suite constructs 3,600 normalized spectra with one to eight satellites. It checks 18,000 point evaluations, the simultaneous envelopes, the finite-step bounds, an inverse reconstruction and 3,120 cell geometries. The linear-algebra suite instead constructs 7,200 real symmetric arrowhead matrices and diagonalizes them. The diagonal satellite levels are the poles of the scalar self-energy, while eigenvalues and squared first components supply the Green-function peaks and weights.
+
+For each matrix the strongest interior peak is selected. The sign test agrees with the clear interval computed from the satellite levels in all 172,800 sampled phases. Direct self-energy differences and the spectral harmonic formula agree to $6.56\,10^{-15}$ in absolute weight. These are checks with seeded examples in double precision. The extremum proofs do not rely on the samples.
+
+\topic{Relationship to earlier results}
+\arr{1803.04234}{Loos, Romaniello and Berger} study transfer of spectral weight between resonances, and \arr{2108.00311}{Di Sabatino, Loos and Romaniello} analyze competing GW solutions in the Hubbard dimer. The \href{https://fhi-aims-club.gitlab.io/tutorials/rpa-and-gw-for-molecules-and-solids/Part-1/MultipleGWSolutions/}{FHI-aims multiple-solutions tutorial} provides practical context. \arr{2010.04572}{Fei, Yeh and Gull} develop the Nevanlinna continuation used as a basis for the CP2K approach.
+
+The connections among principal minors, residues and interlacing are classical, as reviewed by \arr{1908.03795}{Denton, Parke, Tao and Zhang}. The endpoint construction in this paper is the univariate Edmundson--Madansky bound applied to a reciprocal kernel. See \href{https://optimization-online.org/wp-content/uploads/2015/06/4946.pdf}{Postek et al., Remark 1}. The new questions examined here combine search phase, endpoint ownership and central stencils. We found no identical combination in the sources reviewed. Terminology, inaccessible notes and concurrent implementation work prevent a claim of priority.
+
+\topic{Open limits}
+The probability concerns clear cells in a fixed finite law. Extending the inverse bounds to a known continuous background, rigorously quantifying errors in fitted samples and testing realistic materials remain open here.
+
+\pg{Formal statements and reproducibility}
+The Lean project uses real arithmetic for the finite sums, intervals and inequalities, complex numbers for the one-pole causal sign, and Lebesgue measure for random phase. The file labels used on previous pages are reading aids. The theorem namespace is \code{Lehmann}.
+
+\begin{center}
+\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}p{.355\linewidth}p{.59\linewidth}@{}}
+\toprule Files & What is checked\\\midrule
+\code{Basic}, \code{Envelope}, \code{Upper} & Offset representation, residual, exact reciprocal remainders.\\
+\code{Spans}, \code{Extremal}, \code{Bracket} & Realizable protected intervals, endpoint extremizers and phase inclusion.\\
+\code{Width}, \code{Sharp}, \code{Probability} & Sharp length, measurable event, normalized measure and attainment.\\
+\code{Stagger}, \code{Gaps} & Equally spaced shifts and the obstruction for every fixed placement.\\
+\code{Difference}, \code{Bias}, \code{Threshold} & Harmonic formula, exact lower estimate and strict filter.\\
+\code{Inference}, \code{Recovery}, \code{Observe} & Necessary and sufficient inverse constraints, concavity and endpoint margins.\\
+\code{Join}, \code{Pole}, \code{Witness} & Clipping and coverage, retarded self-energy, roots, weights and exact window example.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\topic{Proof boundary}
+The formalization permits an inverse offset of zero in inequalities that extend by closure. Finite-offset assumptions are explicit for the physical identity and the strict inverse theorem. A cell is represented by positivity of $Q$ on the whole closed interval. Ordinary bisection convergence, diagonalization, the relationship to source code and floating-point behavior are outside the formal proofs.
+
+\topic{Reproduction}
+The project guide gives the Lake build, transitive axiom audit, per-module kernel replay, exact tests, matrix tests and Fortran run. The pinned source hashes, local clipping variant and comparison data allow the implementation claims to be checked independently of the PDF.
+
+\dividerline
+{\small\color{muted}Independent AI-assisted research draft. The cited project has not endorsed this analysis. Sources and revision checked on 31 December 2026 UTC.}
+\end{document}
