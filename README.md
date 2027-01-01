@@ -2,7 +2,7 @@
 
 Independent working papers on theoretical and computational physics, with Lean 4 proofs and small experiments that test the models against numerical calculations.
 
-**4 studies** · **121 proof modules** · **732 audited statements** · Lean and mathlib 4.36.0
+**6 studies** · **167 proof modules** · **986 audited statements** · Lean and mathlib 4.36.0
 
 [Reproduction guide](REPRODUCE.md) · [Integrity and replay checker](verify.py) · [Checksums](SHA256SUMS)
 
@@ -13,6 +13,7 @@ Each title opens a study guide. Each **Scope** link compares the result with ear
 | Study | Result in its model | Evidence |
 | --- | --- | --- |
 | **[Three windows for a quantum reference](thermal-discrimination/)** <br> [PDF](thermal-discrimination/paper/main.pdf) · [Scope](thermal-discrimination/POSITION.md) | For a fixed phase-covariant qubit channel pair, reference assistance can win on at most three prior intervals. A thermal pair attains three. | [Lean](thermal-discrimination/Probe/Three.lean) · [309 statements](thermal-discrimination/Audit.lean) <br> [Rational norm test](thermal-discrimination/DUAL.md) |
+| **[Floquet rates and diagonal noise](floquet-dephasing/)** <br> [PDF](floquet-dephasing/paper/main.pdf) · [Scope](floquet-dephasing/POSITION.md) | Four ordered coefficients determine the minimax error of independent projector rates for one real diagonal jump. | [Lean](floquet-dephasing/Thermal/Conclusion.lean) · [93 statements](floquet-dephasing/Audit.lean) <br> [Rate optimizer](floquet-dephasing/tests/optimizers.py) |
 
 ## Statistical mechanics and particle dynamics
 
@@ -25,6 +26,7 @@ Each title opens a study guide. Each **Scope** link compares the result with ear
 | Study | Result in its model | Evidence |
 | --- | --- | --- |
 | **[Light from an unresolved halo](hidden-halo/)** <br> [PDF](hidden-halo/paper/main.pdf) · [Scope](hidden-halo/POSITION.md) | For a capped radial profile with specified slope inequalities, determine all second moments compatible with an enclosed mass. | [Lean](hidden-halo/Halo/Range.lean) · [231 statements](hidden-halo/Audit.lean) <br> [Three pixel scales](hidden-halo/APERTURE.md) |
+| **[When a multipole cutoff changes with angle](velocity-switch/)** <br> [PDF](velocity-switch/paper/main.pdf) · [Scope](velocity-switch/POSITION.md) | A four-direction contrast removes constant and bulk-flow terms yet gives a negative variance under a published angular truncation rule. | [Lean](velocity-switch/Sky/Certificate.lean) · [161 statements](velocity-switch/Audit.lean) <br> [Catalog control](velocity-switch/results/catalog.csv) |
 
 ## Discretization and transport
 

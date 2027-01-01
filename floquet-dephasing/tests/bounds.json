@@ -1,0 +1,18 @@
+{
+  "active_bounds_first_on_ties": [
+    817,
+    1325,
+    341,
+    317
+  ],
+  "exact_grid_cases": 1281,
+  "lp_problems": 5600,
+  "lp_tolerance": 2e-08,
+  "random_cases": 2800,
+  "seed": 2828,
+  "strict_improvements": 2800,
+  "worst_lp_absolute_error": [
+    7.105427357601002e-15,
+    7.105427357601002e-15
+  ]
+}

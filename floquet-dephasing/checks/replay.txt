@@ -1,0 +1,15 @@
+replaying Thermal.Allocation
+replaying Thermal.Basic
+replaying Thermal.Conclusion
+replaying Thermal.Exact
+replaying Thermal.Examples
+replaying Thermal.Geometry
+replaying Thermal.Levels
+replaying Thermal.Match
+replaying Thermal.Operators
+replaying Thermal.Optimal
+replaying Thermal.Scalar
+replaying Thermal.Sidebands
+replaying Thermal.Tensor
+replaying Thermal
+exit code 0

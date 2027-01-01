@@ -1,0 +1,467 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=25mm,right=25mm,top=27mm,bottom=25mm,headheight=17pt,headsep=7mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype,graphicx,booktabs,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{102B40}
+\definecolor{sea}{HTML}{006B70}
+\definecolor{muted}{HTML}{47637A}
+\definecolor{blue}{HTML}{1F5183}
+\definecolor{rust}{HTML}{A53A1C}
+\definecolor{divider}{HTML}{B4C8CE}
+\hypersetup{colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=blue,bookmarksnumbered=true}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.4pt plus .5pt minus .4pt}
+\setlength{\emergencystretch}{1em}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{4pt plus 1pt}
+\setlength{\belowdisplayshortskip}{5pt plus 2pt}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{.45pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{divider}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\sffamily\small\bfseries\color{sea}\shorttitle}
+\fancyhead[R]{\sffamily\small\color{muted}RESEARCH NOTE\quad /\quad \subject}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}Independent working paper\quad $\cdot$\quad \versiondate}
+\fancyfoot[R]{\sffamily\small\bfseries\color{ink}\thepage}
+\newcommand{\code}[1]{{\small\ttfamily #1}}
+\newcommand{\topic}[1]{\par\smallskip{\sffamily\bfseries\color{sea}#1}\par\nobreak}
+\newcommand{\dividerline}{\par\noindent{\color{divider}\rule{\linewidth}{.5pt}}\par}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\newcommand{\lean}[1]{\par\smallskip\noindent{\raggedright\small\color{muted}\sffamily\textbf{Lean 4}\quad\ttfamily #1\par}\par}
+\newcommand{\drafttitle}[3]{\pdfbookmark[0]{#1}{title}%
+{\sffamily\small\bfseries\color{sea}#2}\par\medskip
+{\fontsize{23}{26}\selectfont\bfseries\color{ink}#3\par}
+\smallskip{\sffamily\small\color{muted}Prepared for godot-attendant\quad /\quad AI-assisted draft\quad /\quad \versiondate}\par\medskip}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\versiondate}{1 January 2027}
+\raggedbottom
+\newcommand{\shorttitle}{Floquet rates and dephasing}
+\newcommand{\subject}{OPEN QUANTUM SYSTEMS}
+\newcommand{\qd}{https://github.com/qutip/qutip}
+\newcommand{\gitref}{ba689c659183fff19889fd53017e9b69802c9385}
+\newcommand{\qfile}{\qd/blob/\gitref/src/qutip/solver/floquet.py}
+\newcommand{\qsrc}[2]{\href{\qfile\#L#1-L#2}{lines #1--#2}}
+\newcommand{\issue}{\href{\qd/issues/2828}{QuTiP issue \#2828}}
+\newcommand{\wn}{\omega_{\rm th}}
+\newcommand{\Tb}{T_{\rm B}}
+\newcommand{\K}{\mathcal K}
+\newcommand{\D}{\mathcal D}
+\newcommand{\Eopt}{E_*}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ket}[1]{\lvert#1\rangle}
+\newcommand{\bra}[1]{\langle#1\rvert}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\Id}{\mathbf{1}}
+\newcommand{\tr}{\operatorname{tr}}
+\hypersetup{pdftitle={Finite-temperature Floquet rates and optimal independent dephasing},pdfsubject={Conventions in QuTiP and minimax approximation of a shared zero-frequency channel}}
+\begin{document}
+\color{ink}
+\drafttitle{Finite-temperature Floquet rates and optimal independent dephasing}
+{OPEN SYSTEMS\quad / \quad A SOURCE-LEVEL STUDY OF QUTIP}
+{Finite-temperature Floquet rates and\\optimal independent dephasing}
+
+\textbf{Abstract.}
+The spectral callback of a Floquet master-equation solver can supply either a bare spectrum or a thermal power spectrum, provided its normalization and the solver temperature are coordinated. We invert the paired transition map in a pinned revision of QuTiP. At zero frequency a shared diagonal jump and independent level projectors generally damp coherences at different rates. We classify exact agreement and solve two worst-error problems. For arbitrary nonnegative projector rates the optimum depends only on the two least and two greatest diagonal values, counted with multiplicity. Four explicit inequalities and an attaining construction give the answer. The proofs are formalized in Lean 4. Numerical checks include exact rational examples, linear programs and the actual driven solver.
+
+\begin{center}
+\includegraphics[width=\linewidth]{benchmark.pdf}
+\end{center}
+{\small\textbf{Figure 1.} A. Analytical finite-sideband curves and final solver samples for a driven qubit. Applying the bath temperature twice changes the population. B. A scalar zero-frequency callback can be sensitive to adding the identity to a coupling. Independent projector strengths attain the same optimum before and after the shift.}
+
+\topic{Which callback should a user supply?}
+For a positive frequency $\omega$ and the spectral density $J$ of \code{BosonicEnvironment}, either set the solver temperature to the bath temperature and use $F(\omega)=J(\omega)/\pi$, $F(-\omega)=0$, or turn off the solver thermal correction and use $F(\pm\omega)=S_{\Tb}(\pm\omega)/(2\pi)$. This answer to \issue{} assumes a Hermitian coupling and matched opposite sidebands. Exact zero frequencies require the separate analysis below.
+
+\textbf{Scope.} This is a comparison of dissipative generators in a specified secular model. It makes no claim about the validity of that approximation at a resonance or about the accuracy of a full microscopic simulation.
+
+\clearpage
+\linespread{1.31}\selectfont
+\setlength{\parskip}{7.8pt plus .5pt minus .4pt}
+\section{The conventions in the calculation}
+\label{sec:conv}
+Use $\hbar=k_{\rm B}=1$, angular frequencies and a bath temperature $\Tb>0$ in frequency units. The drive period $\tau$ fixes $\Omega=2\pi/\tau$. The solver argument \code{T} is a period. Its temperature argument is \code{w\_th}, denoted by $\wn$. We study the dissipative part of the generator in a Floquet basis. Lamb shifts and Hamiltonian terms are held fixed.
+
+\topic{Bath convention}
+For positive $\omega$, write $J(\omega)=\pi\sum_\ell |g_\ell|^2\delta(\omega-\omega_\ell)$ in the discrete notation of the \href{https://qutip.readthedocs.io/en/stable/guide/environments/bosonic.html}{bosonic environment guide}. Its continuum power spectrum has the form
+\begin{equation}
+ S_{\Tb}(\omega)=2J(\omega)(1+n),\qquad
+ S_{\Tb}(-\omega)=2J(\omega)n,\qquad
+ n=(\ee^{\omega/\Tb}-1)^{-1}.
+ \label{eq:bath}
+\end{equation}
+The factor two follows by Fourier transforming the two thermal exponentials in the autocorrelation with the $1/\pi$ convention for $J$. At zero frequency assume $J(0)=0$ and a finite right derivative. Then $s=S_{\Tb}(0)=2\Tb J'(0^+)$. This is the convention of the \href{\qd/blob/\gitref/src/qutip/core/environment.py\#L470-L495}{source conversion}. The exact-agreement results with a nontrivial zero block take $s>0$.
+
+\topic{Floquet convention}
+For quasienergies $\eps_i$, periodic modes $\phi_i(t)$ and a single Hermitian system operator $Q$, set
+\begin{equation}
+ \Delta_{ij,k}=\eps_i-\eps_j+k\Omega,\qquad
+ X_{ij,k}=\frac1{\tau}\int_0^\tau
+ \ee^{-\ii k\Omega t}\bra{\phi_i(t)}Q\ket{\phi_j(t)}\,\dd t .
+ \label{eq:delta}
+\end{equation}
+Retain a finite symmetric set of harmonics. Then
+$\Delta_{ji,-k}=-\Delta_{ij,k}$ and $X_{ji,-k}=\overline{X_{ij,k}}$. The symmetry of $X$ also holds for equal-weight discrete sampling in exact arithmetic, as in \qsrc{320}{362}.
+
+Assume that the nonzero active frequencies have no additional exact coincidences, that the only zero-frequency terms are the diagonal $k=0$ entries, and that the other diagonal harmonics vanish. These hypotheses isolate the question about a common diagonal jump. We use a fully secular weak-coupling reference that groups terms at the same physical frequency \cite{alicki}. With extra degeneracies, further interference terms may survive.
+
+\textbf{Target.} We require agreement for each resolved transition and each coherence. A fit to summed populations alone need not identify the separate spectral samples.
+
+\lean{Thermal.opposite\_delta, Thermal.hermitian\_samples, Thermal.detailed\_balance}
+
+\pg{Inverting the paired transition map}
+\label{sec:invert}
+For the pinned \href{\qd/tree/\gitref}{revision \code{ba689c659183}}, define $\gamma_{ij,k}=2\pi F(\Delta_{ij,k})|X_{ij,k}|^2$. At nonzero frequency \qsrc{389}{449} adds to $A_{ij}$ the quantity
+\begin{equation}
+ \gamma_{ij,k}+m\bigl(\gamma_{ij,k}+\gamma_{ji,-k}\bigr),\qquad
+ m=\begin{cases}(\ee^{|\Delta_{ij,k}|/\wn}-1)^{-1}&\wn>0,\\0&\wn=0.\end{cases}
+ \label{eq:source}
+\end{equation}
+The reverse term needs the transpose as well as the opposite harmonic. The row $i$ indexes the \emph{initial} level. In the interaction picture, the coefficient of $\ket{j}\bra{i}$ at the opposite harmonic is $X_{ji,-k}$. Its squared magnitude equals $|X_{ij,k}|^2$. With $\Delta_{ij,k}=\omega>0$ this transition releases energy $\omega$ to the bath.
+
+Divide the two opposite rates by the common nonzero matrix-element weight. Put $x=2\pi F(\omega)$, $y=2\pi F(-\omega)$ and $B=2J(\omega)$. The pair produced by the code and the target are
+\[
+ \mathcal P_m(x,y)=(x+m(x+y),\,y+m(x+y)),\qquad
+ \mathcal T_n(B)=((1+n)B,nB).
+\]
+\begin{theorem}[Inverse thermal map]
+For $m\ge0$ the unique solution of $\mathcal P_m=\mathcal T_n$ is
+\begin{equation}
+ y=\frac{(n-m)B}{1+2m},\qquad x=B+y.
+ \label{eq:inverse}
+\end{equation}
+For $B>0$ both callback values are nonnegative precisely when $m\le n$.
+\end{theorem}
+\begin{proof}
+The difference of the two output coordinates is $x-y=B$. Substituting $x=B+y$ in the second coordinate gives $(1+2m)y=(n-m)B$. Positivity of $1+2m$ proves the assertions.
+\end{proof}
+
+For $m=n$ this yields the one-sided prescription on page one. For $m=0$ it gives the full thermal prescription. An inactive matrix element has weight zero and imposes no pointwise condition. Equality on every active pair implies equality after summing the finite harmonics.
+
+\topic{Double counting}
+Feeding $\mathcal T_n(B)$ back through the map with $m>0$ adds $m(1+2n)B$ to \emph{each} direction. The difference stays fixed while the sum increases. In \qsrc{760}{775}, setting \code{w\_th=0} can still activate the thermal correction when \code{args["w\_th"]} is positive. Check both locations.
+
+\lean{Thermal.inverse\_pair, Thermal.nonnegative\_inverse, Thermal.direct\_power, Thermal.two\_temperatures}
+
+\pg{From the rate matrix to a generator}
+\label{sec:gen}
+Let $E_{ji}=\ket j\bra i$. For a jump operator $V$ write
+\[
+ \D[V]\rho=V\rho V^\dagger-\tfrac12\bigl(V^\dagger V\rho+\rho V^\dagger V\bigr).
+\]
+For a matrix $A$ of rates define $\mathcal L_A=\sum_{i,j} A_{ij}\D[E_{ji}]$. Each term moves population from $i$ to $j$ and contributes two loss terms based on $E_{ii}$. Direct multiplication gives
+\begin{align}
+ (\mathcal L_A\rho)_{ii}
+  &=\sum_j A_{ji}\rho_{jj}-\rho_{ii}\sum_j A_{ij}, \label{eq:pop}\\
+ (\mathcal L_A\rho)_{i\ell}
+  &=-\tfrac12\rho_{i\ell}\sum_j(A_{ij}+A_{\ell j}),\qquad i\ne\ell .
+ \label{eq:coh}
+\end{align}
+These are the entries of the tensor at \qsrc{469}{485}. In particular, diagonal rates cancel in the population equation yet remain in the coherence equation. The ordering of $A$ in the \href{\qd/blob/\gitref/doc/guide/dynamics/dynamics-floquet.rst\#L255-L284}{guide equations} requires care when compared with the actual transpose and row sums in the code.
+
+\topic{What happens at exactly zero}
+The source replaces exact zeros in a temporary frequency array by infinity when computing thermal factors. Thus the Bose factor on that array is zero. The initial $\gamma$ still samples the original frequency. Write $c=2\pi F(0)$ and $d_i=X_{ii,0}\in\R$. The code contributes $\operatorname{diag}(c d_i^2)$ to $A$. At zero frequency, two different superoperators must now be compared,
+\begin{equation}
+ \mathcal L_{\rm code}^0=\sum_i c d_i^2\D[E_{ii}],\qquad
+ \mathcal L_{\rm bath}^0=s\D[D],\qquad D=\sum_i d_i E_{ii}.
+ \label{eq:zero}
+\end{equation}
+The second expression is one common jump. Its gain term contributes $s d_i d_j\rho_{ij}$. For $i\ne j$ the independent projectors have no such gain. The respective \emph{twice-decay rates} are therefore
+\begin{equation}
+ c(d_i^2+d_j^2)\qquad\text{and}\qquad s(d_i-d_j)^2 .
+ \label{eq:two}
+\end{equation}
+All later optimizations use twice-decay units until the final factor $1/2$ is restored. The difference-square law follows from the geometry of diagonal dephasing \cite{fagnola}. An Ohmic bare callback evaluated continuously at zero gives $c=0$. The direct power prescription gives $c=s$. Neither is a universal substitute for the common jump.
+
+\lean{Thermal.Op.assembled\_eq, Thermal.Op.population, Thermal.Op.coherence, Thermal.Op.generator\_iff}
+
+\pg{When a single callback is exact}
+Assume $s>0$. We first allow $F(0)$ to be chosen independently of all nonzero samples. The problem is more permissive than the use of a continuous spectral density.
+
+\begin{theorem}[Exact scalar criterion]\label{thm:scalar}
+For at least three labelled levels, a nonnegative scalar $c$ reproduces the shared zero-frequency dissipator if and only if all the $d_i$ coincide or at most one $d_i$ is nonzero. In two levels a solution always exists.
+\end{theorem}
+\begin{proof}
+Take three distinct labels with values $x,y,z$. Let $p,q,r\ge0$ be individual projector strengths. If their pair sums match the target, then
+\[
+ p+q=s(x-y)^2,\qquad p+r=s(x-z)^2,\qquad q+r=s(y-z)^2 .
+\]
+Adding the first two equations and subtracting the last gives $p=s(x-y)(x-z)$, with cyclic versions for $q,r$. Multiplication yields
+\begin{equation}
+ pq+s(x-y)^2r=0 .
+ \label{eq:prod}
+\end{equation}
+Every term is nonnegative, so $pq=0$. Any two distinct labels can be completed to a triple. Thus in an exact representation at most one projector strength can be positive.
+
+For $p_i=c d_i^2$ and $c>0$, this requires at most one nonzero $d_i$. In that case $c=s$ works. For $c=0$, equality requires all pair differences to vanish, and conversely a constant coupling gives zero shared dissipation. For two levels take $c=s(x-y)^2/(x^2+y^2)$ when the denominator is nonzero, and take zero otherwise.
+\end{proof}
+
+\topic{Simultaneous matching}
+For any finite family of active, resolved nonzero bands, set $F(\omega)=J(\omega)/\pi$ for $\omega>0$, $F(\omega)=0$ for $\omega<0$ and $F(0)=c/(2\pi)$. Use $\wn=\Tb$. Section~\ref{sec:invert} matches all the specified nonzero transfers. Their common generator cancels by linearity. Theorem~\ref{thm:scalar} is therefore also the exact criterion for simultaneous matching with this thermal convention. It does not imply uniqueness of a spectrum between sampled points.
+
+\topic{A practical restriction}
+The grouped generator is invariant under $D\mapsto D+t\Id$ for real $t$. With a fixed scalar the independent twice-rate changes by $2ct(d_i+d_j+t)$. This difference remains relevant even if one later optimizes $c$, as the example on page one illustrates.
+
+\lean{Thermal.pair\_product, Thermal.scalar\_exact\_iff, Thermal.two\_levels, Thermal.simultaneous\_iff}
+
+\pg{The best possible scalar response}
+\label{sec:one}
+Hold the coupling fixed and write $r=(i,j)$ for an unordered pair of distinct levels. Define
+\[
+ A_r=d_i^2+d_j^2,\qquad B_r=s(d_i-d_j)^2.
+\]
+Here $A_r$ is a scalar weight, distinct from the transfer matrix of Section~\ref{sec:gen}. Pairs with $A_r=0$ satisfy $B_r=0$ and can be removed. With no remaining pairs the error is zero for every $c\ge0$.
+
+\begin{theorem}[Two-pair certificate]
+For a nonempty finite set of active pairs, let
+\begin{equation}
+ E_{\rm sc}=\max_{r,t}\frac{A_tB_r-A_rB_t}{A_r+A_t}.
+ \label{eq:scalar}
+\end{equation}
+The maximum runs over ordered pairs of active indices, allowing $r=t$. If $r,t$ attain it, the unique minimizer of $\max_k|A_kc-B_k|$ for $c\ge0$ is
+\begin{equation}
+ c_*=\frac{B_r+B_t}{A_r+A_t}.
+ \label{eq:center}
+\end{equation}
+The minimum worst error in a coherence decay rate is $E_{\rm sc}/2$.
+\end{theorem}
+\begin{proof}
+An error allowance $e$ gives the interval
+\[
+ (B_r-e)/A_r \le c \le (B_r+e)/A_r.
+\]
+The lower endpoint for $r$ can meet the upper endpoint for $t$ only when $e$ is at least their contrast in \eqref{eq:scalar}. Conversely, at the maximal contrast every lower endpoint is below or equal to every upper endpoint. An attaining pair forces equality at a common point, and solving for that point gives \eqref{eq:center}. It is nonnegative since all $B_r$ are nonnegative. This proves both feasibility and uniqueness.
+\end{proof}
+
+This is a weighted one-centre problem on a line \cite{megiddo}. The interval argument is elementary. Its use here supplies an exact benchmark for the callback limitation. Since $(x-y)^2\le2(x^2+y^2)$, every active target ratio is at most $2s$. The optimizer, a weighted mean of two such ratios, also belongs to $[0,2s]$.
+
+\topic{Example}
+For $(-1,0,1)$, the distinct $(A_r,B_r/s)$ points are $(1,1)$ and $(2,4)$. Thus $c_*=5s/3$ and $E_{\rm sc}=2s/3$. The translated triple $(0,1,2)$ gives $(1,1),(4,4),(5,1)$. The last two force $c_*=5s/9$ and $E_{\rm sc}=16s/9$. Both triples yield the same target dephasing rates.
+
+\lean{Thermal.Scalar.finite\_minimax, Thermal.Examples.scalar\_centered, Thermal.Examples.scalar\_shifted}
+
+\pg{Independent projectors and four necessary inequalities}
+\label{sec:ind}
+Suppose we may choose a separate nonnegative strength $s p_i$ for each level. This is a larger family than the scalar callback, which forces $sp_i=c d_i^2$. Normalize by $s>0$ and translate the smallest $d_i$ to zero. Remove one copy each of the smallest and largest values $0,L$. Let $a$ and $b$ be the least and greatest remaining values, so
+\[
+ 0\le a\le b\le L .
+\]
+We keep all labels, including ties. For three levels the remaining set has one member, so $a=b$. Translation leaves the target invariant.
+
+\begin{theorem}[Four extremal values]\label{thm:star}
+For any finite collection of at least three labelled levels,
+\begin{equation}
+\min_{p_i\ge0}\max_{i\ne j}\big|p_i+p_j-(d_i-d_j)^2\big|
+ = \Eopt = \max\{A,B,C,D\},
+\label{eq:star}
+\end{equation}
+where
+\begin{align*}
+ A&=\frac{L^2-a^2-(L-b)^2}{3},&
+ B&=\frac{b(L-a)}{2},\\
+ C&=\frac{2[L(L-a)-(L-b)^2]}{5},&
+ D&=\frac{2[Lb-a^2]}{5}.
+\end{align*}
+The minimum worst error in the coherence entries of the generator is $s\Eopt/2$.
+\end{theorem}
+
+\topic{Lower bound}
+Suppose $e$ is feasible. Let $u,v$ be the strengths at $0,L$ and $\alpha,\beta$ those at $a,b$. The constraints on three edges imply
+\[
+ u+v\ge L^2-e,\quad u+\alpha\le a^2+e,\quad v+\beta\le (L-b)^2+e .
+\]
+Adding the last two and using $\alpha+\beta\ge0$ gives $e\ge A$. If the labels at $a,b$ are distinct, the stronger bound $\alpha+\beta\ge(b-a)^2-e$ gives $e\ge B$. If they coincide, $a=b$ and $B\le A$.
+
+The other bounds use the nonnegativity of one interior strength at a time. In particular
+\begin{align*}
+ 0&\ge -2\beta=(u+v)+(v+\alpha)-(u+\alpha)-2(v+\beta)\\
+  &\ge L^2+(L-a)^2-a^2-2(L-b)^2-5e .
+\end{align*}
+Rearranging gives $e\ge C$. Reflection about $L/2$ gives $e\ge D$. All four constraints are therefore necessary even with arbitrarily many additional interior levels.
+
+\lean{Thermal.Star.Frame.optimum, Thermal.Star.necessary}
+
+\pg{An allocation attaining the lower bound}
+\label{sec:allocate}
+Put $e=\Eopt$. Directly, $0\le e\le L^2$. Choose endpoint limits
+\[
+ U=\min\{e+a^2,e/2+La\},\qquad
+ V=\min\{e+(L-b)^2,e/2+L(L-b)\}.
+\]
+Then $U+V\ge L^2-e$. For the sum of the first alternatives this follows from $A$, and for the two mixed sums from $C,D$. For the last sum use
+$L(b-a)\le b(L-a)\le2e$, by $B$. Choose
+\begin{equation}
+ u=\min\{U,L^2-e\},\quad v=L^2-e-u .
+ \label{eq:choose}
+\end{equation}
+These strengths are nonnegative, $u\le U$, $v\le V$. For any remaining value $x\in[a,b]$ use
+\begin{equation}
+ p(x)=\min\{e/2,\ \ell(x),\ r(x)\},\qquad
+ \ell(x)=e+x^2-u,\quad r(x)=e+(L-x)^2-v.
+ \label{eq:allocate}
+\end{equation}
+
+\topic{Pairs meeting an endpoint}
+Both $\ell,r$ are nonnegative by the first alternatives for $U,V$. The upper constraints are built into \eqref{eq:allocate}. For the lower constraint at zero it suffices to show $x^2-e-u$ is at most all three entries of the minimum. From $v\le e/2+L(L-x)$ one obtains $u\ge Lx-3e/2$, whence $x^2-e-u\le e/2$. The comparison with $\ell(x)$ is immediate, and $r(x)-(x^2-e-u)=3e-2Lx+2u\ge0$. Reflection proves the claim at $L$.
+
+\topic{Pairs of interior labels}
+For $x,y\in[a,b]$, the upper bound follows from $p\le e/2$. Each sum of two alternatives must be at least $(x-y)^2-e$. We have $x(L-y),y(L-x)\le b(L-a)\le2e$, so $(x-y)^2\le2e$, enough for two constant terms. For two left terms the surplus is $3e+2xy-2u\ge0$ since $xy\ge a^2$. For $\ell(x)+r(y)$ it is $4e-2y(L-x)\ge0$. Finally, for $\ell(x)+e/2$ the surplus is at least
+\[
+ 2e-Lx+2xy-y^2\ \ge\
+ \begin{cases}
+ (y-x)(L-y) & y\ge x,\\
+ y(x-y) & y\le x .
+ \end{cases}
+\]
+Use $2e\ge y(L-x)$ in the first case and $2e\ge x(L-y)$ in the second. Reflection and exchange of $x,y$ cover all nine sums. This proves attainment and completes Theorem~\ref{thm:star}.\hfill$\square$
+
+\textbf{Scaling back.} Multiply every strength by $s$. Both decay coefficients scale linearly, so the absolute difference on the $(i,j)$ matrix unit is $s|p_i+p_j-(d_i-d_j)^2|/2$. This is the error in the last assertion of the theorem.
+
+\lean{Thermal.Star.Frame.choose, Thermal.Star.Caps.pair\_bound, Thermal.Star.attains}
+
+\pg{Which levels determine the error?}
+\label{sec:geometry}
+\begin{center}
+\includegraphics[width=.99\linewidth]{regions.pdf}
+\end{center}
+{\small\textbf{Figure 2.} For $L=1$, the horizontal and vertical coordinates measure the distance of the next labelled level from either endpoint. Each region identifies a largest term in \eqref{eq:star}. The four rational examples give strict maxima. Ties on the boundaries have no effect on the value.}
+
+\topic{Every inequality is needed}
+At $(a,L-b)=(1/2,1/2)$ the largest term is $A=1/6$. At $(0,0)$, repeated copies of both endpoints give $B=1/2$. At $(1/10,3/10)$, $C=81/250$, while the reflected example makes $D=81/250$ decisive. These four strict comparisons rule out deleting any term from the maximum for general finite spectra.
+
+\begin{corollary}
+For $s>0$ the independent projector model is exact precisely when all but at most one of the diagonal values coincide.
+\end{corollary}
+\begin{proof}
+If $\Eopt=0$, then $b(L-a)=0$. Thus $b=0$ or $a=L$. In either case put strength $sL^2$ on the exceptional label and zero elsewhere, with every strength zero if $L=0$.
+\end{proof}
+
+Finding the two least and two greatest values takes a single linear scan. A second pass computes the strengths in \eqref{eq:allocate}. Consequently, adding levels within $[a,b]$ preserves the optimum even though it introduces many new coherence constraints. Adding a copy of an extreme value outside that interval can change the answer.
+
+\lean{Thermal.Star.generator\_minimax, Thermal.Star.optimal\_generator, Thermal.Star.generator\_zero\_iff}
+
+\pg{A driven finite-temperature benchmark}
+\label{sec:drive}
+Take an excited-state projector $P=\ket1\bra1$, transverse bath coupling $Q=\sigma_x$ and longitudinal modulation
+\[
+ H(t)=(\omega_0+g\cos\Omega t)P,\qquad
+ (\omega_0,g,\Omega)=(1.3,1.7,4.4).
+\]
+Since the Hamiltonians commute, the excited mode carries the periodic phase $\exp[-\ii(g/\Omega)\sin(\Omega t)]$. The Jacobi--Anger expansion therefore gives weights $w_k=J_k(g/\Omega)^2$ in terms of Bessel functions. There is no diagonal coupling, which isolates the finite-frequency convention.
+
+For $\omega>0$ use $J(\omega)=0.27\omega\exp(-\omega/9.2)$ at $\Tb=0.73$. Keep $-5\le k\le5$ as in the solver call. With $\delta_k=\omega_0+k\Omega$ the two rates from the independent Bessel calculation are
+\begin{align*}
+ d&=\sum_k w_k S_{\Tb}(\delta_k)=0.74062155008436,\\
+ h&=\sum_k w_k S_{\Tb}(-\delta_k)=0.15876882760149 .
+\end{align*}
+For an initially excited system, the population is
+\[
+ P_e(t)=\frac{h+d\,\ee^{-(d+h)t}}{d+h}.
+\]
+Using both temperature factors adds
+$\sum_k w_k [S_{\Tb}(\delta_k)+S_{\Tb}(-\delta_k)]/(\ee^{|\delta_k|/\Tb}-1)
+=0.16163785277263$ to each rate.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Solver input & $P_e(2.5)$ & $\max_t|P_{\rm solver}(t)-P_e(t)|$\\
+\midrule
+Bare spectrum, $\wn=\Tb$ & 0.2634549251 & $6.11\times10^{-16}$\\
+Power spectrum, $\wn=0$ & 0.2634549251 & $9.99\times10^{-16}$\\
+Power spectrum, $\wn=\Tb$ & 0.2967718355 & $0.04017495$\\
+Power spectrum, fallback in \code{args} & 0.2967718355 & $0.04017495$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Table 1.} Each callback includes its normalization from Section~\ref{sec:invert}. The last row has explicit $\wn=0$ and a positive temperature in \code{args}. The maximum is over 61 equally spaced times in $[0,2.5]$.
+
+The test uses \code{fmmesolve} with a precomputed Floquet basis, a 100-point Fourier sample and the DOP853 integrator. Both last rows agree with the double-count prediction to $1.2\times10^{-15}$ on this grid. The infinite-sideband truncation error is outside this comparison.
+
+\topic{Adding the shared jump}
+Change the coupling to $\sigma_x-\sigma_z+q\Id$ for $q=0,1,7$. The physical generator adds $s\D[\sigma_z]$ in the Floquet basis. The raw choice $c=s$ gives a worst coherence error $s|q^2-1|$. With $F(0)=0$ and the grouped jump added once, the largest absolute tensor error across both conventions and all three shifts is $1.36\times10^{-14}$ or less.
+
+\pg{A three-level test and independent numerical checks}
+\label{sec:numerical}
+For a static Hamiltonian $\operatorname{diag}(0,0.71,1.83)$ choose $\tau=0.71$ and $D=\operatorname{diag}(-1,0,1)+q\Id$. We use the same bath, so $s=0.3942$. The reference is $s\D[D]$. We compute the Floquet tensor at $k_{\max}=0$ with 64 time samples. The projector construction uses three separate couplings $E_{ii}$ and assigns each its own zero-frequency callback value.
+
+\begin{center}
+\small
+\begin{tabular}{@{}crrrr@{}}
+\toprule
+Shift $q$ & $c=0$ & $c=s$ & Optimal scalar & Optimal projectors\\
+\midrule
+0 & 0.7884 & 0.3942 & 0.1314 & 0.1314\\
+1 & 0.7884 & 0.7884 & 0.3504 & 0.1314\\
+7 & 0.7884 & 22.0752 & 0.325724 & 0.1314\\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Table 2.} Maximum absolute coherence decay error, including the factor $1/2$. Large $q$ can make the direct power convention particularly poor at zero frequency. The shared jump itself is invariant for every real shift.
+
+\topic{Random transfer tensors}
+The checks generate conjugate-transpose related sidebands at dimensions $2,3,4,5,8$ with $k_{\max}=0,1,3$ and both temperature conventions. In 30 cases the largest rate discrepancy was $1.79\times10^{-15}$. An independent sum of QuTiP jump dissipators reproduced the pinned tensor within $3.56\times10^{-15}$. The predicted difference from a grouped diagonal jump was accurate to $5.11\times10^{-15}$. These algebraic samples need not be the harmonics of a particular driven Hamiltonian.
+
+\topic{Optimization tests}
+We checked all 1,281 multisets of lengths two through eight on $\{-2,-1,0,1,2\}$ with rational strength $3/7$. On 2,800 further random rational examples of lengths three through ten, we solved both epigraph linear programs by HiGHS. Each program minimizes $e\ge0$ with the two linear inequalities for every unordered pair, subject to nonnegative strengths. The largest discrepancy in the objectives of the 5,600 programs and the exact formulas was below $7.11\times10^{-15}$.
+
+Counting ties by first occurrence, $A,B,C,D$ won 817, 1,325, 341 and 317 times. The projector fit improved strictly in every random example. Table~2 supplies a case of equality, so strict improvement is not a theorem.
+
+\pg{Reproducibility and scope of verification}
+\topic{Source boundary}
+The object of study is the \href{\qfile}{Floquet solver} at the following QuTiP commit, loaded in the Python environment for the 5.4.0 wheel \cite{qutip}.
+\begin{center}\code{\gitref}\end{center}
+The loader verifies the Git blob identifiers of the solver and environment files before executing the checks. It imports the full pinned solver. Numerical examples use the other components of the wheel. A floating-point comparison of this hybrid setup cannot certify an entire software release.
+
+The wheel's original solver differs at the construction of a sparse row pointer. For the positive test matrix $A_{ij}=(1+in+j)/n^2$ with indices from zero, the wheel yielded nonzero trace defects at $n=8,9,20$. The pinned source already uses integer division at \qsrc{470}{476}. The corresponding reference test is \href{\qd/blob/\gitref/tests/solver/test_floquet.py\#L355}{upstream}. We attribute no part of that fix to this work. It is important to separate this indexing issue from the physical zero-frequency comparison.
+
+\topic{What Lean checks}
+The accompanying library uses Lean and mathlib 4.36.0. Thirteen source modules contain 93 named theorems. The audit lists each declaration's axioms. Only \code{propext}, \code{Classical.choice} and \code{Quot.sound} occur. Each module and the root import passed kernel replay in a separate process.
+
+The proofs proceed from the algebraic thermal map and conjugate complex samples, through finite matrix products and an explicit sum of jump dissipators, to equality of generators and sharp minimax inequalities. The general statement labels the endpoints explicitly. Its remaining labels form a finite type with witnesses attaining both $a,b$. Sorting any input supplies this representation, as in the executable rational optimizer. The Lean code takes those witnesses as input.
+
+\topic{What remains external}
+The bath model, secular derivation, Fourier integrals, correspondence to Python, numerical integration and LP solver are outside the kernel. The result concerns the maximum absolute error of the coefficients on off-diagonal matrix units. It does not give a diamond norm or a general bound on errors in evolved states.
+
+The project README gives commands to regenerate all three JSON records, the figures and the paper. The source map and search record are in \code{evidence/README.md}. The tests use the fixed seed 2828.
+
+\pg{Interpretation and related results}
+The distinction between the spectrum of a bath and its unsymmetrized noise power explains why two apparently different callbacks can both succeed. Given the bath convention in Section~\ref{sec:conv}, normalization and temperature placement settle every isolated nonzero pair. Documentation could state the convention next to the callback argument and use Table~1 as a regression test. The \href{\qd/pull/2853\#issuecomment-4203194639}{earlier documentation discussion} specifically raised finite temperature.
+
+A diagonal coupling needs a separate decision. For the common channel in \eqref{eq:zero}, an implementation can omit the independent terms at zero, form $D$ from the diagonal Floquet averages and add $s\D[D]$ once in the same basis. The driven test in Section~\ref{sec:drive} exercises this construction. This prescription relies on the absence of additional zero-frequency channels. Multiple correlated couplings or a degenerate subspace require the corresponding grouped operators. Secular theory may fail near resonance~\cite{bench}.
+
+The thermal weak-coupling treatment and the squared-distance formula are established results \cite{alicki,fagnola,schirmer}. Scalar fitting is a weighted one-centre calculation \cite{megiddo}. Independent projectors give pair sums, also encountered in embeddings into star metrics \cite{star}. Here the error is additive, and squared differences need not obey the triangle inequality. The specific result offered for scrutiny is the four-term formula with its nonnegative allocation for one real diagonal jump. Our search establishes no claim of priority.
+
+\begingroup
+\small
+\setlength{\parskip}{0pt}
+\renewcommand{\refname}{References}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{7pt}
+\bibitem{alicki} R. Alicki, D. Gelbwaser-Klimovsky and G. Kurizki.
+\href{https://arxiv.org/abs/1205.4552}{Periodically driven quantum open systems. Tutorial} (2012), Eqs.~21--23.
+\bibitem{fagnola} F. Fagnola, J. E. Gough, H. I. Nurdin and L. Viola.
+\href{https://arxiv.org/abs/1811.11784}{Mathematical models of Markovian dephasing} (2018), Eq.~22.
+\bibitem{megiddo} N. Megiddo. \href{https://theory.stanford.edu/~megiddo/pdf/weight1.pdf}{The weighted Euclidean 1-center problem}.
+\emph{Mathematics of Operations Research} \textbf{8} (1983).
+\bibitem{qutip} N. Lambert et al.
+\href{https://arxiv.org/abs/2412.04705}{QuTiP 5. The Quantum Toolbox in Python} (2024).
+\bibitem{bench} K. Mickiewicz, V. Link and W. T. Strunz.
+\href{https://arxiv.org/abs/2606.06341}{Benchmarking Floquet master equations for periodically driven open quantum systems} (2026).
+\bibitem{schirmer} S. G. Schirmer and A. I. Solomon.
+\href{https://arxiv.org/abs/quant-ph/0312231}{Constraints on relaxation rates for $N$-level quantum systems} (2003 preprint).
+\bibitem{star} D. Eppstein and K. A. Wortman.
+\href{https://arxiv.org/abs/0905.0283}{Optimal embedding into star metrics} (2009).
+\end{thebibliography}
+\endgroup
+\end{document}

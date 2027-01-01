@@ -1,0 +1,44 @@
+{
+  "cases": [
+    {
+      "corrected_error": 6.661338147750939e-16,
+      "raw_error": 0.3941999999999999,
+      "shift": 0,
+      "solver_heat": false
+    },
+    {
+      "corrected_error": 6.661338147750939e-16,
+      "raw_error": 0.3941999999999999,
+      "shift": 0,
+      "solver_heat": true
+    },
+    {
+      "corrected_error": 6.661338147750939e-16,
+      "raw_error": 6.661338147750939e-16,
+      "shift": 1,
+      "solver_heat": false
+    },
+    {
+      "corrected_error": 6.661338147750939e-16,
+      "raw_error": 6.661338147750939e-16,
+      "shift": 1,
+      "solver_heat": true
+    },
+    {
+      "corrected_error": 1.354472090042691e-14,
+      "raw_error": 18.921599999999994,
+      "shift": 7,
+      "solver_heat": false
+    },
+    {
+      "corrected_error": 1.354472090042691e-14,
+      "raw_error": 18.921599999999994,
+      "shift": 7,
+      "solver_heat": true
+    }
+  ],
+  "max_errors": {
+    "grouped_tensor": 1.354472090042691e-14,
+    "raw_defect": 3.552713678800501e-15
+  }
+}

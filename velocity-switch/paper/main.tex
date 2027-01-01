@@ -1,0 +1,964 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[left=25mm,right=25mm,top=27mm,bottom=25mm,headheight=17pt,headsep=7mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype,graphicx,booktabs,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{102B40}
+\definecolor{sea}{HTML}{006B70}
+\definecolor{muted}{HTML}{47637A}
+\definecolor{blue}{HTML}{1F5183}
+\definecolor{rust}{HTML}{A53A1C}
+\definecolor{divider}{HTML}{B4C8CE}
+\hypersetup{colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=blue,bookmarksnumbered=true}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.4pt plus .5pt minus .4pt}
+\setlength{\emergencystretch}{1em}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{4pt plus 1pt}
+\setlength{\belowdisplayshortskip}{5pt plus 2pt}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{.45pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{divider}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\sffamily\small\bfseries\color{sea}\shorttitle}
+\fancyhead[R]{\sffamily\small\color{muted}RESEARCH NOTE\quad /\quad \subject}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}Independent working paper\quad $\cdot$\quad \versiondate}
+\fancyfoot[R]{\sffamily\small\bfseries\color{ink}\thepage}
+\newcommand{\code}[1]{{\small\ttfamily #1}}
+\newcommand{\topic}[1]{\par\smallskip{\sffamily\bfseries\color{sea}#1}\par\nobreak}
+\newcommand{\dividerline}{\par\noindent{\color{divider}\rule{\linewidth}{.5pt}}\par}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\newcommand{\lean}[1]{\par\smallskip\noindent{\footnotesize\color{muted}\sffamily Lean 4\quad\ttfamily #1}\par}
+\newcommand{\drafttitle}[3]{\pdfbookmark[0]{#1}{title}%
+{\sffamily\small\bfseries\color{sea}#2}\par\medskip
+{\fontsize{23}{26}\selectfont\bfseries\color{ink}#3\par}
+\smallskip{\sffamily\small\color{muted}Prepared for godot-attendant\quad /\quad AI-assisted draft\quad /\quad \versiondate}\par\medskip}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\versiondate}{1 January 2027}
+\raggedbottom
+
+\newcommand{\shorttitle}{The switched sky}
+\newcommand{\subject}{PECULIAR VELOCITIES}
+\newcommand{\base}{https://github.com/LSSTDESC/CCL}
+\newcommand{\thread}{\href{\base/issues/429}{CCL issue \#429}}
+\newcommand{\choice}{\href{\base/issues/429\#issuecomment-411493618}{proposed default}}
+\newcommand{\ar}[2]{\href{https://arxiv.org/abs/#1}{#2}}
+\newcommand{\pvref}{\ar{1611.09862}{Huterer et al.}}
+\newcommand{\fliprev}{d86e8782c1800d1b17cd86ae6e4220c9362c7750}
+\newcommand{\flip}{\href{https://github.com/corentinravoux/flip/tree/\fliprev}{FLIP}}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\cvel}{(\mathrm{km}/\mathrm{s})^2}
+\newcommand{\vunit}{\mathrm{km}/\mathrm{s}}
+\newcommand{\sta}{\mathrm{Mpc}/h_{\rm cos}}
+\newcommand{\clippos}[1]{\left[#1\right]_+}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\role}[1]{\par\smallskip\textbf{\color{sea}#1}\enspace}
+\newcommand{\capnote}[1]{\par\noindent{\footnotesize\color{muted}#1}\par}
+\hypersetup{pdftitle={The switched sky. A covariance test for angular multipole cutoffs},pdfsubject={Four-point contrasts, sharp cluster amplification and finite rigidity}}
+\begin{document}
+\color{ink}
+
+
+\drafttitle{The switched sky}{MATHEMATICAL COSMOLOGY\quad / \quad BENCHMARK AND PROOF}
+{The switched sky\\[2pt]A covariance test for angular cutoffs}
+
+\begin{center}\includegraphics[width=.98\linewidth]{geometry.pdf}\end{center}
+
+\topic{Abstract}
+A radial peculiar-velocity covariance is often evaluated only up to a finite
+angular degree. What can go wrong when the degree depends on the pair?
+Take a proposal in \thread, with degrees 20 and 200 on the two sides of
+$\cos\theta=0.95$. For a common radius and $k\chi=28$, a four-point
+contrast orthogonal to a constant and all three bulk-flow components
+has normalized variance below $-0.0219$. A Lean proof checks the actual
+spherical Bessel derivative, the angular sum and a nonzero band of frequencies.
+
+We derive a sharp $N\abs{J}/4$ leading loss for two collapsing clusters at
+a jump $J$. Even a smooth change away from a degree-$H$ polynomial that
+is exactly retained near alignment has a witness with at most $2H+3$
+sites. We give a minimax cross-block repair for the quartet and a positive
+construction for a catalog.
+
+\dividerline
+\topic{What happens in a public test catalog?}
+Both switched matrices on 518 FLIP test positions remain positive
+definite. The obstruction concerns a guarantee over geometries. A second
+benchmark exposes the geometry that drives it, with distinct but extremely
+close positions. All three tests use the same monopole convention.
+
+\capnote{The signs above define the unit contrast. The vertical edges have cosine
+$0.99998$ and the dashed diagonals $0.9499805$. The paper accompanies the
+\code{Sky} Lean library, numerical checks and eight machine-readable tables.}
+
+\linespread{1.42}\selectfont
+\pg{The observable and the benchmark request}
+\label{issue}
+\thread\ starts from the covariance in
+\ar{1012.2912}{Davis et al., equation (29)}. The
+\href{\base/issues/429\#issuecomment-411493618}{specific truncation}
+comes from the text below equation (3.3) of \pvref.
+In 2021 the maintainers asked for an
+\href{\base/issues/429\#issuecomment-849802954}{independent calculation},
+including a
+\href{\base/issues/429\#issuecomment-850259419}{comparison across redshifts}.
+In December 2026, Ravoux
+\href{\base/issues/429\#issuecomment-7623931234}{pointed to FLIP}
+and its interface work. This motivates two tests.
+
+\role{Entry accuracy.}
+For a fixed spectrum and radial convention, do the entries agree with
+an implementation based on the wide-angle window? We provide 532
+redshift--angle cases and compare all 133,903 distinct unordered pairs
+of a 518-object catalog for each of two input tables.
+
+\role{Validity of a covariance.}
+For every finite set of positions and every real vector $v$, must the
+assembled matrix obey $v^\top C v\ge0$? A successful entry benchmark
+on a finite set cannot settle this question. A negative value on a
+single realizable set settles it in the opposite direction.
+
+\topic{Scope of the conclusion}
+The published analysis reports sufficient accuracy for its intended
+use. We do not reassess its fitted parameters. We evaluate the rule
+as proposed for general use in the thread. No claim is made that a
+released CCL routine uses it. FLIP supplies an independent reference
+based on a different formula.
+
+The common-radius model isolates the angular effect. In physical units
+our fixtures freeze the growth normalization while changing the radial
+arguments. A likelihood, a light-cone evolution prescription, peculiar
+magnitude prefactors and a survey-specific selection function are all
+outside this benchmark.
+
+\topic{Reading guide}
+The four-position test begins on page~\pageref{quad} and the exact
+computation on page~\pageref{line}. The worst cluster scaling starts
+on page~\pageref{cloud}. For smooth blends see page~\pageref{rigid}.
+For a numerical fixture go directly to page~\pageref{bench}.
+
+\pg{Why one common cap is safe}
+\label{safe}
+Write $t_{ij}=n_i\cdot n_j$ for unit directions and let $\chi_i$ be
+the comoving radii. With positive quadrature weights $w_a$, real
+object factors $g_i$ and a common integer $L$, set
+\[
+ C^{(L)}_{ij}=g_i g_j\sum_a w_a\sum_{\ell=1}^L(2\ell+1)
+ j_\ell'(k_a\chi_i) j_\ell'(k_a\chi_j)P_\ell(t_{ij}).
+\]
+Here $j_\ell'$ is the derivative with respect to the dimensionless
+argument. The full-sky convention in \pvref\ subtracts
+$\delta_{\ell0}$ from $P_\ell$, so degree zero contributes nothing.
+An integral uses the corresponding nonnegative spectral measure.
+
+\topic{A Gram calculation}
+With harmonics orthonormal for the surface area measure, the
+\href{https://dlmf.nist.gov/14.30\#E9}{addition theorem} gives
+\[
+ (2\ell+1)P_\ell(n_i\cdot n_j)=
+ 4\pi\sum_{m=-\ell}^{\ell}Y_{\ell m}(n_i)\overline{Y_{\ell m}(n_j)} .
+\]
+Each term is an outer product after attaching
+$\sqrt{4\pi w_a}\,g_i j'_\ell(k_a\chi_i)$ to its feature.
+This proves positive semidefiniteness (PSD) for $C^{(L)}$ and for
+$C^{(H)}-C^{(L)}$ when $H\ge L$. The integral follows by integrating
+nonnegative quadratic forms.
+
+\topic{A change in the assembly}
+The proposed matrix uses $C^{(20)}+M\circ(C^{(200)}-C^{(20)})$
+with $M_{ij}=\mathbf1_{\{t_{ij}\ge c\}}$ and $c=19/20$.
+The mask depends on both indices. A failure of $M$ to be PSD
+would leave open whether the special radial features might still
+protect this particular product. We test those features directly.
+\lean{Sky.gram\_expand, gram\_positive, product\_features}
+\capnote{Lean checks the finite Gram algebra. The harmonic identity and its
+application to the physical normalization are analytic inputs to this section.}
+
+\pg{The four sky positions}
+\label{quad}
+On one shell write $A$ for the high-cap kernel and $B$ for the low one.
+For $-1<c<1$ define $K(t)=A(t)$ when $t\ge c$ and $K(t)=B(t)$ otherwise.
+Let $0<h<(1-c)/2$. The directions, in row order, are
+\[
+ a_\pm=(\sqrt{1-h},0,\pm\sqrt h),\qquad
+ b_\pm=(c\sqrt{1-h},\sqrt{1-c^2}\sqrt{1-h},\pm\sqrt h).
+\]
+They lie on the unit sphere. The three off-diagonal cosines are
+\[
+ q_0=1-2h>c,\qquad r=c+(1-c)h>c,\qquad s=c-(1+c)h<c .
+\]
+Write $d=A(1)$, $b=A(q_0)$, $p=A(r)$ and $q=B(s)$. The letter $q$
+without a subscript denotes a covariance entry. The switched matrix
+and two unit test vectors are
+\[
+ C=\begin{pmatrix}d&b&p&q\\b&d&q&p\\p&q&d&b\\q&p&b&d\end{pmatrix},
+ \qquad v_\tau=\tfrac12(1,-1,-\tau,\tau)^\top,\quad \tau=\pm1.
+\]
+Both kill a constant signal. For $\tau=1$ the direction sum weighted
+by $v_\tau$ is also zero. Adding a fitted random common offset or
+bulk velocity contributes nothing to this contrast on the common
+shell, even with correlated nuisance coefficients.
+
+\begin{theorem}[Transverse jump]
+If $A,B$ are continuous and $J=A(c)-B(c)\ne0$, some arbitrarily
+small positive $h$ gives $v_\tau^\top C v_\tau<0$.
+\end{theorem}
+\begin{proof}
+The quotient is $d-b-\tau(p-q)$. Choose $\tau J=\abs J$.
+Its limit as $h\downarrow0$ is $-\abs J$. Strict inequalities make
+the conclusion insensitive to the tie convention at $c$.
+\end{proof}
+\lean{Sky.transverse, cost\_formula, split\_negative, jump\_forbids}
+
+
+
+\pg{A physical line with a certified sign}
+\label{line}
+Remove the common velocity scale and use a spectral line of unit mass
+at $x=k\chi$. For $L=20$ or $200$ set
+\[
+ K_L(x,t)=\sum_{\ell=1}^L (2\ell+1)\,j_\ell'(x)^2\,P_\ell(t).
+\]
+Take $A=K_{200}(28,\cdot)$, $B=K_{20}(28,\cdot)$, $c=19/20$ and
+$h=10^{-5}$. No frequency, cosine or angle is fitted to observed data.
+
+\begin{theorem}[Signed certificate]
+For these exact parameters the unit contrast $v_1$ has variance
+\[
+ S(28)=d-b-p+q<-\frac{219}{10000}.
+\]
+The restriction orthogonal to monopole and dipole templates fails
+the PSD test.
+\end{theorem}
+The proof follows in the next two sections. The table gives independent
+numerical values from \code{results/line.csv}.
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Quantity & Argument & Value\\
+\midrule
+$d$ & $1$ & $0.33212755465$\\
+$b$ & $0.9999800$ & $0.33107676649$\\
+$p$ & $0.9500005$ & $0.00907086680$\\
+$q$ & $0.9499805$ & $-0.01388895345$\\
+\midrule
+$d-b$ & & $0.00105078816$\\
+$p-q$ & & $0.02295982025$\\
+$S(28)$ & & $-0.02190903209$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The near pair is separated by $2\arcsin\sqrt h\simeq0.3624^\circ$.
+The negative value is about $6.6\%$ of the diagonal. An overall
+nonzero common row factor preserves its sign. Unequal nonzero factors
+preserve indefiniteness by congruence, while the appropriate nuisance
+templates and contrast must then be transformed with care.
+\lean{Sky.verified\_signal, witness, invalid, perturbed}
+
+\pg{The derivative certificate}
+\label{series}
+For $\ell\ge1$ put $D_{\ell,0}=1$ and
+$D_{\ell,n+1}=2(n+1)(2\ell+2n+3)D_{\ell,n}$. The
+\href{https://dlmf.nist.gov/10.53\#E1}{spherical Bessel series}
+and the derivative used in our test are
+\begin{align*}
+ j_\ell(x)&=\frac1{(2\ell+1)!!}
+     \sum_{n\ge0}\frac{(-1)^n x^{\ell+2n}}{D_{\ell,n}},\\
+ j_\ell'(28)&=\frac{28^{\ell-1}}{(2\ell+1)!!}
+     \sum_{n\ge0}\frac{(-784)^n(\ell+2n)}{D_{\ell,n}} .
+\end{align*}
+\topic{Justifying the derivative}
+On $(-32,32)$ majorize the differentiated terms by replacing $x$
+by $32$ and dropping signs. From $n=64$ on, the majorant ratio is
+\[
+ \frac{1024}{2(n+1)(2\ell+2n+3)}
+ \frac{\ell+2n+2}{\ell+2n}\le\tfrac12 .
+\]
+This gives uniform summability. The original series converges at
+zero, so differentiation of the sum on the interval is justified.
+Lean identifies the derivative of the defined series itself.
+
+\topic{Rational enclosure at 28}
+Keep terms $0$ through $64$. Put $D=(2\ell+1)!!D_{\ell,64}$ and
+let $N/D$ be the resulting partial derivative. The tail after term
+64 has magnitude at most that of term 64 by a geometric sum. Thus
+\[
+ \abs{D j_\ell'(28)-N}\le E,\qquad E=28^{\ell-1}784^{64}(\ell+128).
+\]
+This absolute bound is valid through the cancellation of large
+alternating terms. Integer numerator updates store positive and
+negative accumulators separately.
+\lean{Sky.differential, spherical\_derivative, remainder\_norm, series\_error}
+
+\pg{Angular arithmetic and directed rounding}
+\label{integer}
+The exact cosines $q_0,r,s$ have numerators $1999960$, $1900001$,
+$1899961$ over $F=2000000$. The recursion
+\[
+ (\ell+1)P_{\ell+1}(t)=(2\ell+1)tP_\ell(t)-\ell P_{\ell-1}(t)
+\]
+starts at $P_0=1$, $P_1=t$. At degree $\ell$, $L_\ell=F^\ell\ell!$
+is a common denominator. Define the integer
+\[
+ C=L_\ell\bigl(1-P_\ell(q_0)-P_\ell(r)
+               +\mathbf1_{\{\ell\le20\}}P_\ell(s)\bigr).
+\]
+For the integers $N,E,D$ of Section~\ref{series}, the contribution
+of this degree to $S(28)$ is bounded above by
+\[
+ U_\ell=\frac{(2\ell+1)\{C N^2+\abs C E(2\abs N+E)\}}{L_\ell D^2}.
+\]
+Indeed, $\abs{(N+e)^2-N^2}\le E(2\abs N+E)$ for $\abs e\le E$.
+The absolute value on $C$ matters for a signed angular factor.
+
+\topic{Checking the strict inequality}
+For each degree round $10^9 U_\ell$ upward using negated integer
+division. The Lean kernel checks that the sum of the 200 rounded
+integers is less than $-21900000$. Together with the two preceding
+bounds this proves the claimed strict inequality.
+
+A separate Python run uses the binomial Rodrigues expression for
+$P_\ell$, exact rational arithmetic and an 85-digit differentiation
+of $\sqrt{\pi/(2x)}J_{\ell+1/2}(x)$. The integer total in
+\code{certificate.csv} is $-21908878$. Floating point output is
+provided as a cross-check only. The kernel decision does not import
+any of these files.
+\lean{Sky.leg\_exact, angular\_exact, charge\_valid, total\_negative, total\_valid}
+
+
+
+\pg{From one frequency to an interval}
+\label{band}
+Let $S(x)$ use the fixed four directions of Section~\ref{line}
+and the two caps at frequency $x$. Since the derivative series are
+continuous near 28 and the angular sum is finite, there exists
+$\delta>0$ such that any $[a,b]\subset(28-\delta,28+\delta)$
+and any continuous $w\ge0$ on that interval satisfy
+\[
+ \int_a^b S(x)w(x)\,\dd x\le -0.021\int_a^b w(x)\,\dd x .
+\]
+This is the formal statement. Positive total weight makes the left
+side strictly negative. Additional power elsewhere can change the sign.
+
+\topic{An explicit analytic width}
+Here is a separate estimate using the
+\href{https://dlmf.nist.gov/10.60\#E7}{plane-wave expansion}.
+In complex $L^2$ on the unit sphere with probability area measure
+let $F_n(x)(u)=(u\cdot n)\exp(\ii x u\cdot n)$.
+Differentiating the plane-wave coefficients multiplies $j_\ell'$
+by a phase of unit modulus. The inner product of projections of
+$F_n,F_m$ on degrees $1,\ldots,L$ is $K_L(x,n\cdot m)$.
+
+The uniform distribution of $u\cdot n$ on $[-1,1]$ gives
+$\norm{F_n}=1/\sqrt3$ and $\norm{\partial_x F_n}=1/\sqrt5$.
+Orthogonal projection is contractive. The product rule bounds each
+kernel derivative by $2/\sqrt{15}$. Thus
+\[
+ \abs{S(x)-S(28)}\le \frac{8}{\sqrt{15}}\abs{x-28}.
+\]
+For $\abs{x-28}\le 0.0004$ this costs less than $0.0009$. Even
+$\abs{x-28}\le0.005$ retains $S(x)<-0.01$. These explicit widths
+use harmonic analysis beyond the Lean continuity proof.
+\lean{Sky.testLine\_negative, open\_test, broadband}
+
+\pg{Numerical behavior across frequencies}
+\label{scan}
+\begin{center}\includegraphics[width=\linewidth]{frequency.pdf}\end{center}
+\capnote{The plot uses 1,601 samples at spacing 0.05. Uniform caps are
+controls. The signed contrast uses the same orientation at every frequency.}
+
+The computed zeros bracketing 28 are near $17.8359$ and $36.9660$.
+This numerical observation carries no claim of root isolation.
+Uniform top-hat powers of half-width $a$, with unit integral and
+center 28, give the following averages.
+\begin{center}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$a$ & $0.005$ & $1$ & $4$ & $8$ & $20$\\
+\midrule
+Mean $S$ & $-0.021909$ & $-0.020781$ & $-0.014626$ & $-0.010434$ & $-0.003765$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The 96- and 128-node Gauss--Legendre estimates differ by less than
+$5\times10^{-13}$ in each of the 12 cases in \code{bands.csv}.
+This check measures quadrature agreement. The certified line and
+the analytic bound in Section~\ref{band} supply the sign guarantees.
+
+\pg{Two collapsing clusters}
+\label{cloud}
+We now quantify the worst possible amplification. Partition the
+coefficients as $u\in\R^m$ and $v\in\R^n$, with $N=m+n$.
+Write the blocks as $L,R,M$, with $M$ the cross block. Put
+\[
+ d=A(1),\qquad c_0=(A(c)+B(c))/2,\qquad J=A(c)-B(c).
+\]
+Suppose $\abs{c_0}\le d$, within-block entries differ from $d$ by
+at most $\varepsilon$, and $\abs{M_{ij}-c_0}\le\varepsilon+\abs J/2$.
+These bounds hold in shrinking clouds about two axes with dot product
+$c$ for continuous branches and $\varepsilon\to0$. For the common
+shell $A$ and $B$ are PSD, with $B(1)\le A(1)$, which supplies the
+center bound through their two-point minors.
+
+\begin{theorem}[Universal loss]
+For $Q=u^\top L u+v^\top R v+2u^\top M v$,
+\[
+ Q\ge -\left(\varepsilon+\frac{\abs J}{4}\right)
+ N(\norm u_2^2+\norm v_2^2).
+\]
+No centering of the coefficients is required.
+\end{theorem}
+\begin{proof}
+The constant-block quadratic form is nonnegative by $\abs{c_0}\le d$.
+Write $U=\norm u_1$, $V=\norm v_1$. Absolute summation gives
+\[
+ Q\ge-\varepsilon(U+V)^2-\abs J UV .
+\]
+Now $4UV\le(U+V)^2\le N(\norm u_2^2+\norm v_2^2)$.
+\end{proof}
+Only the two-cluster regime is controlled here. A general catalog
+with many boundaries does not follow from this estimate.
+\lean{Sky.anchor, bil\_variation, Cloud.lower, Cloud.universal}
+
+\pg{Sharpness with distinct positions}
+\label{sharp}
+Take $N=4m$. For $z_i>0$ form a copy of the quartet with
+$h_i=z_i^2$. On each use the coefficients of $v_\tau$ divided by
+$\sqrt m$. The complete vector has squared norm one. For two
+absolute heights $z,w$, write
+\[
+ T_a(z,w)=a\sqrt{1-z^2}\sqrt{1-w^2}+zw .
+\]
+When the two cross-pair signs are on opposite sides of the cutoff
+and both within-cluster cosines are high, the interaction of the
+two unscaled quartets is
+\begin{align*}
+ D_\tau(z,w)={}&A(T_1(z,w))-A(T_1(z,-w))\\
+ &-\tau\{A(T_c(z,w))-B(T_c(z,-w))\}.
+\end{align*}
+The Rayleigh quotient is $m^{-1}\sum_{i,j}D_\tau(z_i,z_j)$.
+
+\begin{theorem}[Attainable leading constant]
+For every $s<\abs J$, every $m\ge1$ and every height cap $\eta>0$,
+there are $4m$ distinct directions of absolute height below $\eta$
+with quotient strictly below $-ms$.
+\end{theorem}
+\begin{proof}
+Section~\ref{quad} gives a common height $z$ with $D_\tau(z,z)<-s$.
+The threshold comparisons are strict, so a small open square about
+$(z,z)$ preserves all comparisons and this bound. Pick $m$ distinct
+positive heights in its common interval. The sign of the second
+coordinate distinguishes the two clusters by being positive on just
+one. Absolute height and its sign recover the remaining labels.
+Summing $m^2$ inequalities proves the assertion.
+\end{proof}
+Thus the worst leading term in Section~\ref{cloud} is sharp for
+$4\mid N$. On the line at 28, the same construction near the
+certified $h$ yields less than $-0.0219m$ with $\tau=1$, hence
+defeats any fixed finite diagonal load for sufficiently large $m$.
+\lean{Sky.decode, good\_square, sharp, line\_family, arbitrary\_load}
+
+
+
+\pg{A smaller bound on a line of sight angles}
+\label{nested}
+For two small arcs along the same great circle, place all coordinates
+of the first arc to the left of the second, with all separations
+between zero and $\pi$. If the angular threshold is $\alpha$, a
+cross-pair is close exactly when $\theta_j-\phi_i\le\alpha$.
+Its zero--one mask $M$ has nested rows. This geometry excludes
+the transverse checkerboard.
+
+\begin{theorem}[Centered nested mask]
+Let $0\le M_{ij}\le1$ with every pair of rows ordered componentwise.
+If $\sum u_i=\sum v_j=0$, then
+\[
+ \abs{u^\top Mv}\le\frac{\norm u_1\norm v_1}{4},\qquad
+ \abs{2J u^\top Mv}\le\frac{N\abs J}{8}
+     (\norm u_2^2+\norm v_2^2).
+\]
+\end{theorem}
+\begin{proof}
+Any row difference takes values in $[0,1]$ or $[-1,0]$.
+Subtract the midpoint before pairing with $v$. The entries of $Mv$
+then have diameter at most $\norm v_1/2$. Center that range before
+pairing with $u$. The second estimate follows by Cauchy--Schwarz.
+\end{proof}
+These constants are attained for a $2\times2$ mask with just one
+close pair, using normalized centered signs on each side. On a
+great circle take angles $-\eta,\eta$ and
+$\alpha+\eta,\alpha+3\eta$ with sufficiently small $\eta>0$.
+The nearest pair has separation $\alpha$ and the other three exceed it.
+A small common inward displacement of the second arc avoids equality.
+
+The constant parts of the cluster blocks disappear on this centered
+subspace. The jump term has half the worst transverse size. The
+centering assumption is essential to the argument.
+\lean{Sky.row\_gap, nested\_threshold, nested\_bound, nested\_jump}
+
+\pg{Heterogeneous measurement errors}
+\label{precision}
+Suppose positive independent standard deviations $\sigma_i$ and
+$\tau_j$ are available for the left and right clusters. Let
+\[
+ P=\sum_i\sigma_i^{-2},\quad R=\sum_j\tau_j^{-2},\quad
+ X=\sum_i\sigma_i^2u_i^2,\quad Y=\sum_j\tau_j^2v_j^2 .
+\]
+The letter $R$ here denotes a precision sum. The signal and noise
+must be expressed in the same units. Cauchy--Schwarz gives
+$U^2\le PX$ and $V^2\le RY$ in the notation of Section~\ref{cloud}.
+
+\begin{theorem}[Two sufficient tests]
+Under the entry bounds of Section~\ref{cloud}, either condition below
+ensures $Q+X+Y\ge0$ for every contrast.
+\begin{enumerate}
+\item $(\varepsilon+\abs J/4)(P+R)\le1$.
+\item Both $1-\varepsilon P$ and $1-\varepsilon R$ are nonnegative and
+\[
+ (2\varepsilon+\abs J)^2 P R\le
+   4(1-\varepsilon P)(1-\varepsilon R).
+\]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For the first bound use $(U+V)^2\le(P+R)(X+Y)$.
+For the second retain the cross term. The lower bound becomes
+\[
+ (1-\varepsilon P)X+(1-\varepsilon R)Y
+       -(2\varepsilon+\abs J)\sqrt{PRXY}.
+\]
+It is nonnegative by the arithmetic--geometric mean inequality.
+\end{proof}
+In the collapse limit the second test reads $\abs J\sqrt{PR}\le2$.
+Equal group sizes and common noise recover the sharp leading variance
+$N\abs J/4$. This does not imply necessity for an observed catalog.
+A failure of either sufficient test calls for a direct eigenvalue
+calculation or a conservative global kernel.
+\lean{Sky.weighted\_total, Cloud.weighted\_safe, Cloud.product\_safe}
+
+
+
+\pg{What smoothing cannot fix}
+\label{rigid}
+A natural modification replaces the abrupt switch by a smooth blend.
+There is a stronger obstruction when the high branch is a polynomial.
+
+\begin{theorem}[Finite rigidity]
+Let $A$ be a real polynomial of degree at most $H$ and
+$K:[-1,1]\to\R$ agree with $A$ on $(c,1]$, with $-1<c<1$.
+If every matrix $K(n_i\cdot n_j)$ on at most $2H+3$ directions
+is PSD, then $K=A$ throughout $[-1,1]$.
+\end{theorem}
+Continuity of the altered part is unnecessary. For a smooth blend
+$K=B+R(A-B)$ with $R=1$ on an alignment cap, any genuine change
+has a witness of size at most 403 when $H=200$. The bound is an
+upper bound on witness size. It asserts neither minimality nor a
+useful numerical condition number.
+
+\topic{A local linear relation}
+Place points on a great circle using
+\[
+ n(s)=\left(\frac{1-s^2}{1+s^2},\frac{2s}{1+s^2},0\right).
+\]
+For any direction $y$, including directions outside the circle,
+\[
+ F_y(s)=(1+s^2)^H A(n(s)\cdot y)
+\]
+is a polynomial of degree at most $2H$. Each monomial of degree $k$
+becomes a numerator of degree at most $2k$ times $(1+s^2)^{H-k}$.
+Choose $2H+1$ distinct real nodes $s_i$. Lagrange interpolation at
+$x$ gives, with cardinal polynomials $L_i$,
+\[
+ A(n(x)\cdot y)=\sum_i w_i A(n(s_i)\cdot y),\qquad
+ w_i=\frac{(1+s_i^2)^H}{(1+x^2)^H} L_i(x).
+\]
+The same weights work for every $y$. That independence is the
+reason one extra probe suffices.
+\lean{Sky.lift\_bound, lift\_eval, prediction, angular\_poly}
+
+\pg{Transporting an exact local relation}
+\label{prop}
+\begin{proof}[Proof of finite rigidity]
+For a target $p=n(x)$ and nodes $U_i=n(s_i)$ define
+\[
+ E(y)=K(p\cdot y)-\sum_i w_i K(U_i\cdot y).
+\]
+If all mutual dot products within the target and nodes exceed $c$,
+interpolation gives $E(p)=E(U_i)=0$. For any probe $y$, the
+quadratic form on the nodes, target and probe with coefficients
+$-a w_i,a,1$ equals
+\[
+ K(1)+2aE(y)+a^2\left(E(p)-\sum_i w_i E(U_i)\right).
+\]
+The expression is affine in $a$. Nonnegativity for every $a$ forces
+$E(y)=0$. If $K$ also agrees with $A$ between the nodes and the
+probe, agreement follows between the target and the probe.
+
+Fix $y=n(-1)$ and set $\rho=(1-c)/4$. By direct evaluation
+\[
+ n(s)\cdot n(t)=1-\frac{2(s-t)^2}{(1+s^2)(1+t^2)}>c
+ \quad\text{for }\abs{s-t}\le2\rho .
+\]
+The last inequality uses $(1-c)^2/2<1-c$. Agreement with this
+probe holds on $[-1,-1+\rho]$. Choose the nodes in the interior
+of this interval. Every target in the next interval of length
+$\rho$ satisfies the local comparisons, hence agrees with the probe.
+Marching in this way covers $[-1,1]$ in finitely many steps.
+
+Finally $n(s)\cdot n(-1)$ runs continuously from $1$ to $-1$.
+Coincident indices in a test can be merged by adding coefficients.
+This proves the assertion for distinct directions as well.
+\end{proof}
+\lean{Sky.zero\_row, propagate, march, rigidity, finite\_witness, plateau\_witness}
+\capnote{The proof uses finite exact tests. In a floating point calculation high-degree
+interpolation on short arcs can be extremely ill-conditioned.}
+
+\pg{How much change does a quartet need?}
+\label{edit}
+Return to the matrix on page~\pageref{quad}. Add a common variance
+$\nu\ge0$ to each diagonal, preserve both within-group blocks and
+allow the four cross entries to change independently. Their symmetric
+counterparts change with them. Put
+\[
+ D=d+\nu,\quad S=p+q,\quad T=p-q,\quad
+ e_+=\clippos{\abs S-D-b},\quad e_-=\clippos{\abs T-D+b},
+\]
+where $\clippos{x}=\max(0,x)$. Assume $d\ge\abs b$.
+
+\begin{theorem}[Joint repair frontier]
+The smallest possible maximum absolute cross-entry edit restoring
+PSD is $(e_++e_-)/2$. With all entries fixed, the smallest added
+diagonal variance is
+\[
+ \nu_*=\max(0,\abs{p+q}-(d+b),\abs{p-q}-(d-b)).
+\]
+\end{theorem}
+\begin{proof}
+For exchange-symmetric cross entries $(x,y,y,x)$ the four Walsh
+vectors give eigenvalues $D+b\pm(x+y)$ and $D-b\pm(x-y)$.
+For an arbitrary repair $(x,y,z,t)$, the same four quadratic
+tests require the averaged entries
+$X=(x+t)/2$, $Y=(y+z)/2$ to satisfy
+\[
+ \abs{X+Y}\le D+b,\qquad \abs{X-Y}\le D-b .
+\]
+Averaging cannot increase the largest edit. For real $a,b'$,
+$\abs{a+b'}+\abs{a-b'}=2\max(\abs a,\abs{b'})$.
+Apply this to $X-p$ and $Y-q$. The optimal sum and difference
+are independent clips of $S,T$ into the two displayed intervals.
+Inverting the transform gives a feasible symmetric repair that
+attains the lower bound. Setting the edit to zero gives $\nu_*$.
+\end{proof}
+\lean{Sky.walsh, block\_iff, load\_iff, radius\_iff, joint\_frontier}
+
+
+
+\pg{The numerical repair frontier}
+\label{figedit}
+\begin{center}\includegraphics[width=\linewidth]{frontier.pdf}\end{center}
+\capnote{The marks minimize the largest edit using only necessary sign tests for
+PSD. The line gives the analytic optimum, with feasibility checked using
+the four eigenvalues. Both axes are in normalized variance units.}
+
+On the certified quartet only the difference constraint is active at
+zero loading. The original values $p=0.00907087$ and $q=-0.01388895$
+move to $-0.00188365$ and $-0.00293444$ in one optimal repair.
+Each moves by about $0.01095452$. The diagonal-only alternative
+costs about $0.02190903$ per object.
+
+The strict certificate implies the necessary condition
+$\nu+2e>0.0219$ for any feasible repair with maximum edit $e$.
+The line ends at the computed diagonal threshold. A zero eigenvalue
+at the endpoint is allowed for a covariance. A numerical likelihood
+requiring a nonsingular matrix needs an additional margin.
+
+The independent linear programs impose all 16 sign tests, keep
+four separate cross variables and minimize an auxiliary edit bound.
+Their optima match the formula within $10^{-9}$ on 2,048 synthetic
+blocks, including singular within-block cases, and nine loadings of
+the line fixture. These are tests of a relaxation with a separately
+verified feasible construction.
+\lean{Sky.fixed\_cost, certificate\_cost}
+
+\pg{A positive way to limit the tail}
+\label{taper}
+Let $D=C^{(20)}$ and $T=C^{(200)}-D$. Given a PSD matrix $G$
+with unit diagonal, use
+\[
+ C_{\rm tap}=D+T\circ G .
+\]
+Indeed, if $T$ and $G$ are Gram matrices of $f_i$ and $g_i$,
+the product is the Gram matrix of $f_i\otimes g_i$.
+The diagonal is unchanged. A simple global implementation mixes
+partition masks with nonnegative weights summing to one. A partition
+mask is the Gram matrix of the unit vectors encoding membership.
+Ensure that no block contains a pair designated as far.
+
+\begin{theorem}[Sharp local retention]
+On the quartet of Section~\ref{quad}, let the two far entries of a
+PSD mask vanish and keep diagonal entries one. The greatest possible
+minimum of the four close mask entries is $1/2$. At that optimum
+all four are $1/2$.
+\end{theorem}
+\begin{proof}
+Apply the mask to the signs $(1,-1,-1,1)$. The quadratic form is
+$4-2\sum_{\rm close}G_{ij}$, counting each edge once. Thus their
+sum is at most two. Average the partition masks for
+$\{1,2\}\mid\{3,4\}$ and $\{1,3\}\mid\{2,4\}$. Every close edge
+occurs once and the two far edges never occur. Equality forces each
+of the four entries to equal half.
+\end{proof}
+The theorem concerns a PSD mask for arbitrary Gram tails.
+A particular physical tail can permit less modification. Local
+edits on overlapping quartets need not agree. For a production
+catalog, design the features or partitions globally and test the
+resulting accuracy. A common cap remains a simple reference.
+\lean{Sky.taper\_positive, mask\_total, mask\_half, retain\_iff, mask\_unique}
+
+\pg{An independent wide-angle calculation}
+\label{window}
+For radii $r_i,r_j$, cosine $\mu$ and
+$D^2=r_i^2+r_j^2-2r_i r_j\mu$, the \flip\
+\href{https://github.com/corentinravoux/flip/blob/\fliprev/flip/covariance/analytical/carreres23/generator.py}{Carreres23 generator}
+uses the window
+\[
+ W=\frac{\mu}{3}\left[j_0(kD)-2j_2(kD)\right]
+       +j_2(kD)\frac{r_i r_j(1-\mu^2)}{D^2}.
+\]
+The diagonal limit is $1/3$. The window includes the monopole.
+To compare the positive-degree sums we evaluate
+\[
+ W_{\ge1}=W-j_0'(kr_i)j_0'(kr_j)
+\]
+with the same quadrature. A mismatch in convention here affects
+even the limit of arbitrarily high angular degree.
+
+\topic{Why this is a useful independent reference}
+The plane-wave inner product in Section~\ref{band} can instead
+be evaluated by integrating $u_a u_b e^{\ii k u\cdot\Delta r}$
+over the unit sphere. The rotational tensor has transverse
+coefficient $(j_0+j_2)/3$ and longitudinal coefficient $(j_0-2j_2)/3$
+from the degree-zero and degree-two projections. Contracting with
+$n_i,n_j$ yields $W$. Only two Bessel orders appear. This is also
+a derivation of the common diagonal limit.
+
+\topic{Normalization and inputs}
+For each public \code{tt} or \code{mm} input, use all 1,000 wavenumbers,
+from $0.0005$ to $1$ in $h_{\rm cos}/\mathrm{Mpc}$, in their original
+order. Multiply the trapezoidal integration weights by
+\[
+ \frac{(100 f\sigma_8)^2 P(k)}{2\pi^2},\qquad f\sigma_8=0.43081883535941334.
+\]
+Both files provide positive test spectra. In particular \code{mm}
+is a stress input to this velocity window. We make no assumption
+that matter and velocity spectra are interchangeable physical models.
+\capnote{For context see \ar{2303.01198}{Carreres et al.} and
+\ar{2501.16852}{Ravoux et al.} The precise reference here is the pinned generator.}
+
+
+
+\pg{Redshift and threshold fixtures}
+\label{bench}
+The file \code{benchmark.csv} evaluates a fixed-time window versus
+distance. To make the distance grid reproducible, we use a flat
+$\Omega_m=0.3$ background with
+\[
+ r(z)=2997.92458\int_0^z
+      \frac{\dd u}{\sqrt{0.3(1+u)^3+0.7}}\quad [\sta] .
+\]
+This is the flat line-of-sight distance in the convention of
+\ar{astro-ph/9905116}{Hogg}. No redshift-dependent growth or magnitude
+prefactor is fitted. The table includes the inclusive window, removed
+monopole, adjusted reference, both caps and the switch.
+
+There are ten equal-redshift pairs from $0.005$ to $0.06$ and nine
+unequal pairs with the first redshift fixed at $0.02$. Fourteen
+cosines and two power files give $19\times14\times2=532$ cases.
+We switch using the recorded cosine, including exact equality.
+
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$\mu$ & Full, adjusted & Degree 20 & Switched\\
+\midrule
+$0.949999$ & $35665.7152$ & $35486.2257$ & $35486.2257$\\
+$0.950000$ & $35665.9792$ & $35486.4750$ & $35665.9792$\\
+$0.950001$ & $35666.2433$ & $35486.7243$ & $35666.2433$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\capnote{Equal $z=0.03$ and the \code{tt} file, in $\cvel$. The
+one-sided jump is visible despite the tiny angular step.}
+
+The largest absolute uniform-200 discrepancy across all 532 cases
+is below $5.76\times10^{-8}\,\cvel$. The largest switched discrepancy
+is $582.23\,\cvel$ on the \code{mm} fixture at $z_1=z_2=0.06$,
+$\mu=0.949999$. This is a comparison on a prescribed finite
+wavenumber grid, with coincident equal-redshift diagonals evaluated
+from the analytic $1/3$ limit.
+
+\pg{A catalog that passes}
+\label{catalog}
+Use the 518 rows and the columns \code{ra}, \code{dec} and
+\code{rcom\_zobs} of the public
+\href{https://github.com/corentinravoux/flip/blob/\fliprev/flip/data/data_velocity.parquet}{FLIP velocity fixture}.
+The radii run from $59.92$ to $118.76\,\sta$. Of 133,903
+unordered off-diagonal pairs, 128,636 use the low cap. The nearest
+off-diagonal cosine to the threshold is about $1.16\times10^{-6}$
+away. All signals below have the monopole removed and no added noise.
+
+\begin{center}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Power & Method & $\lambda_{\min}$ & Projected & RMS error & Max error\\
+\midrule
+\code{tt}& Full &78.012&78.013&0&0\\
+& 200 &78.012&78.013&$<10^{-8}$&$<10^{-7}$\\
+& 20 &27.263&27.264&68.75&4955.28\\
+& Switch &77.895&77.896&19.52&240.32\\
+\midrule
+\code{mm}& Full &566.084&566.089&0&0\\
+& 200 &566.084&566.089&$<10^{-8}$&$<10^{-7}$\\
+& 20 &82.108&82.115&234.43&21250.15\\
+& Switch &566.005&566.011&43.77&569.62\\
+\bottomrule
+\end{tabular}
+\end{center}
+\capnote{Units $\cvel$. Projected values are minima on the orthogonal
+complement of the constant and three Cartesian direction columns.
+RMS uses off-diagonal entries. The maximum includes the diagonal.}
+
+Both switched matrices are positive definite. The comparison with a
+uniform cap matters because degree 20 alone also changes the diagonal.
+For example, under \code{tt} the average diagonal goes from
+$67515.96$ to $64132.97\,\cvel$ with a uniform cap of 20.
+
+A positive minimum eigenvalue here is direct evidence about these
+two matrices. It does not bound the bias of a fitted parameter.
+The next experiment changes the geometry on purpose while preserving
+the numerical integration convention.
+
+\pg{A catalog designed to fail}
+\label{cluster}
+Take $m$ absolute heights $z_i=\sqrt{10^{-9}}(1+i/25600)$ for
+$i=0,\ldots,m-1$, with $m\le256$, and four positions per height.
+The opposing signs are about 13 arcseconds apart within each cluster.
+Consecutive heights on a given side differ by about $0.000255$
+arcseconds. These tightly packed sites are a mathematical stress test,
+well beyond what should be treated as separate nearby galaxies.
+
+\begin{center}\includegraphics[width=\linewidth]{amplification.pdf}\end{center}
+\capnote{The \code{tt} file at two common radii. Dots show
+$\sqrt{-v^\top C v}$ for one unit contrast. A smaller noise standard
+deviation leaves this contrast negative. Larger noise may leave a
+different contrast negative. Curves connect the tested sizes.}
+
+At the smaller radius the jump is $154.973\,\cvel$.
+Two examples from the \code{tt} file show how a positive noise
+contribution can fail to restore a positive variance.
+\begin{center}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Radius & $N$ & Uniform 200 & Switch & Noise $\sigma$ & Switch $+\sigma^2$\\
+\midrule
+80 &584& $0.61$ & $-22625.42$ &150& $-125.42$\\
+160&512& $2.28$ & $-44415.04$ &200& $-4415.04$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\capnote{Radii in $\sta$, noise standard deviation in $\vunit$ and
+variances in $\cvel$. The tables also cover the other power file, a
+third radius and the line fixture.}
+
+
+
+\pg{Relation to the literature}
+\label{prior}
+\role{Spherical kernels.}
+The nonnegative coefficient description of continuous isotropic PSD
+kernels goes back to Schoenberg. See \ar{1111.7077}{Gneiting}
+for a modern treatment. Continuity at alignment already forces
+continuity elsewhere by the two-point difference inequality. Our
+four-site construction additionally cancels specified templates,
+exhibits a radial frequency and gives a sharp two-cluster loss.
+
+\role{Hard thresholds.}
+\ar{1108.3325}{Guillot and Rajaratnam} characterize threshold graphs
+preserving positive definiteness of arbitrary positive definite inputs.
+This puts the danger of a binary mask in context. Restriction to the
+tightly constrained family of derivative Bessel kernels calls for
+a separate calculation. Our certified line is one such calculation.
+
+\role{Local agreement and extension.}
+See \ar{1212.3047}{Jorgensen and Niedzialomski} on extension,
+\ar{1802.07092}{Buescu, Paixão and Oliveira} on propagation of regularity,
+and \href{https://dergipark.org.tr/en/pub/cma/article/1942507}{Tian}
+on finite-rank realization and completion. Our argument constructs a
+finite test bound on a sphere by interpolation. It avoids any
+regularity assumption on the modification away from the near cap.
+
+\role{Corrections.}
+\href{https://doi.org/10.1016/0024-3795(88)90223-6}{Higham}
+studies nearest PSD approximation, including the Frobenius norm.
+The fixed-block maximum-entry problem here has a separate objective.
+The Gram taper uses standard covariance tapering principles, as in
+\href{https://doi.org/10.1198/016214508000000959}{Kaufman,
+Schervish and Nychka}. Its half-retention value uses the four-site
+geometry.
+
+\role{Priority.}
+The accompanying search record distinguishes these antecedents
+from the specific certificate and sharp statements. An indexed
+literature and code search cannot establish global priority.
+
+\pg{What was checked and what remains open}
+\label{verification}
+\role{Machine-checked.}
+The \code{Sky} library has 33 source modules and 161 named results.
+It checks the spherical directions, derivative series, integer
+certificate, a nonzero frequency interval, the cloud bounds,
+arbitrarily large distinct configurations, finite rigidity and local
+repair. For finite rigidity the Lean test is a specified quadratic
+form on $2H+1$ nodes plus target and probe. The expansion above
+identifies it with the indicated matrix test.
+
+\role{Analytic inputs.}
+The physical convention, harmonic addition and plane-wave formulas,
+the explicit bandwidth estimate and the likelihood interpretation
+are given on paper. The standard special functions in Lean are
+specified here through their recurrences or power series. No
+equivalence with a floating point library is assumed in the proof.
+
+\role{Executable checks.}
+The Python tests isolate selected pinned functions by syntax tree
+after checking source hashes. They use the pair integrator, its
+helpers, pair indexing and the velocity coefficient. The driver
+reimplements batching, diagonal assembly and the monopole adjustment.
+It runs neither a full FLIP inference nor a CCL production solver.
+The catalog Gram calculation uses a backward ratio iteration, checked
+at sampled entries against direct derivatives and globally against
+the independent wide-angle formula.
+
+\role{Practical recommendation.}
+Use the wide-angle window or a common degree as the regression
+reference. Inspect projected and unprojected eigenvalues alongside
+entry errors. If a tail mask is needed, choose globally consistent
+features. A fixed nuisance floor cannot protect all geometries.
+An interesting next question is the worst error under a prescribed
+minimum angular separation and radial selection function.
+
+\dividerline
+\capnote{The archive includes a pinned Lake manifest, an audit of named theorems,
+per-module proof replay, scripts, SHA-256 input hashes and the eight CSV tables.
+Source links and exact commands are in \code{README.md} and \code{SEARCH.md}.}
+\end{document}
+
