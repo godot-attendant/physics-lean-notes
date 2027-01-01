@@ -1,0 +1,58 @@
+{
+  "scipy": "1.18.1",
+  "numpy": "2.6.0",
+  "trials": [
+    {
+      "degree": 1,
+      "dimension": 2,
+      "nodes": 8,
+      "count": 100,
+      "unique_nodes": 8,
+      "rank": 4,
+      "peak": 1.7320508075688774,
+      "predicted": 1.7320508075688772,
+      "phase_max": 1.3660254037844386,
+      "largest_corner_mode": 0.7886751345948129,
+      "corner_diff": 2.220446049250313e-16
+    },
+    {
+      "degree": 1,
+      "dimension": 3,
+      "nodes": 24,
+      "count": 104,
+      "unique_nodes": 24,
+      "rank": 8,
+      "peak": 3.0,
+      "predicted": 2.9999999999999996,
+      "phase_max": 1.9999999999999998,
+      "largest_corner_mode": 0.6220084679281462,
+      "corner_diff": 4.440892098500626e-16
+    },
+    {
+      "degree": 2,
+      "dimension": 2,
+      "nodes": 18,
+      "count": 100,
+      "unique_nodes": 17,
+      "rank": 9,
+      "peak": 2.3333333333333335,
+      "predicted": 2.3333333333333335,
+      "phase_max": 1.6666666666666667,
+      "largest_corner_mode": 0.8872983346207417,
+      "corner_diff": 1.3322676295501878e-15
+    },
+    {
+      "degree": 2,
+      "dimension": 3,
+      "nodes": 81,
+      "count": 104,
+      "unique_nodes": 73,
+      "rank": 27,
+      "peak": 5.444444444444459,
+      "predicted": 5.4444444444444455,
+      "phase_max": 3.2222222222222228,
+      "largest_corner_mode": 0.7872983346207417,
+      "corner_diff": 3.2862601528904634e-14
+    }
+  ]
+}

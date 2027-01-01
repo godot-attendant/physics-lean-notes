@@ -2,7 +2,7 @@
 
 Independent working papers on theoretical and computational physics, with Lean 4 proofs and small experiments that test the models against numerical calculations.
 
-**3 studies** · **114 proof modules** · **702 audited statements** · Lean and mathlib 4.36.0
+**4 studies** · **121 proof modules** · **732 audited statements** · Lean and mathlib 4.36.0
 
 [Reproduction guide](REPRODUCE.md) · [Integrity and replay checker](verify.py) · [Checksums](SHA256SUMS)
 
@@ -26,16 +26,22 @@ Each title opens a study guide. Each **Scope** link compares the result with ear
 | --- | --- | --- |
 | **[Light from an unresolved halo](hidden-halo/)** <br> [PDF](hidden-halo/paper/main.pdf) · [Scope](hidden-halo/POSITION.md) | For a capped radial profile with specified slope inequalities, determine all second moments compatible with an enclosed mass. | [Lean](hidden-halo/Halo/Range.lean) · [231 statements](hidden-halo/Audit.lean) <br> [Three pixel scales](hidden-halo/APERTURE.md) |
 
+## Discretization and transport
+
+| Study | Result in its model | Evidence |
+| --- | --- | --- |
+| **[Between mixed quadrature points](mixed-grid-extrema/)** <br> [PDF](mixed-grid-extrema/paper/main.pdf) · [Scope](mixed-grid-extrema/POSITION.md) | Sharp excursions for tensor degrees one and two. A bilinear field passes eight strict sample checks and reaches 1.3 at a vertex. | [Lean](mixed-grid-extrema/CellGrid/Sharp.lean) · [30 statements](mixed-grid-extrema/Audit.lean) <br> [Vertex test](mixed-grid-extrema/tests/vertex.py) |
+
 ## Reproduce one result
 
 Run the first command from this checkout with Python 3.10 or later. It checks the distributed files and recorded audits. The remaining commands require [Elan](https://github.com/leanprover/elan) and Git and perform a fresh Lean check in the chosen study.
 
 ```sh
 python -B verify.py
-cd thermal-discrimination
+cd mixed-grid-extrema
 lake exe cache get
 cd ..
-python -B verify.py --lean --jobs 2 thermal-discrimination
+python -B verify.py --lean --jobs 2 mixed-grid-extrema
 ```
 
 ## Reading the results

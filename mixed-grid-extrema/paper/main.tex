@@ -1,0 +1,378 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[left=25mm,right=25mm,top=27mm,bottom=25mm,headheight=17pt,headsep=7mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype,graphicx,booktabs,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{102B40}
+\definecolor{sea}{HTML}{006B70}
+\definecolor{muted}{HTML}{47637A}
+\definecolor{blue}{HTML}{1F5183}
+\definecolor{rust}{HTML}{A53A1C}
+\definecolor{divider}{HTML}{B4C8CE}
+\hypersetup{colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=blue,bookmarksnumbered=true}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.4pt plus .5pt minus .4pt}
+\setlength{\emergencystretch}{1em}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{4pt plus 1pt}
+\setlength{\belowdisplayshortskip}{5pt plus 2pt}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{.45pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{divider}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\sffamily\small\bfseries\color{sea}\shorttitle}
+\fancyhead[R]{\sffamily\small\color{muted}RESEARCH NOTE\quad /\quad \subject}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}Independent working paper\quad $\cdot$\quad \versiondate}
+\fancyfoot[R]{\sffamily\small\bfseries\color{ink}\thepage}
+\newcommand{\code}[1]{{\small\ttfamily #1}}
+\newcommand{\topic}[1]{\par\smallskip{\sffamily\bfseries\color{sea}#1}\par\nobreak}
+\newcommand{\dividerline}{\par\noindent{\color{divider}\rule{\linewidth}{.5pt}}\par}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\newcommand{\lean}[1]{\par\smallskip\noindent{\raggedright\footnotesize\color{muted}\sffamily Lean 4\quad\ttfamily #1\par}}
+\newcommand{\drafttitle}[3]{\pdfbookmark[0]{#1}{title}%
+{\sffamily\small\bfseries\color{sea}#2}\par\medskip
+{\fontsize{23}{26}\selectfont\bfseries\color{ink}#3\par}
+\smallskip{\sffamily\small\color{muted}Prepared for godot-attendant\quad /\quad AI-assisted draft\quad /\quad \versiondate}\par\medskip}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\versiondate}{1 January 2027}
+\raggedbottom
+
+\newcommand{\shorttitle}{Hidden phase excursions}
+\newcommand{\subject}{GEOPHYSICAL TRANSPORT}
+\newcommand{\base}{https://github.com/geodynamics/aspect}
+\newcommand{\rev}{e06719a2808c149593cfbe05b0d5e9fc60381faf}
+\newcommand{\src}[2]{\href{\base/blob/\rev/source/simulator/helper_functions.cc\#L#1}{#2}}
+\newcommand{\ar}[2]{\href{https://arxiv.org/abs/#1}{#2}}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\capnote}[1]{\par\noindent{\raggedright\footnotesize\color{muted}#1\par}}
+\newcommand{\fig}[2]{\par\smallskip\noindent\includegraphics[width=\linewidth]{#1.pdf}\capnote{#2}}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\grid}{\mathcal S}
+\hypersetup{pdftitle={Hidden phase excursions on mixed quadrature grids},pdfsubject={Sharp bounds for tensor-product progress fields in discontinuous Galerkin transport}}
+\begin{document}
+\color{ink}
+
+
+\drafttitle{Hidden phase excursions on mixed quadrature grids}{GEOPHYSICAL TRANSPORT\quad /\quad DISCONTINUOUS GALERKIN METHODS}
+{Hidden phase excursions on mixed quadrature grids}
+
+\topic{Abstract}
+A phase-transition progress field represents a fraction. A bound check can certify every inspected value in a discontinuous finite-element cell while missing a substantial excursion elsewhere. We compute the exact worst excursion for one mixed grid used in geophysical transport. In each tensor product one coordinate uses Gauss--Lobatto nodes and all remaining coordinates use Gauss nodes. The test takes the union over directions.
+
+\fig{corners}{Reference squares. Filled markers are tested locations. The open markers at all four vertices are absent from both sample sets. The pale guide lines indicate Gauss coordinates.}
+
+Let $u$ have degree at most $p$ in each of $d$ coordinates, with $p=1,2$ and $d=2,3$. If all sampled values lie in $[0,1]$, the largest possible excursion past either endpoint anywhere in the cell is exactly
+\[
+ \frac{K_p^{d-1}-1}{2},\qquad K_1=\sqrt3,\quad K_2=\frac73 .
+\]
+The key estimate controls the product of two different one-dimensional interpolation factors. Explicit extremizers attain the bound at a corner. A second quadratic example passes every vertex test as well, yet exceeds $1.18$ in the interior of the square.
+
+\dividerline
+\capnote{Independent research draft. Includes a Lean 4 proof of the sharp constants, supporting inequalities for auxiliary tests, a monomial-basis optimization check and an isolated C++ comparison against pinned ASPECT source. The examples are adversarial polynomials.}
+
+\linespread{1.43}\selectfont
+\pg{Why a progress variable needs a spatial guarantee}
+
+A reaction chain in a mantle phase-transition model can use cumulative progress variables $1\ge\xi_1\ge\xi_2\ge\cdots\ge0$. An intermediate phase has fraction $\xi_i-\xi_{i+1}$. An out-of-range progress field can also affect the endpoint phases $1-\xi_1$ and $\xi_n$.
+
+The discussion in \href{\base/issues/7287}{ASPECT issue \#7287} investigates these difficulties in a transport and reaction calculation. The \href{\base/issues/7287\#issuecomment-7282582954}{maintainer's analysis} distinguishes finite-element oscillations from the reaction solver and recommends a bound-preserving limiter. The subsequent \href{\base/issues/7287\#issuecomment-7312902913}{numerical tests} report small remaining excursions in several runs. \href{\base/pull/7319}{A separate change} addresses validation and clamping.
+
+\topic{The narrower question}
+If a field passes the exact spatial sample checks used in that limiter, what can be inferred about its unobserved values? The difference matters even for coordinatewise linear fields. Their extrema occur at vertices, which would give a complete test if those vertices were sampled.
+
+Our calculation isolates one polynomial on one reference cell. It imposes no assumption about how often a physical solver generates a near-extremizer. We make no diagnosis of the reported runs. Checking every cumulative field separately still leaves the ordering constraints between fields to be verified.
+
+\topic{A precise interpretation}
+The guarantee concerns all points of the cell, including traces. Continuity of the polynomial inside its own cell makes the same supremum relevant arbitrarily close to a corner from the interior. A quantity evaluated only at the tested locations has a different requirement.
+
+\pg{The actual mixed sets}
+
+We use coordinates $[-1,1]$ after the affine change $x=2\hat x-1$ from $[0,1]$. In the inspected \src{1391-L1406}{source revision} each one-dimensional rule has $p+1$ points. Its two sets are
+\[
+\begin{array}{c|c|c}
+ p&G_p\text{ (Gauss)}&L_p\text{ (Lobatto)}\\ \hline
+ 1&\{-1/\sqrt3,1/\sqrt3\}&\{-1,1\}\\
+ 2&\{-\sqrt{3/5},0,\sqrt{3/5}\}&\{-1,0,1\}.
+\end{array}
+\]
+For $d=2,3$ define
+\[
+ \grid_{p,d}=\bigcup_{i=1}^d G_p^{\,i-1}\times L_p\times G_p^{\,d-i}.
+\]
+The \src{1410-L1486}{point-generation loops} take both orientations in the square and three in the cube. The \src{1546-L1569}{trouble-cell decision} uses the extrema over this list. A separate quadrature contributes to the cell mean if the test fires.
+
+\begin{center}
+\begin{tabular}{ccrrr}
+\toprule
+$p$ & $d$ & Tests & Distinct sites & Coefficients\\
+\midrule
+1&2&8&8&4\\
+1&3&24&24&8\\
+2&2&18&17&9\\
+2&3&81&73&27\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The degree-two rules share the coordinate zero. Repeated locations add no inequalities. Even one tensor product determines the polynomial uniquely. Uniqueness establishes that a finite norm bound exists. Its size is the issue here.
+
+\lean{Axis.lean\quad Ends, Nodes.\qquad Tensor.lean\quad mixed2, mixed3.}
+
+\pg{A sharp theorem for the entire cell}
+
+Write $\Q_p$ for the coordinatewise polynomial space of degree at most $p$ on the reference cube. Equivalently, each univariate section obtained by fixing all other coordinates has degree at most $p$. Let $\|F\|_S$ denote the maximum of $|F|$ over a set $S$.
+
+\begin{theorem}[Sharp mixed-grid norm]
+For $p\in\{1,2\}$ and $d\in\{2,3\}$,
+\[
+ \sup_{\substack{F\in\Q_p\\\|F\|_{\grid_{p,d}}\le1}}
+   \|F\|_{[-1,1]^d}=K_p^{d-1},
+ \qquad K_1=\sqrt3,\quad K_2=7/3.
+\]
+Each value is attained by a separable polynomial.
+\end{theorem}
+
+Apply this theorem to $F=2u-1$. A progress field sampled within $[0,1]$ lies throughout the cell in $[-e,1+e]$, with the following optimal $e$.
+\begin{center}
+\begin{tabular}{ccrrr}
+\toprule
+$p$&$d$&Centered norm& Excursion $e$ & Largest progress\\
+\midrule
+1&2&$\sqrt3$&$(\sqrt3-1)/2$&$1.366025\ldots$\\
+1&3&$3$&$1$&$2$\\
+2&2&$7/3$&$2/3$&$5/3$\\
+2&3&$49/9$&$20/9$&$29/9$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In particular a tolerance of $0.1$ cannot be derived from the mixed tests alone in any of the four spaces. The proof first bounds each one-dimensional extrapolation and then selects a favorable orientation of the mixed grid at the evaluation point.
+
+\lean{Sharp.lean\quad Exact2, Exact3, sharp, degree\_one, degree\_two.\\
+Tensor.lean\quad translate.}
+
+\pg{Two one-dimensional interpolation factors}
+
+At symmetric points $\pm s$ with $s>0$, linear interpolation to $x$ uses weights $(1-t)/2,(1+t)/2$ where $t=x/s$. The sum of absolute weights is $\max(1,|t|)$. On adding the middle point $0$, quadratic interpolation uses
+\[
+ \frac{t(t-1)}2,\qquad 1-t^2,\qquad \frac{t(t+1)}2 .
+\]
+The corresponding sum of absolute weights as a function of $v=|t|$ is
+\[
+ \Lambda(v)=
+ \begin{cases}
+ 1+v-v^2 & 0\le v\le1,\\
+ 2v^2-1 & v\ge1.
+ \end{cases}
+\]
+For example, the endpoint coefficients have combined absolute value $v\max(1,v)$. Adding $|1-v^2|$ proves the formula.
+
+If $\abs F\le M$ at the interpolation sites then the triangle inequality bounds $\abs{F(x)}$ by $M$ times the relevant sum. Denote the factor for Gauss nodes by $g_p(x)$ and the Lobatto factor by $l_p(x)$. For $p=1$ on the cell,
+\[
+ l_1(x)=1,\qquad g_1(x)=\max(1,\sqrt3|x|)\le \sqrt3.
+\]
+For $p=2$, put $s=\sqrt{3/5}$. Then $l_2(x)=\Lambda(|x|)$ and $g_2(x)=\Lambda(|x|/s)$. The maxima are $5/4$ and $7/3$. Multiplying these separate maxima discards information about location and gives a loose estimate.
+
+\lean{Axis.lean\quad linear\_id, quad\_id, two\_coeff, three\_coeff.\\
+Transfer.lean\quad linear\_transfer, quad\_transfer.}
+
+
+
+\pg{The paired bound that removes the extra factor}
+
+For both degrees we have $g_p(x)\le K_p$ and
+\[
+ g_p(x)\,l_p(x)\le K_p\qquad (-1\le x\le1). \tag{1}
+\]
+For linear sections this follows immediately. For quadratic sections set $v=|x|$. If $v\le\sqrt{3/5}$, both factors are at most $5/4$ and $25/16<7/3$. Otherwise the Gauss factor is $10v^2/3-1$ and
+\[
+ \frac73-\left(\frac{10v^2}3-1\right)(1+v-v^2)
+    =\frac{(1-v)(10+13v-10v^3)}{3}\ge0.
+\]
+Here $v^3\le v$ and $0\le v\le1$. This proves (1). At $v=1$ both the individual Gauss bound and the product bound are attained.
+
+\fig{pair}{Quadratic case. The Gauss factor dips to one at its outside node and rises rapidly during extrapolation. The Lobatto factor approaches one at the endpoint.}
+
+The bound concerns products at the same absolute coordinate. In a multivariate interpolation problem the large factors might arise in different coordinates. The presence of both mixed orientations is precisely what lets us put them at the same coordinate in the estimate.
+
+\lean{Transfer.lean\quad shape\_product, sharp\_axis, firstGrid, secondGrid.}
+
+\pg{Choosing the orientation point by point}
+
+\begin{proof}[Upper bound of the theorem]
+Suppress the degree index. Fix $(x,y)$ in the square and suppose the centered polynomial has absolute value at most one on all samples. Interpolate first in $y$ on the $L$ nodes for every $G$ coordinate of $x$. This gives a bound $l(y)$ there. Interpolating in $x$ gives
+\[
+ |F(x,y)|\le g(x)l(y).
+\]
+The other orientation gives $l(x)g(y)$. If $g(x)\le g(y)$ use the first inequality to obtain $g(y)l(y)\le K$. Otherwise use the second to obtain $g(x)l(x)\le K$. This proves the square result.
+
+For the cube, fix $z$ at any Gauss node. The restricted square has both mixed orientations, so it is bounded by $K$ throughout. For each fixed $(x,y)$, Gauss interpolation in the third coordinate now multiplies the bound by at most $K$. This gives $K^2$ throughout the cube.
+\end{proof}
+
+The cube upper bound used only the first two placements of the Lobatto direction. A third placement gives more measurements, but the extremizer on the following page already satisfies all of them.
+
+\topic{Which facts the argument needs}
+The estimates hold for an abstract pair of nodal rules with nonnegative interpolation factors and a common upper bound as in (1). The one-dimensional approximation space enters only through the section estimates. In a mapped cell the argument applies to the polynomial pulled back to the reference coordinates. Physical volume averages may require different weights.
+
+\lean{Tensor.lean\quad Tensor2, Tensor3, grid2, grid3.}
+
+\pg{Matching the bound at a vertex}
+
+\begin{proof}[Attainment]
+For the two degrees use
+\[
+ H_1(t)=\sqrt3\,t,\qquad H_2(t)=\frac{10}{3}t^2-1 .
+\]
+At every Gauss node $\abs{H_p}=1$. At the Lobatto nodes $\abs{H_p}\le K_p$, with $H_p(1)=K_p$. Thus
+\[
+ F_*(x_1,\ldots,x_d)=\frac1{K_p}\prod_{j=1}^d H_p(x_j)
+\]
+has absolute value at most one at every mixed sample. At the all-positive corner it is $K_p^{d-1}$. This matches the upper bound and proves the theorem.
+\end{proof}
+
+The progress fields $(1\pm F_*)/2$ give both directions of excursion. They are legitimate coordinatewise polynomials with admissible mean on an affine cell. For degree one the mean is $1/2$. For degree two, the mean of $H_2$ under uniform volume on the interval is $1/9$, giving mean progress
+\[
+ \frac12\left(1\pm\frac{(1/9)^d}{K_2}\right).
+\]
+Consequently the overshoot cannot be ruled out by requiring an average in $[0,1]$.
+
+If strict separation from the test thresholds is desired, use $(1\pm(1-\delta)F_*)/2$ for any small positive $\delta$. Every tested point then lies strictly inside the allowed interval and the extremal value approaches the exact supremum. The isolated-source test uses $\delta=10^{-9}$ to avoid accidental activation at a floating-point endpoint.
+
+\lean{Peak.lean\quad firstPeak, secondPeak.\\
+Witness.lean\quad face\_member, cube\_member, face\_bound, cube\_bound, face\_end, cube\_end.}
+
+\pg{How many extra samples does degree one need?}
+
+Consider fixed additional point checks in the cell. A passing polynomial must lie in $[0,1]$ at the original and additional points. Require that passing certify the relaxed range $[-0.1,1.1]$ throughout the cell.
+
+\begin{theorem}[Minimum number of additional points]
+For degree one exactly $2^d$ additional points are necessary and sufficient. The same lower bound holds for degree two with its own mixed grid.
+\end{theorem}
+
+\begin{proof}
+For a sign vector $\sigma\in\{-1,1\}^d$ define the corner shape function
+\[
+ N_\sigma(x)=\prod_j(1+\sigma_j x_j)/2.
+\]
+These are nonnegative and sum to one. A mixed sample has at least one Gauss coordinate with absolute value at most $4/5$ for either degree. Thus $N_\sigma\le9/10$ there. The test field $(10/9)N_\sigma$ passes all original checks, yet equals $10/9>1.1$ at its corner.
+
+An additional check must therefore satisfy $N_\sigma>9/10$ to exclude that field. One point cannot do this for two distinct modes since their sum is at most one. At least $2^d$ points are needed. Conversely, for degree one the value everywhere is a convex combination of the vertex values with weights $N_\sigma$. Testing all vertices certifies even the tighter range $[0,1]$.
+\end{proof}
+
+This lower bound is for a fixed list of tests. A method that reads polynomial coefficients and then selects a test location is a different problem.
+
+\lean{Guards.lean\quad mixed\_peak\_cap, disjoint\_modes, individual\_guard, guard\_count.\\
+The tensor shape-function argument linking these lemmas is supplied above.}
+
+\pg{All corners still miss a quadratic interior peak}
+
+Put $s=\sqrt{3/5}$ and choose the quadratic factor
+\[
+ H(t)=1+\frac{2t(s-t)}{1+s}.
+\]
+At each of $-1,-s,0,s,1$ the value lies in $[-1,1]$. In particular $H(-1)=-1$ and $H(0)=H(s)=1$. The endpoint at $-s$ has value $1-4s^2/(1+s)\ge-1$.
+
+Hence $u=(1+H(x)H(y))/2$ passes the mixed test and every corner. It even passes all 25 tests on the full product of the union of the one-dimensional sets. At $x=y=s/2$,
+\[
+ u=\frac{1+\big(1+s^2/(2(1+s))\big)^2}{2}
+   =1.18334187\ldots .
+\]
+\fig{bubble}{Value on the diagonal $x=y\in[0,1]$. The dashed line is the relaxed tolerance. This example proves insufficiency, without asserting optimality after adding corners.}
+
+The cube accepts the same example extended constantly in the third variable. Multiplying by a third factor $H(z)$ gives a larger value, about $1.29886$, at the analogous interior point. Either construction preserves the vertex and mixed bounds.
+
+\lean{Guards.lean\quad bubble\_nodes, bubble\_peak.}
+
+\pg{A sharp margin and its limitations}
+
+Suppose a test instead certifies $u\in[h,1-h]$ at the same mixed nodes, with $0\le h\le1/2$. The exact centered bound becomes $C(1-2h)$ where $C=K_p^{d-1}$. To guarantee $[0,1]$ throughout, the necessary and sufficient condition is
+\[
+ h\ge\frac{1-1/C}{2}.
+\]
+The extremizer from the theorem scaled by $1-2h$ proves necessity. The case $h=1/2$ follows from unisolvence.
+
+\begin{center}
+\begin{tabular}{ccrr}
+\toprule
+Degree & Dimension & Sharp margin & Approximation\\
+\midrule
+1&2&$(1-1/\sqrt3)/2$ & 0.211325\\
+1&3&$1/3$ & 0.333333\\
+2&2&$2/7$ & 0.285714\\
+2&3&$20/49$ & 0.408163\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+These margins are costly for physical progress variables near pure phases. If a cell mean lies outside the narrowed interval, a rule preserving that mean may be unable to enforce the narrowed samples. The formula is a worst-case certificate for this observation set.
+
+\topic{A joint chain test}
+For cumulative variables one could instead consider all phase differences, including the endpoint fractions, and a shared scaling about their cell means. A shared scale preserves their sum. Obtaining the sharpest continuous scaling with local mean constraints is a separate optimization. The present results concern only the spatial information in each scalar sample set.
+
+\lean{Sharp.lean\quad minimum\_margin.\qquad Tensor.lean\quad tighten, translate.}
+
+
+
+\pg{Testing the pinned implementation in isolation}
+
+The harness reads the ASPECT \src{1400-L1486}{mixed point-generation loops}, the \src{1554-L1560}{trouble-cell comparison} and the \src{1579-L1589}{calculation of the scaling factor}. It verifies the input file digest before inserting those blocks unchanged into a C++17 program. Small stand-ins supply the one-dimensional nodes, degree, reference point container and exact affine-cell means. The test evaluates the polynomial directly at the requested points.
+
+\begin{center}
+\small
+\begin{tabular}{ccrrr}
+\toprule
+$p$ & $d$ & Unflagged peak & After active scaling & Interior example\\
+\midrule
+1&2&1.366025&1.366025&---\\
+1&3&2.000000&2.000000&---\\
+2&2&1.666667&1.664894&1.183342\\
+2&3&3.222222&3.221569&1.298863\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In the first column of results, all sample values are strictly admissible. In the second, the initial centered amplitude is $1.5$ times the extremizer. The check fires and the returned factor is used to rescale about the exact cell mean. All samples then pass. The unobserved peak still exceeds $1.1$. The last column uses the interior example contracted toward $1/2$ by a relative $10^{-9}$.
+
+Both signs were tested in all ten configurations. The negative counterparts have the reflected values $1-u$. The harness does not exercise deal.II interpolation, mesh deformation, time integration or the complete simulator. A claim about which values are subsequently read by a particular reaction model would require those further steps.
+
+\capnote{The source identifier, isolation script and all 20 recorded rows are included in the archive. The C++ compiler used for the reference run was GCC 16.2.0.}
+
+\pg{Independent optimization and formal checks}
+
+At any specified target point, maximizing $F$ subject to $|F|\le1$ at the mixed nodes is a linear program in the monomial coefficients. We use the full tensor monomial basis, one upper and one lower constraint for each sample, and unrestricted coefficients. This calculation does not use the proposed product extremizer.
+
+Each case checks every corner and 96 additional uniformly generated locations. All 408 solves respected the analytic upper bound within $10^{-8}$. Each corner attained the predicted maximum, with a largest absolute discrepancy below $3.3\,10^{-14}$. The matrix ranks were $4,8,9,27$ for the four cases in the order of the table.
+
+\topic{What is machine checked}
+The seven Lean modules prove 30 named results. The statements \code{degree\_one} and \code{degree\_two} each combine a bound for all coordinatewise sections with an attaining function in two and three dimensions. The positive node radius is specified by its square. \code{translate} gives the affine conversion to progress values. The file \code{Guards.lean} proves the one-variable bubble estimates and auxiliary separation and cardinality statements. The geometric argument about selecting extra samples is written in the paper.
+
+The project passed a Lake build with Lean and Mathlib 4.36.0, an audit of the named results and per-module replay through the Lean distribution. These proofs are in real arithmetic. The C++ harness and the SciPy comparisons are separate checks of implementation and interpretation.
+
+\topic{Reproduction}
+The included README lists commands. The tests use the exact source snapshot for the C++ blocks, NumPy 2.6.0 and SciPy 1.18.1 for the linear programs, and ReportLab for the vector figures.
+
+\pg{Relation to prior work and conclusions}
+
+Discrete and continuous bounds in discontinuous Galerkin methods are well distinguished in the literature. \ar{2401.03089}{D\v{z}ani\'c's work on continuous bounds}, the \ar{2404.12965}{subsequent note on alternative limiting strategies} and \ar{2504.11688}{work on bounding finite-element functions} address broad approaches to guaranteeing bounds throughout a cell. We do not claim the observation that a finite set can miss extrema.
+
+\ar{2212.05045}{Optimal cell-average decomposition} studies how quadrature and positivity interact in high-order schemes. The question here fixes the actual test set and asks for the largest possible value of the polynomial anywhere. Related approximation-theoretic background includes \ar{2311.18656}{Lebesgue constants estimated by polynomial meshes} and \ar{0902.0215}{weakly admissible meshes}.
+
+\topic{Contribution and remaining checks}
+For the mixed rules at degrees one and two, the exact constants follow from coupling the one-dimensional factors at a common location and selecting the orientation. The source-specific implication is concrete. Checking the four or eight vertices completes a scalar coordinatewise linear test. There is no smaller fixed augmentation achieving even the $0.1$ tolerance. For degree two, a tensor example still escapes all vertex and mixed checks.
+
+The results leave several practical choices open. A cell-wide bound may be unnecessary if downstream consumers only require selected evaluation points. If a whole-cell guarantee is needed, one should compare a vertex or polynomial enclosure procedure with the accuracy and conservation requirements of the actual transport calculation.
+
+\dividerline
+\capnote{This paper is an independent draft for technical review. The search did not establish worldwide priority. The results give worst-case mathematical certificates and make no claim about the frequency of these inputs in the reported physical simulation.}
+
+\end{document}
+
